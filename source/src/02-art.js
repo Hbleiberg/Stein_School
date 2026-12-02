@@ -1,0 +1,458 @@
+/* ---------- drawings: signs, children's work, floors ---------- */
+const FL = '"Barlow Condensed","Arial Narrow",Arial,sans-serif';
+const FS = '"Newsreader",Georgia,"Times New Roman",serif';
+const FH = '"Frank Ruhl Libre","Times New Roman",serif';
+const WALLCSS = '#e7ddc9';
+const CRAYON = ['#7a3fa0', '#d9552c', '#1f6fb5', '#2f8f57', '#c2334a', '#8a5a2b', '#e09a1f', '#22808a'];
+
+function rrect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function track(g, px) { try { g.letterSpacing = px + 'px'; } catch (e) { /* older browsers: no tracking */ } }
+function fit(g, text, maxW, weight, size, fam) {
+  let s = size;
+  for (; s > 8; s -= 2) { g.font = weight + ' ' + s + 'px ' + fam; if (g.measureText(text).width <= maxW) break; }
+  g.font = weight + ' ' + s + 'px ' + fam;
+  return s;
+}
+function textLines(g, r, x, y, w, n, lh, color, thick) {
+  g.fillStyle = color;
+  for (let i = 0; i < n; i++) g.fillRect(x, y + i * lh, w * (i === n - 1 ? 0.35 + r() * 0.4 : 0.82 + r() * 0.18), thick || 3);
+}
+
+// Paris street plaque: blue enamel, white capitals, green frame
+function texPlaque(main, o) {
+  o = o || {};
+  const w = o.w || 640, h = o.h || 256;
+  return canvasTex(w, h, g => {
+    g.fillStyle = '#1c5f3f'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#0c1d4a'; rrect(g, 9, 9, w - 18, h - 18, 6); g.fill();
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2349a8'); gr.addColorStop(1, '#17357f');
+    g.fillStyle = gr; rrect(g, 13, 13, w - 26, h - 26, 5); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; rrect(g, 21, 21, w - 42, h - 42, 3); g.stroke();
+    g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const size0 = o.size || h * (o.he ? 0.3 : 0.42);
+    track(g, size0 * 0.07);
+    fit(g, main, w - 84, 600, size0, FL);
+    g.fillText(main, w / 2, o.he ? h * 0.33 : h * 0.53);
+    track(g, 0);
+    if (o.he) { fit(g, o.he, w - 90, 500, h * 0.3, FH); g.fillText(o.he, w / 2, h * 0.69); }
+  });
+}
+// A dedication plate: brushed brass, an engraved line round it, a screw in each corner, "In honor of" over the name.
+// Every plate is cut in one size of letter, the largest at which the longest of the names (HONORS, 05-stops.js) fits.
+function texHonor(name) {
+  const w = 640, h = 384;
+  return canvasTex(w, h, g => {
+    const gr = g.createLinearGradient(0, 0, w, h);
+    gr.addColorStop(0, '#e2c476'); gr.addColorStop(0.5, '#cca955'); gr.addColorStop(1, '#b58f3f');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const r = rng(41);   // its own numbers: the building's are not to be disturbed
+    for (let i = 0; i < 320; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,247,216,.09)' : 'rgba(96,66,14,.07)'; g.fillRect(r() * w - 80, r() * h, 80 + r() * 300, 1 + r() * 1.4); }
+    g.fillStyle = 'rgba(255,249,224,.55)'; g.fillRect(0, 0, w, 4); g.fillRect(0, 0, 4, h);
+    g.fillStyle = 'rgba(70,46,8,.45)'; g.fillRect(0, h - 4, w, 4); g.fillRect(w - 4, 0, 4, h);
+    g.lineWidth = 2.5;
+    g.strokeStyle = 'rgba(255,246,210,.6)'; rrect(g, 20, 21.5, w - 40, h - 40, 4); g.stroke();
+    g.strokeStyle = 'rgba(62,42,10,.82)'; rrect(g, 20, 20, w - 40, h - 40, 4); g.stroke();
+    for (const [sx, sy] of [[46, 46], [w - 46, 46], [46, h - 46], [w - 46, h - 46]]) {
+      const sg = g.createRadialGradient(sx - 3, sy - 3, 1, sx, sy, 10); sg.addColorStop(0, '#f5e3a8'); sg.addColorStop(1, '#8a6923');
+      g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, 9, 0, TAU); g.fill();
+      const a = r() * PI, cx = Math.cos(a) * 6.5, cy = Math.sin(a) * 6.5;
+      g.strokeStyle = 'rgba(56,38,8,.85)'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(sx - cx, sy - cy); g.lineTo(sx + cx, sy + cy); g.stroke();
+    }
+    // cut letters: dark, with a line of light along their lower edge
+    g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 0);
+    const cut = (t, y) => { g.fillStyle = 'rgba(255,246,210,.62)'; g.fillText(t, w / 2, y + 2); g.fillStyle = '#2d200f'; g.fillText(t, w / 2, y); };
+    g.font = 'italic 500 48px ' + FS; cut('In honor of', h * 0.33);
+    g.fillStyle = 'rgba(62,42,10,.7)'; g.fillRect(w / 2 - 70, h * 0.47, 140, 2); g.fillStyle = 'rgba(255,246,210,.5)'; g.fillRect(w / 2 - 70, h * 0.47 + 2, 140, 1.5);
+    let size = 84;
+    for (const n of HONORS.trees.concat(HONORS.rooms, HONORS.offices, [HONORS.hall])) size = fit(g, n, w - 120, 600, size, FS);
+    g.font = '600 ' + size + 'px ' + FS; cut(name, h * 0.65);
+  });
+}
+// painted lettering on plaster
+function texLetters(lines, o) {
+  o = o || {};
+  const w = o.w || 1024, h = o.h || 256;
+  return canvasTex(w, h, g => {
+    g.fillStyle = o.bg || WALLCSS; g.fillRect(0, 0, w, h);
+    g.fillStyle = o.color || '#1d2f6b'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const n = lines.length;
+    lines.forEach((ln, i) => {
+      const fam = ln.he ? FH : (ln.serif ? FS : FL), wt = ln.weight || 600, size = ln.size || (h / n) * 0.7;
+      track(g, ln.he || ln.serif ? 0 : size * (o.track === undefined ? 0.08 : o.track));
+      fit(g, ln.t, w * 0.94, wt, size, fam);
+      if (ln.color) g.fillStyle = ln.color;
+      g.fillText(ln.t, w / 2, h * (i + 0.5) / n + (ln.dy || 0));
+    });
+    track(g, 0);
+  });
+}
+// invented abstract compositions for the salon-style hang
+const PALS = [['#d9c9a3', '#c2452f', '#1f3f7a', '#e2a72e', '#2b2b2b'], ['#e8dcc0', '#2f6f6a', '#d9532c', '#27325e', '#efc04a'],
+  ['#cfd8cf', '#7a2e3a', '#e3b23c', '#2a4d7c', '#f4efe2'], ['#f1e6cf', '#3d6b4f', '#c9462c', '#1b1b26', '#89a6c7'], ['#263a66', '#e9d9b0', '#d2603a', '#7fb0a8', '#f0c35a']];
+function texPainting(seed, w, h) {
+  return canvasTex(w, h, g => {
+    const r = rng(seed), pal = PALS[(r() * PALS.length) | 0];
+    g.fillStyle = pal[0]; g.fillRect(0, 0, w, h);
+    const n = 4 + ((r() * 5) | 0);
+    for (let i = 0; i < n; i++) {
+      g.save(); g.translate(r() * w, r() * h); g.rotate((r() - 0.5) * 1.6);
+      g.fillStyle = pal[1 + ((r() * 4) | 0)]; g.strokeStyle = pal[1 + ((r() * 4) | 0)];
+      const k = (r() * 5) | 0, s = (0.18 + r() * 0.4) * Math.min(w, h);
+      if (k === 0) g.fillRect(-s / 2, -s / 3, s, s * 0.66);
+      else if (k === 1) { g.beginPath(); g.arc(0, 0, s / 2, 0, TAU); g.fill(); }
+      else if (k === 2) { g.beginPath(); g.moveTo(-s / 2, s / 2); g.lineTo(0, -s / 2); g.lineTo(s / 2, s / 2); g.closePath(); g.fill(); }
+      else if (k === 3) { g.lineWidth = s * 0.09; g.beginPath(); g.moveTo(-s, 0); g.lineTo(s, 0); g.stroke(); }
+      else { g.beginPath(); g.arc(0, 0, s / 2, 0, PI); g.fill(); }
+      g.restore();
+    }
+  }, { static: true });
+}
+// children's paintings: sun, house, tree, people, in poster paint
+function texKidArt(seed, w, h) {
+  return canvasTex(w, h, g => {
+    const r = rng(seed), bg = ['#fbf7ec', '#eef5fb', '#fdf1dc', '#f1f7ea'][(r() * 4) | 0];
+    g.fillStyle = bg; g.fillRect(0, 0, w, h); g.lineCap = 'round'; g.lineJoin = 'round';
+    const col = () => CRAYON[(r() * CRAYON.length) | 0], k = (r() * 4) | 0;
+    g.fillStyle = col(); g.fillRect(0, h * 0.8, w, h * 0.2);
+    g.fillStyle = '#f2b72e'; g.beginPath(); g.arc(w * (0.2 + r() * 0.6), h * 0.22, w * 0.11, 0, TAU); g.fill();
+    if (k === 0) { g.fillStyle = col(); g.fillRect(w * 0.3, h * 0.45, w * 0.4, h * 0.36); g.fillStyle = col(); g.beginPath(); g.moveTo(w * 0.24, h * 0.46); g.lineTo(w * 0.5, h * 0.24); g.lineTo(w * 0.76, h * 0.46); g.fill(); }
+    else if (k === 1) { g.strokeStyle = '#8a5a2b'; g.lineWidth = w * 0.07; g.beginPath(); g.moveTo(w * 0.5, h * 0.82); g.lineTo(w * 0.5, h * 0.5); g.stroke(); g.fillStyle = '#2f8f57'; g.beginPath(); g.arc(w * 0.5, h * 0.42, w * 0.24, 0, TAU); g.fill(); }
+    else if (k === 2) { for (let i = 0; i < 3; i++) { const x = w * (0.25 + i * 0.25); g.strokeStyle = col(); g.lineWidth = w * 0.035; g.beginPath(); g.arc(x, h * 0.5, w * 0.07, 0, TAU); g.moveTo(x, h * 0.57); g.lineTo(x, h * 0.74); g.moveTo(x - w * 0.07, h * 0.63); g.lineTo(x + w * 0.07, h * 0.63); g.stroke(); } }
+    else { g.lineWidth = w * 0.06; for (let i = 0; i < 5; i++) { g.strokeStyle = col(); g.beginPath(); g.arc(w * 0.5, h * 0.8, w * (0.42 - i * 0.065), PI, TAU); g.stroke(); } }
+  }, { static: true });
+}
+function drawFace(g, cx, cy, s, r) {
+  const col = CRAYON[(r() * CRAYON.length) | 0], hair = CRAYON[(r() * CRAYON.length) | 0];
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = col; g.lineWidth = s * 0.06;
+  g.beginPath(); g.moveTo(cx - s * 0.42, cy + s * 0.64); g.quadraticCurveTo(cx, cy + s * 0.28, cx + s * 0.42, cy + s * 0.64); g.stroke();
+  g.beginPath(); g.ellipse(cx, cy, s * (0.3 + r() * 0.04), s * (0.34 + r() * 0.04), (r() - 0.5) * 0.2, 0, TAU); g.stroke();
+  g.strokeStyle = hair;
+  const style = (r() * 4) | 0;
+  if (style === 0) for (let i = 0; i < 9; i++) { const a = PI + (i / 8) * PI; g.beginPath(); g.moveTo(cx + Math.cos(a) * s * 0.3, cy + Math.sin(a) * s * 0.33); g.lineTo(cx + Math.cos(a) * s * 0.44, cy + Math.sin(a) * s * 0.47); g.stroke(); }
+  else if (style === 1) for (let i = 0; i < 7; i++) { const a = PI * 1.05 + (i / 6) * PI * 0.9; g.beginPath(); g.arc(cx + Math.cos(a) * s * 0.36, cy + Math.sin(a) * s * 0.38, s * 0.08, 0, TAU); g.stroke(); }
+  else if (style === 2) { g.beginPath(); g.moveTo(cx - s * 0.34, cy + s * 0.36); g.quadraticCurveTo(cx - s * 0.48, cy - s * 0.52, cx, cy - s * 0.42); g.quadraticCurveTo(cx + s * 0.48, cy - s * 0.52, cx + s * 0.34, cy + s * 0.36); g.stroke(); }
+  else { g.beginPath(); g.arc(cx, cy - s * 0.1, s * 0.34, PI * 1.08, PI * 1.92); g.stroke(); g.beginPath(); g.arc(cx, cy - s * 0.17, s * 0.3, PI * 1.15, PI * 1.85); g.stroke(); }
+  g.fillStyle = '#2a2b33';
+  for (const sx of [-1, 1]) { g.beginPath(); g.arc(cx + sx * s * 0.11, cy - s * 0.04, s * 0.028, 0, TAU); g.fill(); }
+  g.strokeStyle = '#c2334a'; g.lineWidth = s * 0.045; g.beginPath(); g.arc(cx, cy + s * 0.08, s * 0.13, PI * 0.15, PI * 0.85); g.stroke();
+}
+// the portrait wall: every child's face under "in the image of God"
+function texPortraitWall() {
+  return canvasTex(2048, 1024, (g, w, h) => {
+    const r = rng(77);
+    g.fillStyle = '#f1eadb'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1d2f6b'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 150px ' + FH; g.fillText('בְּצֶלֶם אֱלֹהִים', w / 2, 132);
+    track(g, 9); g.font = '600 44px ' + FL; g.fillStyle = '#4a5a8c';
+    g.fillText("B'TZELEM ELOHIM  ·  IN THE IMAGE OF GOD", w / 2, 250); track(g, 0);
+    const cols = 9, rows = 3, cw = 206, ch = 226, x0 = (w - cols * cw) / 2, y0 = 318;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const cx = x0 + (i + 0.5) * cw, cy = y0 + (j + 0.5) * ch;
+      g.save(); g.translate(cx, cy); g.rotate((r() - 0.5) * 0.07);
+      g.fillStyle = 'rgba(60,45,20,.18)'; g.fillRect(-82, -92, 172, 196);
+      g.fillStyle = ['#fffdf6', '#fbf5e6', '#f6fbff'][(r() * 3) | 0]; g.fillRect(-86, -98, 172, 196);
+      drawFace(g, 0, -8, 150, r);
+      g.fillStyle = '#c2452f'; g.beginPath(); g.arc(0, -90, 6, 0, TAU); g.fill();
+      g.restore();
+    }
+  });
+}
+function texRose() {
+  return canvasTex(256, 320, (g, w, h) => {
+    g.fillStyle = '#fbf7ec'; g.fillRect(0, 0, w, h); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = '#2f8f57'; g.lineWidth = 9; g.beginPath(); g.moveTo(128, 300); g.quadraticCurveTo(110, 220, 128, 150); g.stroke();
+    g.fillStyle = '#3aa565';
+    for (const [x, y, a, d] of [[118, 240, -0.6, -1], [130, 205, 0.7, 1]]) { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.ellipse(d * 28, 0, 30, 12, 0, 0, TAU); g.fill(); g.restore(); }
+    g.fillStyle = '#f6c9cc'; g.beginPath(); g.arc(128, 104, 66, 0, TAU); g.fill();
+    g.strokeStyle = '#cf2e3c'; g.lineWidth = 11; g.beginPath();
+    for (let t = 0; t < 21; t += 0.2) { const rad = 4 + t * 2.9, x = 128 + Math.cos(t) * rad, y = 104 + Math.sin(t) * rad * 0.94; if (t === 0) g.moveTo(x, y); else g.lineTo(x, y); }
+    g.stroke();
+  }, { static: true });
+}
+function texLeaf() {
+  return canvasTex(256, 320, (g, w, h) => {
+    g.fillStyle = '#fdf9ee'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+    g.save(); g.translate(128, 165); g.rotate(-0.25);
+    g.fillStyle = '#4f9a4c'; g.beginPath(); g.moveTo(0, 120); g.bezierCurveTo(-110, 50, -80, -90, 0, -128); g.bezierCurveTo(80, -90, 110, 50, 0, 120); g.fill();
+    g.strokeStyle = '#2c6b35'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 142); g.lineTo(0, -110); g.stroke();
+    g.lineWidth = 3.5; for (let i = 0; i < 5; i++) { const y = 80 - i * 40; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, y); g.lineTo(s * (58 - i * 6), y - 34); g.stroke(); } }
+    g.restore();
+  }, { static: true });
+}
+function drawPage(g, x, y, w, h, stage, r) {
+  g.fillStyle = 'rgba(60,40,10,.22)'; g.fillRect(x + 4, y + 5, w, h);
+  g.fillStyle = stage === 2 ? '#fffdf7' : '#f7f2e4'; g.fillRect(x, y, w, h);
+  let ty = y + h * 0.1;
+  if (stage === 2) { g.fillStyle = CRAYON[(r() * CRAYON.length) | 0]; g.beginPath(); g.arc(x + w / 2, y + h * 0.2, h * 0.1, 0, TAU); g.fill(); ty = y + h * 0.36; }
+  const lh = h * 0.062, n = Math.floor((y + h * 0.92 - ty) / lh);
+  for (let i = 0; i < n; i++) {
+    const lw = w * (0.5 + r() * 0.32), lx = x + w * 0.1, ly = ty + i * lh;
+    g.fillStyle = '#54545c'; g.fillRect(lx, ly, lw, Math.max(2, h * 0.012));
+    const edits = stage === 0 ? 0.5 : stage === 1 ? 0.2 : 0;
+    if (r() < edits) { g.strokeStyle = '#c23a33'; g.lineWidth = Math.max(2, h * 0.012); g.beginPath(); g.moveTo(lx + lw * r() * 0.4, ly + 1); g.lineTo(lx + lw * (0.6 + r() * 0.4), ly + 1); g.stroke(); }
+    if (r() < edits * 0.5) { g.strokeStyle = '#2b62b8'; g.lineWidth = 2; g.beginPath(); g.moveTo(lx + lw + 4, ly - 3); g.lineTo(lx + lw + w * 0.12, ly - 7); g.stroke(); }
+  }
+  g.fillStyle = '#c2452f'; g.beginPath(); g.arc(x + w / 2, y + 7, 5, 0, TAU); g.fill();
+}
+// the drafts wall: each child's work from first draft to final piece
+function texDraftWall() {
+  return canvasTex(2048, 512, (g, w, h) => {
+    const r = rng(41);
+    g.fillStyle = '#c8a678'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2600; i++) { g.fillStyle = r() < 0.5 ? 'rgba(120,80,40,.16)' : 'rgba(255,235,200,.14)'; g.fillRect(r() * w, r() * h, 3, 3); }
+    g.fillStyle = '#17357f'; g.fillRect(0, 0, w, 70);
+    g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 7); g.font = '600 40px ' + FL;
+    g.fillText('FIRST DRAFT   →   REVISION   →   FINAL PIECE', w / 2, 37); track(g, 0);
+    const groups = 5, gw = w / groups;
+    for (let k = 0; k < groups; k++) {
+      const gx = k * gw + 32, pw = 104, ph = 150;
+      for (let row = 0; row < 2; row++) for (let s = 0; s < 3; s++) {
+        const x = gx + s * (pw + 18), y = 96 + row * (ph + 38);
+        drawPage(g, x, y, pw, ph, s, r);
+        if (s < 2) { g.strokeStyle = '#3d3020'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + pw + 3, y + ph / 2); g.lineTo(x + pw + 15, y + ph / 2); g.stroke(); }
+      }
+      g.fillStyle = CRAYON[k % CRAYON.length]; g.fillRect(gx, 474, 3 * 104 + 36, 12);
+    }
+  });
+}
+// documentation panels: photographs, transcribed conversations, teacher observations
+function texDoc(seed, heading) {
+  return canvasTex(512, 352, (g, w, h) => {
+    const r = rng(seed);
+    g.fillStyle = '#fdfbf4'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#17357f'; g.fillRect(0, 0, w, 46);
+    g.fillStyle = '#fbf8ef'; g.textAlign = 'left'; g.textBaseline = 'middle'; track(g, 4); g.font = '600 26px ' + FL; g.fillText(heading, 18, 24); track(g, 0);
+    for (let i = 0; i < 2; i++) {
+      const x = 18 + i * 168, y = 64;
+      g.fillStyle = ['#cfe1ef', '#f3dfc0', '#d6e8cf'][(r() * 3) | 0]; g.fillRect(x, y, 152, 112);
+      for (let k = 0; k < 2 + ((r() * 2) | 0); k++) { g.fillStyle = CRAYON[(r() * CRAYON.length) | 0]; const px = x + 30 + r() * 92; g.beginPath(); g.arc(px, y + 50, 13, 0, TAU); g.fill(); g.fillRect(px - 15, y + 64, 30, 48); }
+    }
+    textLines(g, r, 356, 70, 138, 8, 13, '#5b5f6b', 4);
+    g.fillStyle = '#f4ecd6'; g.fillRect(18, 194, w - 36, 60);
+    g.fillStyle = '#2f8f57'; g.fillRect(18, 194, 6, 60);
+    textLines(g, r, 36, 208, w - 80, 3, 15, '#3a3d47', 4);
+    textLines(g, r, 18, 274, w - 36, 5, 14, '#6a6e79', 4);
+  });
+}
+// one-eighth above the waterline
+function texIceberg() {
+  return canvasTex(640, 800, (g, w, h) => {
+    const wl = h * 0.24;
+    g.fillStyle = '#dcebf7'; g.fillRect(0, 0, w, wl);
+    const gr = g.createLinearGradient(0, wl, 0, h); gr.addColorStop(0, '#3b7dba'); gr.addColorStop(1, '#0e2a5e');
+    g.fillStyle = gr; g.fillRect(0, wl, w, h - wl);
+    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(250, wl); g.lineTo(290, wl - 70); g.lineTo(326, wl - 112); g.lineTo(352, wl - 60); g.lineTo(392, wl); g.closePath(); g.fill();
+    g.fillStyle = '#c9dcee'; g.beginPath(); g.moveTo(326, wl - 112); g.lineTo(352, wl - 60); g.lineTo(392, wl); g.lineTo(330, wl); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(214,234,250,.86)'; g.beginPath(); g.moveTo(206, wl); g.lineTo(150, wl + 150); g.lineTo(196, wl + 330); g.lineTo(268, wl + 470); g.lineTo(336, wl + 540);
+    g.lineTo(420, wl + 430); g.lineTo(486, wl + 250); g.lineTo(470, wl + 110); g.lineTo(430, wl); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(170,205,235,.75)'; g.beginPath(); g.moveTo(336, wl); g.lineTo(336, wl + 540); g.lineTo(420, wl + 430); g.lineTo(486, wl + 250); g.lineTo(470, wl + 110); g.lineTo(430, wl); g.closePath(); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.setLineDash([16, 12]); g.beginPath(); g.moveTo(0, wl); g.lineTo(w, wl); g.stroke(); g.setLineDash([]);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 5);
+    g.fillStyle = '#17357f'; g.font = '600 34px ' + FL; g.fillText('WHAT A CHILD SHOWS', w / 2, 40);
+    g.fillStyle = '#ffffff'; g.font = '600 40px ' + FL; g.fillText('WHAT A CHILD KNOWS', w / 2, h - 96); track(g, 0);
+    g.font = 'italic 400 27px ' + FS; g.fillStyle = '#dbe8f7'; g.fillText('curiosity · intuition · questions not yet asked', w / 2, h - 46);
+  });
+}
+function texAlefBet() {
+  const letters = 'אבגדהוזחטיכלמנסעפצקרשת';
+  return canvasTex(2048, 128, (g, w, h) => {
+    g.fillStyle = WALLCSS; g.fillRect(0, 0, w, h);
+    const n = letters.length, cw = w / n;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 82px ' + FH;
+    for (let i = 0; i < n; i++) {
+      const x = w - (i + 0.5) * cw; // right to left
+      g.fillStyle = ['#17357f', '#1c7a4f', '#b23e38', '#c9902a'][i % 4]; rrect(g, x - cw * 0.43, 10, cw * 0.86, h - 20, 8); g.fill();
+      g.fillStyle = '#fbf8ef'; g.fillText(letters[i], x, h / 2 + 6);
+    }
+  });
+}
+function texMiddot() {
+  return canvasTex(1024, 512, (g, w, h) => {
+    const r = rng(9);
+    g.fillStyle = '#efe6d4'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#17357f'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 120px ' + FH; g.fillText('מִדּוֹת', w / 2, 86);
+    g.font = '500 54px ' + FH; g.fillStyle = '#1c7a4f'; g.fillText('אֹמֶץ לֵב', w / 2 - 190, 186);
+    track(g, 6); g.font = '600 38px ' + FL; g.fillText('COURAGE OF HEART', w / 2 + 150, 188); track(g, 0);
+    for (let i = 0; i < 6; i++) {
+      const x = 44 + i * 160, y = 250 + (i % 2) * 14;
+      g.save(); g.translate(x + 70, y + 110); g.rotate((r() - 0.5) * 0.08);
+      g.fillStyle = 'rgba(60,40,10,.2)'; g.fillRect(-66, -104, 140, 216);
+      g.fillStyle = '#fffdf6'; g.fillRect(-70, -110, 140, 216);
+      g.fillStyle = CRAYON[i]; g.beginPath(); g.arc(-24, -62, 20, 0, TAU); g.arc(24, -62, 20, 0, TAU); g.fill();
+      g.fillRect(-46, -38, 26, 46); g.fillRect(20, -38, 26, 46);
+      textLines(g, r, -54, 28, 108, 5, 15, '#5a5d68', 4);
+      g.fillStyle = '#c2452f'; g.beginPath(); g.arc(0, -102, 6, 0, TAU); g.fill();
+      g.restore();
+    }
+  });
+}
+function texSchedule() {
+  return canvasTex(256, 340, (g, w, h) => {
+    const r = rng(3);
+    g.fillStyle = '#efe4c8'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#3a342a'; g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 5); g.font = '600 30px ' + FL; g.fillText('SCHEDULE', w / 2, 40); track(g, 0);
+    for (let i = 0; i < 8; i++) { const y = 82 + i * 30; g.fillStyle = '#4a4336'; g.fillRect(28, y, 112 + r() * 34, 4); g.fillRect(190, y, 38, 4); }
+  });
+}
+function texChalk(text, w, h) {
+  return canvasTex(w, h, g => {
+    const r = rng(text.length * 7);
+    g.fillStyle = '#2f4a3c'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,.03)'; g.fillRect(r() * w, r() * h, 60 + r() * 160, 10 + r() * 22); }
+    g.fillStyle = '#f3efe2'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    fit(g, text, w * 0.88, 'italic 500', h * 0.3, FS); g.fillText(text, w / 2, h / 2);
+  });
+}
+// a page of text with commentary around it
+function texOpenBook() {
+  return canvasTex(256, 176, (g, w, h) => {
+    const r = rng(15);
+    g.fillStyle = '#f4ecd8'; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(80,60,30,.25)'; g.fillRect(w / 2 - 2, 0, 4, h);
+    for (const ox of [10, w / 2 + 8]) {
+      textLines(g, r, ox + 34, 44, 50, 9, 10, '#3a3229', 4);
+      textLines(g, r, ox, 14, 110, 2, 9, '#6a5f50', 3);
+      textLines(g, r, ox, 40, 28, 12, 9, '#6a5f50', 3);
+      textLines(g, r, ox + 90, 40, 22, 12, 9, '#6a5f50', 3);
+      textLines(g, r, ox, 152, 110, 2, 9, '#6a5f50', 3);
+    }
+  }, { static: true });
+}
+function texChallahCover() {
+  return canvasTex(256, 160, (g, w, h) => {
+    g.fillStyle = '#fbf9f2'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#1f3f95'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20); g.lineWidth = 2; g.strokeRect(20, 20, w - 40, h - 40);
+    g.fillStyle = '#1f3f95'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 74px ' + FH; g.fillText('שַׁבָּת', w / 2, h / 2 + 6);
+  });
+}
+function texLibraryCard() {
+  return canvasTex(256, 160, (g, w, h) => {
+    const r = rng(2);
+    g.fillStyle = '#f7efd9'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#17357f'; g.fillRect(0, 0, w, 44);
+    g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 5); g.font = '600 28px ' + FL; g.fillText('LIBRARY CARD', w / 2, 23); track(g, 0);
+    textLines(g, r, 22, 70, w - 44, 5, 17, '#6a6252', 4);
+  });
+}
+function texCorkboard() {
+  return canvasTex(1024, 512, (g, w, h) => {
+    const r = rng(23);
+    g.fillStyle = '#c59f6f'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2200; i++) { g.fillStyle = r() < 0.5 ? 'rgba(110,70,30,.18)' : 'rgba(255,230,190,.15)'; g.fillRect(r() * w, r() * h, 3, 3); }
+    for (let i = 0; i < 4; i++) {
+      const x = 40 + i * 178, y = 60 + (i % 2) * 26;
+      drawPage(g, x, y, 150, 216, i % 2, r);
+      g.strokeStyle = '#1c7a4f'; g.lineWidth = 3;
+      for (let k = 0; k < 4; k++) { const yy = y + 250 + k * 22; g.beginPath(); g.moveTo(x + 4, yy); g.lineTo(x + 60 + r() * 86, yy + (r() - 0.5) * 6); g.stroke(); }
+    }
+    g.fillStyle = '#17357f'; rrect(g, 760, 150, 228, 190, 6); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; rrect(g, 770, 160, 208, 170, 3); g.stroke();
+    g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 4); g.font = '600 40px ' + FL;
+    g.fillText('ONE TRUE', 874, 218); g.fillText('QUESTION', 874, 270); track(g, 0);
+  });
+}
+// free walk: the numbered circle that lies on the floor at a stop (a round street plaque), and the green ring
+// around the one the visitor is standing in
+function texMark(n) {
+  return canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#1c5f3f'; g.beginPath(); g.arc(64, 64, 62, 0, TAU); g.fill();
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2349a8'); gr.addColorStop(1, '#17357f');
+    g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 56, 0, TAU); g.fill();
+    g.strokeStyle = '#fbf8ef'; g.lineWidth = 4; g.beginPath(); g.arc(64, 64, 49, 0, TAU); g.stroke();
+    g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    fit(g, String(n), 62, 600, 62, FL); g.fillText(String(n), 64, 68);
+  });
+}
+function texRing() {
+  return canvasTex(128, 128, (g, w, h) => {
+    const gr = g.createRadialGradient(64, 64, 36, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(75,227,160,0)'); gr.addColorStop(0.4, 'rgba(75,227,160,.95)'); gr.addColorStop(0.62, 'rgba(75,227,160,.45)'); gr.addColorStop(1, 'rgba(75,227,160,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }, { static: true });
+}
+function texHalo(rgb) {
+  return canvasTex(128, 128, (g, w, h) => {
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(0.18, 'rgba(' + rgb + ',.55)'); gr.addColorStop(0.5, 'rgba(' + rgb + ',.14)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }, { static: true });
+}
+function texStreak() {
+  return canvasTex(64, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(70,255,170,.9)'); gr.addColorStop(0.5, 'rgba(70,255,170,.3)'); gr.addColorStop(1, 'rgba(70,255,170,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const gx = g.createLinearGradient(0, 0, w, 0); gx.addColorStop(0, 'rgba(0,0,0,1)'); gx.addColorStop(0.5, 'rgba(0,0,0,0)'); gx.addColorStop(1, 'rgba(0,0,0,1)');
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = gx; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+  }, { static: true });
+}
+// roof glass: a pale aqua tint the room shows through, crossed by the slanted glints that say "glass"
+function texGlass() {
+  return canvasTex(1024, 256, (g, w, h) => {
+    const r = rng(31), lean = 0.6;
+    g.fillStyle = 'rgba(168,222,236,.2)'; g.fillRect(0, 0, w, h);
+    g.save(); g.setTransform(1, 0, -lean, 1, lean * h, 0);
+    const band = (x, bw, a) => {
+      for (const dx of [-w, 0, w]) {
+        const gr = g.createLinearGradient(x + dx, 0, x + dx + bw, 0);
+        gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.12, 'rgba(255,255,255,' + a.toFixed(2) + ')'); gr.addColorStop(0.55, 'rgba(255,255,255,' + (a * 0.55).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr; g.fillRect(x + dx, 0, bw, h);
+      }
+    };
+    for (let i = 0; i < 7; i++) { const x = (i + r() * 0.7) * w / 7, bw = 26 + r() * 46, a = 0.3 + r() * 0.22; band(x, bw, a); band(x + bw + 9 + r() * 8, 7 + r() * 7, a * 0.9); }
+    g.restore();
+  }, { repeat: true, static: true });
+}
+/* ---------- floors ---------- */
+function texChevron(base) {
+  return canvasTex(256, 256, (g, w, h) => {
+    const r = rng(5), W = 64, p = 16, tones = [];
+    for (let i = 0; i < 64; i++) tones.push(-14 + r() * 28);
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let c = 0; c < 4; c++) for (let k = -6; k < h / p + 6; k++) {
+      const up = c % 2 === 0, x0 = c * W, x1 = x0 + W, ya = k * p + (up ? W : 0), yb = k * p + (up ? 0 : W);
+      const t = tones[c * 16 + (((k % 16) + 16) % 16)];
+      g.fillStyle = 'rgba(' + (t > 0 ? '255,235,200,' + (t / 90) : '50,25,5,' + (-t / 80)) + ')';
+      g.beginPath(); g.moveTo(x0, ya); g.lineTo(x1, yb); g.lineTo(x1, yb + p); g.lineTo(x0, ya + p); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(70,40,15,.3)'; g.lineWidth = 1; g.stroke();
+    }
+  }, { repeat: true, static: true });
+}
+function texPlanks(base) {
+  return canvasTex(256, 256, (g, w, h) => {
+    const r = rng(8);
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let row = 0; row < 8; row++) {
+      const y = row * 32; let x = -r() * 120;
+      while (x < w) {
+        const len = 90 + r() * 110, t = -12 + r() * 24;
+        g.fillStyle = 'rgba(' + (t > 0 ? '255,240,210,' + (t / 110) : '60,30,5,' + (-t / 110)) + ')';
+        g.fillRect(x, y, len, 32); g.fillRect(x + w, y, len, 32); g.fillRect(x - w, y, len, 32);
+        g.fillStyle = 'rgba(70,45,20,.3)'; g.fillRect(x + len - 1, y, 1.5, 32); g.fillRect(x + len - 1 - w, y, 1.5, 32);
+        x += len;
+      }
+      g.fillStyle = 'rgba(70,45,20,.3)'; g.fillRect(0, y, w, 1.5);
+    }
+  }, { repeat: true, static: true });
+}
+function texSpeckle(base, n) {
+  return canvasTex(256, 256, (g, w, h) => {
+    const r = rng(12);
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < n; i++) { g.fillStyle = r() < 0.5 ? 'rgba(90,70,40,.13)' : 'rgba(255,250,235,.2)'; const s = 1 + r() * 3; g.fillRect(r() * w, r() * h, s, s); }
+  }, { repeat: true, static: true });
+}
+function texPavers() {
+  return canvasTex(256, 256, (g, w, h) => {
+    const r = rng(14);
+    g.fillStyle = '#b7ab94'; g.fillRect(0, 0, w, h);
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) {
+      const x = i * 128 + (j % 2) * 64, y = j * 64, t = r() * 0.12;
+      g.fillStyle = 'rgba(232,223,204,' + (0.86 + t) + ')';
+      g.fillRect(x + 2, y + 2, 124, 60); g.fillRect(x + 2 - w, y + 2, 124, 60);
+    }
+  }, { repeat: true, static: true });
+}

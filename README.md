@@ -5,11 +5,9 @@ An interactive tour of a potential Jewish Day school, inspired by the philosophi
 
 ## What's here
 
-| File | What it is |
+| Path | What it is |
 | --- | --- |
-| `Stein_School.html` | The tour itself ("A Moveable Feast of Learning"): a password-locked 3D walk-through that runs in the browser. It is a generated file, so rebuild it rather than editing it by hand. |
-| `Stein_School_source.zip` | The tour's sources, in an AES-256 encrypted zip that opens with the same password. Its `README.md` explains how to build the page. |
-
-This repository is public, so the encrypted zip is the only form in which the sources belong here. Unpack it outside the repo, rebuild, and replace the page and the zip together. Never commit unpacked source files, an unencrypted archive or the password.
+| `Stein_School.html` | The tour itself ("A Moveable Feast of Learning"): a 3D walk-through that runs in the browser, with no password. It is a generated file, so rebuild it rather than editing it by hand. |
+| `source/` | The tour's sources, build and tests. `source/README.md` explains how to change the tour and rebuild the page. |
 
 These files were moved here from the [Hebrew_Blender](https://github.com/Hbleiberg/Hebrew_Blender) repository (its `Stein_School/` folder).

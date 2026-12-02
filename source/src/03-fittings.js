@@ -1,0 +1,355 @@
+/* ---------- walls, windows, roofs ---------- */
+const H = 3.6, T = 0.3;
+
+// ax 'x': runs along x at z = c.  ax 'z': runs along z at x = c.
+function wall(ax, c, a, b, ops, o) {
+  ops = (ops || []).slice().sort((p, q) => p.at - q.at); o = o || {};
+  const top = (o.top || H) - (ax === 'z' ? 0.012 : 0), y0 = o.y0 === undefined ? -0.05 : o.y0, col = o.color || C.wall, th = o.t || T;
+  const seg = (s, e, yb, yt) => {
+    if (e - s < 0.02 || yt - yb < 0.02) return;
+    const m = (s + e) / 2, L = e - s;
+    if (ax === 'x') box(m, yb, c, L, yt - yb, th, col); else box(c, yb, m, th, yt - yb, L, col);
+  };
+  let cur = a;
+  for (const op of ops) {
+    const s = op.at - op.w / 2, e = op.at + op.w / 2;
+    seg(cur, s, y0, top); if (op.y0 > 0) seg(s, e, y0, op.y0); seg(s, e, op.y1, top); cur = e;
+  }
+  seg(cur, b, y0, top);
+  if (!o.noCap) { const m = (a + b) / 2, L = b - a + 0.1; if (ax === 'x') box(m, top, c, L, 0.07, th + 0.12, C.stone); else box(c, top, m, th + 0.12, 0.07, L, C.stone); }
+}
+function alongWall(ax, c) { return (u, y, wu, hh, dn, depth, col, b) => { if (ax === 'x') box(u, y, c + dn, wu, hh, depth, col, 0, b); else box(c + dn, y, u, depth, hh, wu, col, 0, b); }; }
+// frame, glazing bars, sill and shutters for a real opening. side: which way is outdoors (+1 / -1 along the wall normal, 0 = interior)
+function windowFit(ax, c, u, w, y0, y1, side, o) {
+  o = o || {};
+  const put = alongWall(ax, c), fc = o.frame || C.white, t = 0.07, hg = y1 - y0;
+  put(u - w / 2 + t / 2, y0, t, hg, 0, 0.1, fc); put(u + w / 2 - t / 2, y0, t, hg, 0, 0.1, fc);
+  put(u, y0, w, t, 0, 0.1, fc); put(u, y1 - t, w, t, 0, 0.1, fc);
+  put(u, y0, 0.045, hg, 0, 0.06, fc); put(u, y0 + hg * 0.62, w, 0.045, 0, 0.06, fc);
+  if (side) {
+    put(u, y0 - 0.07, w + 0.24, 0.07, side * (T / 2 + 0.075), 0.15, C.stone);   // the sill starts at the wall face: its top is level with the opening's own ledge and must not lie over it
+    if (!o.noShutter) for (const s of [-1, 1]) put(u + s * (w * 0.75 + 0.03), y0, w * 0.5, hg, side * (T / 2 + 0.03), 0.05, o.shutter || C.shutter);
+  }
+}
+// a window on a block we never enter: dark by day, lit at dusk
+function blindWin(ax, c, u, w, y0, y1, side, o) {
+  o = o || {};
+  const put = alongWall(ax, c), hg = y1 - y0, t = 0.06, f = side * (T / 2 + 0.02);
+  put(u, y0 + 0.02, w - 0.04, hg - 0.04, side * (T / 2 + 0.008), 0.016, 0xffffff, R() < (o.lit === undefined ? 0.6 : o.lit) ? WL : WD);   // the pane sits inside the frame's outline, not edge to edge with it
+  put(u - w / 2 + t / 2, y0, t, hg, f, 0.04, C.white); put(u + w / 2 - t / 2, y0, t, hg, f, 0.04, C.white);
+  put(u, y0, w, t, f, 0.04, C.white); put(u, y1 - t, w, t, f, 0.04, C.white);
+  put(u, y0, 0.04, hg, f, 0.035, C.white); put(u, y0 + hg * 0.62, w, 0.04, f, 0.035, C.white);
+  put(u, y0 - 0.07, w + 0.24, 0.07, side * (T / 2 + 0.05), 0.2, C.stone);
+  if (!o.noShutter) for (const s of [-1, 1]) put(u + s * (w * 0.75 + 0.03), y0, w * 0.5, hg, side * (T / 2 + 0.03), 0.05, C.shutter);
+}
+function dado(ax, c, a, b, side, color, hg) { alongWall(ax, c)((a + b) / 2, 0, b - a, hg || 1.15, side * (T / 2 + 0.012), 0.024, color); }
+const BEAMS = [];   // the roof beams at ceiling height, [x1, x2, z]: what a hanging lamp can hang from
+function beamsX(x1, x2, zs, o) { o = o || {}; for (const z of zs) { box((x1 + x2) / 2, (o.y || H) - 0.14, z, x2 - x1, 0.26, 0.2, o.color || C.beam); if (!o.y) BEAMS.push([x1, x2, z]); } }
+function flatRoof(x1, z1, x2, z2) {
+  const y = H + 0.07, mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+  box(mx, y, mz, x2 - x1 + 0.3, 0.14, z2 - z1 + 0.3, C.zinc);
+  const n = Math.max(2, Math.floor((x2 - x1) / 1.3));
+  for (let i = 1; i < n; i++) box(x1 + i * (x2 - x1) / n, y + 0.14, mz, 0.05, 0.04, z2 - z1 + 0.2, C.zincD);
+}
+function mansard(x1, z1, x2, z2, o) {
+  o = o || {};
+  const y = H + 0.07, hh = o.h || 1.7, i = Object.assign({ s: 1, n: 1, w: 1, e: 1 }, o.inset);
+  box((x1 + x2) / 2, y, (z1 + z2) / 2, x2 - x1 + 0.34, 0.12, z2 - z1 + 0.34, C.stone);
+  const yb = y + 0.12, yt = yb + hh, ax1 = x1 + i.w, ax2 = x2 - i.e, az1 = z1 + i.n, az2 = z2 - i.s;
+  quad3([x1, yb, z2], [x2, yb, z2], [ax2, yt, az2], [ax1, yt, az2], C.zinc);
+  quad3([x2, yb, z1], [x1, yb, z1], [ax1, yt, az1], [ax2, yt, az1], C.zinc);
+  quad3([x1, yb, z1], [x1, yb, z2], [ax1, yt, az2], [ax1, yt, az1], C.zincD);
+  quad3([x2, yb, z2], [x2, yb, z1], [ax2, yt, az1], [ax2, yt, az2], C.zincD);
+  quad3([ax1, yt, az2], [ax2, yt, az2], [ax2, yt, az1], [ax1, yt, az1], C.zincD);
+  return { yb, yt };
+}
+// A glasshouse roof over one bay: eaves along z at x1 and x2, a ridge down the middle, glazed gables at z1 and z2.
+// The ironwork is ordinary lit geometry. The glass is collected in ROOF and drawn as one clear, two-sided sheet
+// (06-app.js): pale enough to see the room through, with slanted glints so that it reads as glass from both sides.
+// o.y: the height the glass starts at (the top of the walls by default); o.noEave: -1 or 1, the side whose eave plate
+// a neighbouring bay draws; o.plainEnd: -1 or 1, the gable (north or south) that carries no finial.
+const PITCH = 0.45;
+let roofSeed = 0;
+function glassGable(x1, x2, z1, z2, o) {
+  o = o || {};
+  const yg = o.y || H + 0.12, half = (x2 - x1) / 2, xm = (x1 + x2) / 2, rise = half * PITCH, th = Math.atan(PITCH), cs = Math.cos(th), sn = Math.sin(th);
+  const len = z2 - z1, zm = (z1 + z2) / 2, sl = half / cs, col = o.color || C.white, yr = yg + rise;
+  // a bar lying in a slope: s -1 the west slope, +1 the east one; f 0 at the eave, 1 at the ridge
+  const inSlope = (s, f, z, along, h, d, b) => box(xm + s * half * (1 - f) - s * sn * h / 2, yg + rise * f - cs * h / 2, z, along, h, d, col, [0, 0, -s * th], b);
+  const bays = Math.max(2, Math.round(len / 1.15));
+  for (const s of [-1, 1]) {
+    for (let i = 0; i <= bays; i++) {
+      const end = i === 0 || i === bays, main = end || i % 3 === 0;
+      inSlope(s, 0.5, end ? (i ? z2 - 0.04 : z1 + 0.04) : z1 + i * len / bays, sl, main ? 0.08 : 0.045, end ? 0.08 : (main ? 0.06 : 0.032), main ? S : SN);   // only the principal rafters throw a shadow: a hairline shadow breaks up into dots
+    }
+    inSlope(s, 0.52, zm, 0.045, 0.05, len - 0.1, SN);
+    if (o.noEave !== s) box(xm + s * half, yg - 0.08, zm, 0.12, 0.11, len, col);
+    const u0 = (roofSeed++ * 0.37) % 1, u1 = u0 + len / 22, xe = xm + s * half;
+    glassQuad([xe, yg, z1], [xe, yg, z2], [xm, yr, z2], [xm, yr, z1], u0, u1);
+  }
+  box(xm, yr - 0.07, zm, 0.09, 0.12, len + 0.06, col);
+  [z1 + 0.04, z2 - 0.04].forEach((zg, k) => {
+    box(xm, yg - 0.05, zg, 2 * half, 0.08, 0.07, col);
+    box(xm, yg, zg, 0.06, rise - 0.04, 0.06, col);
+    for (const s of [-1, 1]) box(xm + s * half * 0.5, yg, zg, 0.045, rise * 0.5 - 0.03, 0.045, col);
+    glassTri([x1, yg, zg], [x2, yg, zg], [xm, yr, zg]);
+    if (o.plainEnd !== (k ? 1 : -1)) { cyl(xm, yr + 0.05, zg, 0.035, 0.34, col, { seg: 6, top: 0.008 }); ico(xm, yr + 0.1, zg, 0.06, 0.06, 0.06, col, { d: 1 }); }
+  });
+}
+// two bays side by side under one valley
+function glassPair(x1, x2, z1, z2, o) { const m = (x1 + x2) / 2; glassGable(x1, m, z1, z2, Object.assign({ noEave: 1 }, o)); glassGable(m, x2, z1, z2, o); }
+/* ---------- doors ---------- */
+// A closed door in a wall we never go through: architrave, panelled leaf, kick plate, lever, and a plaque over it.
+// ax, c: the wall, as in wall(). u: the door's centre along it. side: the face it hangs on (+1 / -1 along the wall's
+// normal). Every part starts at the wall and stands prouder than whatever lines the wall there (a dado, the gallery's
+// cloth, a skirting), so that lining simply runs on behind the door.
+// o.sign: the plaque's words, o.sw and o.sh its size, o.tex its canvas; o.skin: how far the lining stands off the
+// wall at the plaque's height; o.hinge: -1 or 1, the end the lever is not at.
+function closedDoor(ax, c, u, side, o) {
+  o = o || {};
+  const w = o.w || 0.9, h = o.h || 2.1, f = T / 2, put = alongWall(ax, c), col = o.color || C.blue, k = o.hinge || 1, pw = w - 0.26;
+  const slab = (uu, y, wu, hh, d0, d1, cl, b) => put(uu, y, wu, hh, side * (f + (d0 + d1) / 2), d1 - d0, cl, b);   // from d0 to d1 off the wall's face
+  for (const s of [-1, 1]) slab(u + s * (w / 2 + 0.035), 0, 0.07, h, 0, 0.066, C.white);
+  slab(u, h, w + 0.14, 0.07, 0, 0.066, C.white);
+  slab(u, 0.008, w, h - 0.008, 0, 0.054, col);
+  // what lies on the leaf stands 6 mm or more off it, and no two of those pieces overlap (test/coplanar.js)
+  slab(u, 0.3, pw, 0.62, 0.054, 0.06, C.blueD); slab(u, 1.08, pw, 0.84, 0.054, 0.06, C.blueD);
+  slab(u, 0.03, w - 0.04, 0.16, 0.054, 0.06, C.brass);
+  const hx = u - k * (w / 2 - 0.085);
+  slab(hx, 0.96, 0.05, 0.15, 0.054, 0.062, C.brass); slab(hx, 1.03, 0.03, 0.03, 0.062, 0.09, C.brass); slab(hx + k * 0.045, 1.034, 0.14, 0.022, 0.09, 0.108, C.brass);
+  if (o.sign) {
+    const sw = o.sw || 1.1, sh = o.sh || 0.3, at2 = c + side * (f + (o.skin || 0)), y = h + 0.17 + sh / 2;
+    if (ax === 'x') plaque(o.sign, u, y, at2, sw, sh, side > 0 ? 0 : PI, o.tex); else plaque(o.sign, at2, y, u, sw, sh, side > 0 ? HP : -HP, o.tex);
+  }
+}
+// A glass garage door, rolled up: the door lies overhead on its tracks, inside the room, hung just under the roof
+// beams. The wall runs along x at z = c; u, w, h are the opening's centre, width and height; side is +1 if the room
+// is south of the wall and -1 if north of it. Nothing of it reaches below head height, and none of it is in the
+// solid batch, so it neither stops a walker nor throws a lattice of hairline shadows.
+// o.len: how far the tracks run into the room; o.straps: x of the hangers that carry the tracks' ends where no beam
+// does, up to o.strapTop. The glass goes into the same clear sheet as the roofs.
+function garageDoor(c, u, w, h, side, o) {
+  o = o || {};
+  const zf = c + side * T / 2, Z = d => zf + side * d, yt = H - 0.14, yb = yt - 0.06, col = o.color || C.blue, steel = C.zinc;
+  const r = yt - 0.03 - (h + 0.06), dc = 0.04 + r, yc = h + 0.06, len = o.len || h + 0.7, half = w / 2 + 0.05, d1 = dc, n = Math.round(h / 0.6), m = Math.round(w);
+  // a bar between two points of a plane x = const, each given as [distance into the room, height]
+  const bar = (x, p, q, th, wd, cl) => {
+    const dz = Z(q[0]) - Z(p[0]), dy = q[1] - p[1], a = Math.atan2(-dy, dz);
+    box(x, (p[1] + q[1]) / 2 - Math.cos(a) * th / 2, (Z(p[0]) + Z(q[0])) / 2 - Math.sin(a) * th / 2, wd, th, Math.hypot(dz, dy), cl, [a, 0, 0], SN);
+  };
+  for (const s of [-1, 1]) {
+    const x = u + s * (w / 2 + 0.08);
+    box(x, 0, Z(0.04), 0.05, yc, 0.06, steel, 0, SN);                                   // up the jamb
+    for (let i = 0; i < 3; i++) { const a0 = PI - i * HP / 3, a1 = PI - (i + 1) * HP / 3; bar(x, [dc + r * Math.cos(a0), yc + r * Math.sin(a0)], [dc + r * Math.cos(a1), yc + r * Math.sin(a1)], 0.06, 0.05, steel); }   // round the corner
+    box(x, yb, Z((dc + len) / 2), 0.05, 0.06, len - dc, steel, 0, SN);                  // and back under the beams
+    box(x, yb - 0.075, Z(len - 0.1), 0.012, 0.075, 0.09, steel, 0, SN);
+    cyl(u + s * (half + 0.03) - 0.03, yb - 0.04, Z(len - 0.1), 0.065, 0.06, C.zincD, { rot: [0, 0, -HP], seg: 12, b: SN });
+    cyl(u + s * 0.8 - 0.3, yb - 0.04, Z(len - 0.1), 0.042, 0.6, 0x4a4f58, { rot: [0, 0, -HP], seg: 10, b: SN });   // the springs that carry the door's weight
+  }
+  cyl(u - half - 0.1, yb - 0.04, Z(len - 0.1), 0.018, 2 * half + 0.2, 0xb9c0c8, { rot: [0, 0, -HP], seg: 8, b: SN });
+  const reach = Math.max(half + 0.15, ...(o.straps || []).map(x => Math.abs(x - u) + 0.05));
+  box(u, yb, Z(len - 0.025), 2 * reach, 0.05, 0.05, steel, 0, SN);
+  for (const x of (o.straps || [])) box(x, yb + 0.05, Z(len - 0.025), 0.04, o.strapTop - yb - 0.05, 0.012, steel, 0, SN);
+  // the door: n sections, each a row of panes
+  for (let i = 0; i <= n; i++) box(u, yb + 0.004, Z(d1 + 0.035 + i * (h - 0.07) / n), 2 * half, 0.045, 0.07, col, 0, SN);
+  for (let i = 0; i <= m; i++) box(u - half + 0.03 + i * (2 * half - 0.06) / m, yb + 0.004, Z(d1 + h / 2), 0.06, 0.045, h, col, 0, SN);
+  box(u, yb - 0.012, Z(d1 + 0.02), 2 * half, 0.016, 0.03, C.ink, 0, SN);                 // the rubber along its foot
+  for (const s of [-1, 1]) box(u + s * 0.16, yb - 0.03, Z(d1 + 0.045), 0.02, 0.034, 0.02, steel, 0, SN);   // its handle, on the lowest rail
+  box(u, yb - 0.045, Z(d1 + 0.045), 0.36, 0.018, 0.024, steel, 0, SN);
+  const u0 = (roofSeed++ * 0.37) % 1, yg = yb + 0.026, za = Z(d1), zb = Z(d1 + h);
+  glassQuad([u - half, yg, za], [u + half, yg, za], [u + half, yg, zb], [u - half, yg, zb], u0, u0 + w / 22);
+  // the switch on the wall beside it
+  const bx = u + w / 2 + 0.42;
+  box(bx, 1.2, Z(0.03), 0.11, 0.19, 0.06, 0x8b929b, 0, SN);
+  box(bx, 1.315, Z(0.066), 0.04, 0.04, 0.012, 0x49c46b, 0, SN); box(bx, 1.235, Z(0.066), 0.04, 0.04, 0.012, 0xe2574c, 0, SN);
+}
+function dormer(x, z, y) { // faces south
+  box(x, y, z, 0.95, 1.05, 1.1, C.plaster); box(x, y + 1.05, z, 1.15, 0.1, 1.25, C.zincD);
+  box(x, y + 0.18, z + 0.56, 0.6, 0.72, 0.016, 0xffffff, 0, R() < 0.6 ? WL : WD);
+}
+function chimney(x, z, y) {
+  box(x, y, z, 1.5, 1.2, 0.5, 0xc9a37f); box(x, y + 1.2, z, 1.62, 0.1, 0.62, C.stone);
+  for (let i = -2; i <= 2; i++) cyl(x + i * 0.3, y + 1.3, z, 0.1, 0.36, C.terra, { seg: 6, top: 0.075 });
+}
+
+/* ---------- furniture ---------- */
+function table(x, z, w, d, o) {
+  o = o || {};
+  const h = o.h || 0.74, col = o.color || C.wood, ry = o.ry || 0, b = o.b || S, L = at(x, z, ry);
+  box(x, h - 0.05, z, w, 0.05, d, col, ry, b);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const p = L(sx * (w / 2 - 0.07), sz * (d / 2 - 0.07)); box(p[0], 0, p[1], 0.055, h - 0.05, 0.055, o.leg || col, ry, b); }
+}
+function roundTable(x, z, r, o) {
+  o = o || {};
+  const h = o.h || 0.74, col = o.color || C.wood, b = o.b || S;
+  cyl(x, h - 0.05, z, r, 0.05, col, { seg: 16, b }); cyl(x, 0, z, 0.055, h - 0.05, o.leg || col, { seg: 6, b }); cyl(x, 0, z, r * 0.45, 0.035, o.leg || col, { seg: 10, b });
+}
+function chair(x, z, ry, o) {
+  o = o || {};
+  const s = o.s || 1, col = o.color || C.wood, b = o.b || S, L = at(x, z, ry), sh = 0.45 * s, w = 0.4 * s, e = w / 2 - 0.03;
+  box(x, sh - 0.04, z, w, 0.04, w, col, ry, b);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const p = L(sx * e, sz * e); box(p[0], 0, p[1], 0.035, sz < 0 ? sh + 0.42 * s : sh - 0.04, 0.035, col, ry, b); }
+  const p = L(0, -e); box(p[0], sh + 0.24 * s, p[1], w, 0.15 * s, 0.03, o.back || col, ry, b);
+}
+function stool(x, z, o) {
+  o = o || {};
+  const h = o.h || 0.46, col = o.color || C.woodL;
+  cyl(x, h - 0.04, z, 0.17, 0.04, col, { seg: 10 });
+  for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + 0.4; box(x + Math.cos(a) * 0.11, 0, z + Math.sin(a) * 0.11, 0.03, h - 0.04, 0.03, col); }
+}
+// a floor cushion: the lower part of the ball is sunk below the floor so it sits flat, with its widest part almost touching the ground
+function cushion(x, z, col, s) { s = s || 1; ico(x, 0.035 * s, z, 0.27 * s, 0.085 * s, 0.27 * s, col, { d: 1 }); }
+function armchair(x, z, ry, col) {
+  const L = at(x, z, ry);
+  box(x, 0.12, z, 0.82, 0.3, 0.8, col, ry);
+  let p = L(0, -0.34); box(p[0], 0.12, p[1], 0.82, 0.84, 0.16, col, ry);
+  for (const s of [-1, 1]) { p = L(s * 0.37, 0.02); box(p[0], 0.12, p[1], 0.14, 0.5, 0.78, col, ry); }
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { p = L(sx * 0.33, sz * 0.33); box(p[0], 0, p[1], 0.06, 0.12, 0.06, C.woodD, ry); }
+}
+function bench(x, z, ry, col) {
+  const L = at(x, z, ry); col = col || C.green;
+  box(x, 0.42, z, 1.6, 0.05, 0.42, col, ry);
+  let p = L(0, -0.2); box(p[0], 0.6, p[1], 1.6, 0.3, 0.04, col, ry);
+  for (const s of [-1, 1]) { p = L(s * 0.7, 0); box(p[0], 0, p[1], 0.06, 0.42, 0.4, C.ink, ry); p = L(s * 0.7, -0.2); box(p[0], 0.43, p[1], 0.05, 0.49, 0.05, C.ink, ry); }   // the post starts inside the seat: its foot must not share the seat's underside
+}
+function floorLamp(x, z) {
+  cyl(x, 0, z, 0.16, 0.03, C.ink, { seg: 10 }); cyl(x, 0.03, z, 0.018, 1.42, C.brass, { seg: 6 });
+  cyl(x, 1.42, z, 0.22, 0.28, 0xfff0c4, { seg: 10, top: 0.13, b: G });
+}
+// The rooms show their timber beams under the glass, so a pendant hangs from a beam: z is one of the room's beam
+// lines (beamsX). Beside a beam the cord ends in mid-air, which is what the check below reports (shot.js and ui.js list it).
+function pendant(x, z, o) {
+  o = o || {};
+  const y = o.y || 2.5, col = o.color || C.green;
+  if (!BEAMS.some(b => x >= b[0] && x <= b[1] && Math.abs(z - b[2]) < 0.09)) console.error('pendant at ' + x + ', ' + z + ': no roof beam above it');
+  box(x, y + 0.22, z, 0.016, H - y - 0.3, 0.016, C.ink, 0, SN); cyl(x, y, z, 0.27, 0.22, col, { seg: 10, top: 0.06, b: SN });
+  ico(x, y + 0.02, z, 0.09, 0.09, 0.09, 0xfff2c9, { b: G });
+}
+function plant(x, z, s) {
+  s = s || 1;
+  cyl(x, 0, z, 0.19 * s, 0.34 * s, C.terra, { seg: 8, top: 0.25 * s });
+  ico(x, 0.64 * s, z, 0.34 * s, 0.36 * s, 0.34 * s, C.leaf, { d: 1, rot: [0, rr(0, 3), 0] });
+  ico(x + 0.13 * s, 0.86 * s, z - 0.06 * s, 0.22 * s, 0.24 * s, 0.22 * s, 0x6aa35f);
+}
+function tree(x, z, s) {
+  s = s || 1;
+  const th = rr(2.3, 3.2) * s, cols = [0x5f9b58, 0x6aa862, 0x548c52, 0x78b06a];
+  cyl(x, 0, z, 0.17 * s, th, 0x6b5137, { seg: 6, top: 0.1 * s });
+  for (let i = 0; i < 3; i++) { const r = rr(1.3, 1.9) * s; ico(x + rr(-0.7, 0.7) * s, th + rr(0.3, 1.5) * s, z + rr(-0.7, 0.7) * s, r, r * rr(0.75, 0.95), r, pick(cols), { d: 1, rot: [rr(0, 3), rr(0, 3), rr(0, 3)] }); }
+}
+function orangeTree(x, z) {
+  box(x, 0, z, 0.62, 0.56, 0.62, C.green);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { box(x + sx * 0.3, 0, z + sz * 0.3, 0.07, 0.66, 0.07, C.greenD); ico(x + sx * 0.3, 0.7, z + sz * 0.3, 0.05, 0.05, 0.05, C.greenD); }
+  cyl(x, 0.56, z, 0.045, 0.85, 0x6b5137, { seg: 6 });
+  ico(x, 1.72, z, 0.46, 0.44, 0.46, 0x3f7d46, { d: 1, rot: [0, rr(0, 3), 0] });
+  for (let i = 0; i < 7; i++) { const a = rr(0, TAU), e = rr(-0.5, 0.8); ico(x + Math.cos(a) * Math.cos(e) * 0.43, 1.72 + Math.sin(e) * 0.41, z + Math.sin(a) * Math.cos(e) * 0.43, 0.05, 0.05, 0.05, 0xf08a2c); }
+}
+function lampPost(x, z, o) {
+  o = o || {};
+  const col = o.color || C.greenD, hgt = o.h || 2.5;
+  cyl(x, 0, z, 0.13, 0.22, col, { seg: 8, top: 0.07 }); cyl(x, 0.22, z, 0.045, hgt - 0.22, col, { seg: 6 });
+  const k = o.big ? 1.35 : 1;
+  box(x, hgt, z, 0.3 * k, 0.04, 0.3 * k, col); box(x, hgt + 0.04, z, 0.22 * k, 0.3 * k, 0.22 * k, o.glass || 0xffe7a8, 0, G);
+  cyl(x, hgt + 0.04 + 0.3 * k, z, 0.2 * k, 0.14 * k, col, { seg: 4, top: 0.02, rot: PI / 4 });
+}
+function shelf(x, z, w, h, ry, o) {
+  o = o || {};
+  const d = o.d || 0.36, col = o.color || C.woodD, b = o.b || S, L = at(x, z, ry);
+  const rows = o.rows || Math.max(2, Math.round(h / 0.42)), gap = (h - 0.06) / rows;
+  let p = L(0, -d / 2 + 0.015); box(p[0], 0, p[1], w, h, 0.03, col, ry, b);
+  for (const sx of [-1, 1]) { p = L(sx * (w / 2 - 0.02), 0); box(p[0], 0, p[1], 0.04, h, d, col, ry, b); }
+  for (let i = 0; i <= rows; i++) box(x, i * gap, z, w - 0.06, 0.035, d, col, ry, b);
+  if (o.fill === 'none') return;
+  for (let r = 0; r < rows; r++) {
+    const y = r * gap + 0.035, mh = gap - 0.06, x1 = w / 2 - 0.06;
+    let lx = -w / 2 + 0.06;
+    if (o.fill === 'bins') {
+      while (lx < x1 - 0.2) {
+        const bw = rr(0.24, 0.36);
+        if (lx + bw > x1) break;
+        p = L(lx + bw / 2, d / 2 - 0.17);
+        if (R() < 0.82) { if (R() < 0.3) cyl(p[0], y, p[1], 0.08, Math.min(mh, 0.22), pick(BRIGHT), { seg: 8, b }); else box(p[0], y, p[1], bw - 0.04, Math.min(mh, rr(0.16, 0.26)), 0.26, pick(o.pal || BRIGHT), ry, b); }
+        lx += bw;
+      }
+    } else {
+      const pal = o.pal || BOOKS, uni = o.uniform;
+      while (lx < x1 - 0.03) {
+        if (!uni && R() < 0.05) { lx += rr(0.06, 0.22); continue; }
+        const t = uni ? 0.07 : rr(0.03, 0.07), hh = Math.min(mh, uni ? mh * 0.92 : rr(0.17, 0.31)), dd = uni ? 0.22 : rr(0.14, 0.21);
+        if (lx + t > x1) break;
+        p = L(lx + t / 2, d / 2 - 0.03 - dd / 2);
+        box(p[0], y, p[1], t - 0.004, hh, dd, pick(pal), ry, b);
+        if (uni) { const q2 = L(lx + t / 2, d / 2 - 0.028); box(q2[0], y + hh * 0.72, q2[1], t - 0.004, 0.025, 0.006, C.brass, ry, b); }
+        lx += t;
+      }
+    }
+  }
+}
+function easel(x, z, ry, tex, o) {
+  o = o || {};
+  const L = at(x, z, ry), hh = o.h || 1.6, cw = o.w || 0.6, ch = o.ch || 0.76, lean = -0.16, col = C.woodL, yb = o.yb || 0.62;
+  for (const sx of [-1, 1]) { const p = L(sx * 0.3, 0.14); box(p[0], 0, p[1], 0.04, hh, 0.04, col, [lean, ry, sx * 0.07]); }
+  let p = L(0, -0.42); box(p[0], 0, p[1], 0.04, hh * 0.98, 0.04, col, [0.2, ry, 0]);
+  const zt = 0.14 + yb * Math.tan(lean) + 0.05;
+  p = L(0, zt + 0.02); box(p[0], yb - 0.03, p[1], cw + 0.1, 0.03, 0.09, col, ry);
+  p = L(0, zt); box(p[0], yb, p[1], cw, ch, 0.025, C.white, [lean, ry, 0]);
+  if (tex) {
+    const yc = yb + (ch / 2) * Math.cos(lean) - 0.016 * Math.sin(lean), zc = zt + (ch / 2) * Math.sin(lean) + 0.016 * Math.cos(lean);
+    p = L(0, zc); tq(tex, p[0], yc, p[1], cw - 0.04, ch - 0.04, ry, { rx: lean });
+  }
+}
+// wall-mounted: (x,z) lies on the wall surface, ry is the way it faces
+function plaque(text, x, y, z, w, h, ry, o) {
+  const nx = Math.sin(ry), nz = Math.cos(ry);
+  box(x + nx * 0.015, y - h / 2, z + nz * 0.015, w, h, 0.03, C.greenD, ry);
+  return tq(texPlaque(text, o), x + nx * 0.034, y, z + nz * 0.034, w, h, ry);
+}
+// A dedication plate ("In honor of ...", texHonor): brass, fixed flat to a wall or to a planter's face. (x, z) lies on
+// that surface, y is the plate's middle, w its width (it is three fifths as tall), ry the way it faces. It stands
+// 2 cm proud and is not in the solid batch, so it never narrows a walker's way. PLATES lists every one hung, for
+// test/free.js, which stands in front of each.
+const PLATES = [];
+function honorPlate(name, x, y, z, w, ry) {
+  const h = w * 0.6, nx = Math.sin(ry), nz = Math.cos(ry);
+  PLATES.push({ name, x, z, nx, nz });
+  box(x + nx * 0.007, y - h / 2, z + nz * 0.007, w, h, 0.014, 0x8a6a2a, ry, SN);
+  return tq(texHonor(name), x + nx * 0.02, y, z + nz * 0.02, w, h, ry, { shine: 26 });
+}
+function framed(tex, x, y, z, w, h, ry, o) {
+  o = o || {};
+  const nx = Math.sin(ry), nz = Math.cos(ry), t = o.t === undefined ? 0.045 : o.t;
+  box(x + nx * 0.02, y - h / 2 - t, z + nz * 0.02, w + 2 * t, h + 2 * t, 0.04, o.frame || C.woodD, ry);
+  return tq(tex, x + nx * 0.044, y, z + nz * 0.044, w, h, ry);
+}
+function typewriter(x, y, z, ry) {
+  const L = at(x, z, ry);
+  box(x, y, z, 0.36, 0.09, 0.32, 0x23262d, ry);
+  let p = L(0, 0.1); box(p[0], y + 0.09, p[1], 0.3, 0.025, 0.11, 0xd9d4c7, ry);
+  p = L(0, -0.08); box(p[0], y + 0.09, p[1], 0.34, 0.07, 0.1, 0x2e323b, ry); box(p[0], y + 0.16, p[1], 0.42, 0.035, 0.035, 0x111318, ry);
+  p = L(0, -0.1); box(p[0], y + 0.17, p[1], 0.22, 0.26, 0.006, C.paper, [-0.2, ry, 0]);
+}
+function papers(x, y, z, n, ry, o) {
+  o = o || {};
+  const th = o.th || 0.004;
+  for (let i = 0; i < n; i++) box(x + rr(-0.012, 0.012), y + i * th, z + rr(-0.012, 0.012), o.w || 0.22, th, o.d || 0.3, R() < 0.5 ? C.paper : 0xece5d3, (ry || 0) + rr(-0.09, 0.09));
+}
+function crumple(x, z) { ico(x, 0.045, z, 0.05, 0.045, 0.05, C.paper, { rot: [rr(0, 3), rr(0, 3), rr(0, 3)] }); }
+function pomegranate(x, y, z, s) { s = s || 1; ico(x, y + 0.065 * s, z, 0.068 * s, 0.065 * s, 0.068 * s, C.pom, { d: 1 }); cyl(x, y + 0.12 * s, z, 0.014 * s, 0.03 * s, 0x7d1a22, { seg: 5, top: 0.026 * s }); }
+function vaseWithRose(x, y, z) {
+  cyl(x, y, z, 0.055, 0.2, 0x9fc3d6, { seg: 8, top: 0.04, b: GL });
+  cyl(x, y + 0.02, z, 0.008, 0.42, 0x2f7d46, { seg: 5 });
+  ico(x, y + 0.47, z, 0.06, 0.055, 0.06, 0xcf2e3c, { d: 1 }); ico(x + 0.02, y + 0.5, z - 0.01, 0.035, 0.03, 0.035, 0xe2525c);
+  box(x + 0.035, y + 0.28, z, 0.07, 0.006, 0.035, 0x3a9150, [0, 0.5, 0.5]);
+}
+function candle(x, y, z, b) {
+  cyl(x, y, z, 0.05, 0.02, C.brass, { seg: 8, b: b || S }); cyl(x, y + 0.02, z, 0.016, 0.16, C.brass, { seg: 6, b: b || S });
+  cyl(x, y + 0.18, z, 0.035, 0.015, C.brass, { seg: 8, b: b || S }); cyl(x, y + 0.195, z, 0.012, 0.16, 0xfbf6e8, { seg: 6, b: b || S });
+  ico(x, y + 0.385, z, 0.016, 0.034, 0.016, 0xffd36a, { b: b === GA ? GAG : G });
+}
+function sailboatModel(b, hull, sailA, sailB) {
+  tris(uIco(0), MX(0, 0.035, 0, 0.085, 0.07, 0.3), hull, b);
+  box(0, 0.06, 0, 0.014, 0.56, 0.014, 0x5a4630, 0, b);
+  const tri = (p, q, r2, col) => { tris([p[0], p[1], p[2], q[0], q[1], q[2], r2[0], r2[1], r2[2]], null, col, b); tris([p[0], p[1], p[2], r2[0], r2[1], r2[2], q[0], q[1], q[2]], null, col, b); };
+  tri([0.01, 0.6, 0], [0.01, 0.14, 0], [0.3, 0.14, 0.11], sailA);   // mainsail boomed out
+  tri([-0.01, 0.5, -0.02], [-0.01, 0.14, -0.02], [-0.24, 0.14, 0.06], sailB); // jib on the other side
+}

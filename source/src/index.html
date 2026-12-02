@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Moveable Feast of Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Frank+Ruhl+Libre:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap">
+<style>
+/*CSS*/
+</style>
+</head>
+<body data-mode="full">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+
+<aside id="map" aria-label="Plan">
+  <svg id="plan" viewBox="-262 -240 868 480" role="img" aria-label="Floor plan with the route and your position">
+    <defs>
+      <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="7" height="7" fill="rgba(255,255,255,.05)"></rect>
+        <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(255,255,255,.34)" stroke-width="1.8"></line>
+      </pattern>
+    </defs>
+  </svg>
+</aside>
+
+<main class="plaque" id="card" data-kind="title" aria-live="polite">
+  <div class="cap" id="cap" aria-hidden="true" hidden><span class="arch"></span><span class="num" id="cap-n"></span></div>
+  <div class="scroll">
+    <p class="place" id="place"></p>
+    <h1 id="title"></h1>
+    <div id="body"></div>
+  </div>
+</main>
+
+<nav id="nav" aria-label="Tour controls">
+  <button class="btn" id="btn-list" type="button" aria-expanded="false" aria-controls="list">Stops</button>
+  <button class="btn" id="btn-map" type="button" aria-pressed="true">Map</button>
+  <button class="btn" id="btn-full" type="button" aria-pressed="false"><span class="long">Full screen</span><span class="short">Full</span></button>
+  <span id="count" aria-hidden="true"></span>
+  <button class="btn" id="btn-notes" type="button" aria-pressed="false" hidden><span class="lamp" aria-hidden="true"></span>Notes</button>
+  <button class="btn" id="btn-exit" type="button" hidden><span class="long">End walk</span><span class="short">End</span></button>
+  <button class="btn" id="btn-back" type="button" disabled>Back</button>
+  <button class="btn go" id="btn-next" type="button"><span class="lamp" aria-hidden="true"></span>Next</button>
+</nav>
+
+<section id="list" aria-label="All stops" aria-hidden="true">
+  <header><h2>Stops</h2><button class="btn" id="list-close" type="button">Close</button></header>
+  <div class="tabs" role="group" aria-label="Version">
+    <button class="btn" id="tab-full" type="button" data-tab="full" aria-pressed="true">Full</button>
+    <button class="btn" id="tab-quick" type="button" data-tab="quick" aria-pressed="false">Quick</button>
+  </div>
+  <div id="list-body"></div>
+</section>
+
+<p id="no3d-note">The 3D view could not start in this browser. The stops, the text and the plan still work.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

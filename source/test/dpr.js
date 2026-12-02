@@ -1,0 +1,22 @@
+const { chromium } = require('playwright-core');
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.addInitScript(() => { window.__noAdapt = true; });
+  await page.route('**/*', route => { const u = route.request().url(); if (u.startsWith('file:')) return route.continue(); if (u.includes('three.min.js')) return route.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(__dirname, 'node_modules/three/build/three.min.js')) }); return route.abort(); });
+  await page.goto('file://' + path.join(ROOT, 'dist/open.html') + '#green-light');
+  await page.waitForFunction(() => document.body.classList.contains('ready'), null, { timeout: 180000 });
+  await page.waitForTimeout(800);
+  const t0 = Date.now();
+  const info = await page.evaluate(() => { const c = document.getElementById('scene'); return { cw: c.width, ch: c.height, dpr: devicePixelRatio }; });
+  await page.screenshot({ path: path.join(ROOT, 'shots', 'dpr2.jpg'), type: 'jpeg', quality: 70 });
+  await page.setViewportSize({ width: 900, height: 700 }); await page.waitForTimeout(900);
+  const info2 = await page.evaluate(() => { const c = document.getElementById('scene'); return { cw: c.width, ch: c.height, narrow: document.body.classList.contains('narrow') }; });
+  await page.setViewportSize({ width: 1500, height: 800 }); await page.waitForTimeout(900);
+  const info3 = await page.evaluate(() => { const c = document.getElementById('scene'); return { cw: c.width, ch: c.height, narrow: document.body.classList.contains('narrow') }; });
+  console.log(JSON.stringify({ info, info2, info3, errs }));
+  await browser.close();
+})();
