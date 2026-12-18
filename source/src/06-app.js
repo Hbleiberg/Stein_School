@@ -25,7 +25,8 @@ const perf = { n: 0, sum: 0, level: 0, drawn: 0 };
 const EYE = 1.5, FREE_T = 0.3, MOVE = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, KeyA: 3, KeyD: 4, ArrowLeft: 5, ArrowRight: 6 };
 const free = { on: false, notes: false, keys: [], run: false, vx: 0, vz: 0, goal: null, stall: 0, grid: null, near: -1, marks: null, group: null, ring: null, intro: false, check: false, jump: null };
 const el = { card: $('#card'), cap: $('#cap'), capN: $('#cap-n'), scroll: $('#card .scroll'), place: $('#place'), title: $('#title'), body: $('#body'), back: $('#btn-back'), next: $('#btn-next'),
-  count: $('#count'), notes: $('#btn-notes'), exit: $('#btn-exit'), list: $('#list'), listBody: $('#list-body'), map: $('#map'), plan: $('#plan'), veil: $('#veil'), canvas: $('#scene') };
+  count: $('#count'), notes: $('#btn-notes'), exit: $('#btn-exit'), list: $('#list'), listBody: $('#list-body'), map: $('#map'), plan: $('#plan'), veil: $('#veil'), canvas: $('#scene'),
+  paper: $('#paper'), paperBtn: $('#btn-paper') };
 
 /* ---------- 3D set-up ---------- */
 function init3d() {
@@ -643,6 +644,17 @@ function toggleList(on) {
   el.list.querySelectorAll('button').forEach(b => { b.tabIndex = open ? 0 : -1; });
   if (open) { const c = el.listBody.querySelector('[aria-current]'); if (c) c.scrollIntoView({ block: 'center' }); }
 }
+// the paper the tour is drawn from, in a modal dialog over the tour; it keeps its place between openings
+function openPaper() {
+  if (el.paper.open) return;
+  toggleList(false); free.keys = []; free.run = false;
+  if (el.paper.showModal) el.paper.showModal(); else el.paper.setAttribute('open', '');   // no <dialog> support: shown, not modal
+  $('#paper-close').focus();
+}
+function closePaper() {
+  if (!el.paper.open) return;
+  if (el.paper.close) el.paper.close(); else el.paper.removeAttribute('open');
+}
 function toggleMap() { const hid = el.map.classList.toggle('hidden'); $('#btn-map').setAttribute('aria-pressed', hid ? 'false' : 'true'); }
 function fullscreen() {
   try {
@@ -668,12 +680,16 @@ function wire() {
   el.list.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) buildList(b.dataset.tab); });
   $('#btn-list').addEventListener('click', () => toggleList()); $('#list-close').addEventListener('click', () => toggleList(false));
   $('#btn-map').addEventListener('click', toggleMap);
+  el.paperBtn.addEventListener('click', openPaper); $('#paper-close').addEventListener('click', closePaper);
+  el.paper.addEventListener('click', e => { if (e.target === el.paper) closePaper(); });   // a click on the backdrop
+  el.paper.addEventListener('close', () => el.paperBtn.focus());
   const fs = $('#btn-full');
   if (!document.documentElement.requestFullscreen || document.fullscreenEnabled === false) fs.hidden = true;
   fs.addEventListener('click', fullscreen);
   document.addEventListener('fullscreenchange', () => { fs.setAttribute('aria-pressed', document.fullscreenElement ? 'true' : 'false'); });
   window.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (el.paper.open) { if (e.key === 'Escape' && !el.paper.showModal) closePaper(); return; }   // the paper's own keys: scrolling, and Escape closes it
     const tag = e.target && e.target.tagName, onCtl = tag === 'BUTTON' || tag === 'A' || tag === 'INPUT';   // Space on the walk box ticks it
     if (free.on) {
       const k = MOVE[e.code] || MOVE[e.key];

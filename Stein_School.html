@@ -166,6 +166,35 @@ body[data-mode="free"] .route{display:none}
 body.no3d #no3d-note{display:block}
 body.no3d #map{width:min(92vw,780px)}
 
+/* the button that opens the paper: alone in the corner the plan leaves free (top right; top left on a narrow screen) */
+#btn-paper{position:fixed;top:var(--pad);right:var(--pad);padding:11px 16px}
+body.no3d #btn-paper{top:auto;bottom:calc(var(--pad) + 56px)}
+/* ---- the paper: a cream page under an enamel header, in a modal dialog ---- */
+#paper{width:min(860px,94vw);max-width:none;height:min(92vh,1100px);height:min(92dvh,1100px);max-height:none;margin:auto;padding:0;display:none;flex-direction:column;
+  border:5px solid var(--frame);border-radius:6px;background:var(--enamel-deep);color:var(--ink);box-shadow:0 24px 60px rgba(8,16,44,.55);overflow:hidden}
+#paper[open]{display:flex;position:fixed;inset:0;z-index:10}
+#paper::backdrop{background:rgba(8,16,44,.62)}
+#paper header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px 10px 20px;border-bottom:1px solid var(--line)}
+#paper .kicker{margin:0;font:600 clamp(13px,1.06vw,16px)/1.2 var(--label);letter-spacing:.15em;text-transform:uppercase;color:var(--ink-soft)}
+.paper-text{flex:1;overflow:auto;overscroll-behavior:contain;padding:clamp(22px,4.5vw,60px) clamp(18px,6vw,76px) 60px;background:#fbf8ef;color:#1d2433;
+  font:400 clamp(16px,1.25vw,19px)/1.6 var(--serif);outline:none}
+.paper-text h1{margin:0 0 .5em;font:500 clamp(26px,2.6vw,38px)/1.12 var(--serif);letter-spacing:-.01em;color:var(--enamel-deep);text-wrap:balance}
+.paper-text .paper-by{margin:0 0 2em;padding-bottom:1.2em;border-bottom:2px solid var(--frame);font:500 clamp(13px,1vw,15px)/1.5 var(--label);letter-spacing:.08em;text-transform:uppercase;color:#4a5570}
+.paper-text h2{margin:1.9em 0 .5em;font:500 clamp(23px,2vw,30px)/1.15 var(--serif);color:var(--enamel-deep)}
+.paper-text h3{margin:1.6em 0 .4em;font:600 1.12em/1.2 var(--serif);color:var(--enamel-deep)}
+.paper-text h4{margin:1.4em 0 .3em;font:600 .82em/1.2 var(--label);letter-spacing:.13em;text-transform:uppercase;color:var(--frame)}
+.paper-text p{margin:0 0 .9em}
+.paper-text ul,.paper-text ol{margin:0 0 1em;padding-left:1.4em}
+.paper-text li{margin:0 0 .45em}
+.paper-text blockquote{margin:0 0 1em;padding:.7em 1.1em;border-left:4px solid var(--light);background:#eef3ea;font-style:italic}
+.paper-text blockquote p:last-child{margin:0}
+.paper-text table{width:100%;margin:.4em 0 1.4em;border-collapse:collapse;font-size:.86em;line-height:1.35}
+.paper-text th{padding:7px 8px;text-align:left;font:600 .86em/1.2 var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--enamel)}
+.paper-text td{padding:7px 8px;vertical-align:top;border-bottom:1px solid #d9d3c2}
+.paper-text .refs p{padding-left:2em;text-indent:-2em}
+@media (max-width:600px){.paper-text table,.paper-text thead,.paper-text tbody,.paper-text tr,.paper-text td{display:block}.paper-text thead{display:none}
+  .paper-text tr{margin-bottom:.9em;border-left:3px solid var(--frame);padding-left:8px}.paper-text td{border:0;padding:2px 0}.paper-text td:first-child{font-weight:600}}
+
 /* ---- narrow and portrait screens: plaque docks to the bottom, above the controls ---- */
 body.narrow .plaque,body.narrow .plaque[data-kind="title"]{left:8px;right:8px;width:auto;max-width:720px;bottom:66px}
 body.narrow #body{font-size:clamp(16px,2.3vw,19px)}
@@ -176,6 +205,8 @@ body.narrow .btn{padding:11px 10px;letter-spacing:.09em}
 body.narrow .btn .long{display:none}
 body.narrow .btn .short{display:inline}
 body.narrow #map{top:8px;left:auto;right:8px;width:min(64vw,340px)}
+body.narrow.no3d #no3d-note{top:64px;left:8px;right:8px;max-width:none;padding:8px 12px;font-size:15px}
+body.narrow #btn-paper{top:8px;bottom:auto;right:auto;left:8px;padding:10px 12px;max-width:calc(36vw - 22px);white-space:normal;line-height:1.1}
 body.narrow #count{min-width:0;padding:0 6px}
 @media (max-width:430px){#count{display:none}}
 @media (max-width:859px),(max-aspect-ratio:21/20){
@@ -209,6 +240,8 @@ body.narrow #count{min-width:0;padding:0 6px}
   </div>
 </main>
 
+<button class="btn" id="btn-paper" type="button" aria-haspopup="dialog" aria-controls="paper">Read the paper</button>
+
 <nav id="nav" aria-label="Tour controls">
   <button class="btn" id="btn-list" type="button" aria-expanded="false" aria-controls="list">Stops</button>
   <button class="btn" id="btn-map" type="button" aria-pressed="true">Map</button>
@@ -228,6 +261,196 @@ body.narrow #count{min-width:0;padding:0 6px}
   </div>
   <div id="list-body"></div>
 </section>
+
+<dialog id="paper" aria-labelledby="paper-title">
+  <header><p class="kicker">The paper behind the tour</p><button class="btn" id="paper-close" type="button">Close</button></header>
+  <article class="paper-text" tabindex="-1">
+    <h1 id="paper-title">A Moveable Feast of Learning: Dreaming a School Through the Lost Generation</h1>
+    <p class="paper-by">Harrison Bleiberg<br>Masor School for Jewish Education and Leadership, American Jewish University<br>EDU 703: Philosophy of Jewish Education · Dr. Bruce Powell · December 16, 2026</p>
+<p>On Saturday evenings in the 1920s, a small apartment in Paris became one of the most important classrooms of the twentieth century. It had walls crowded with paintings by Picasso and Matisse, a host named Gertrude Stein who asked hard questions, and a steady stream of young writers who shared their work, received critiques, and left with drafts of books that would define the century.</p>
+<p>Stein is credited with giving that circle its name. In the story that Ernest Hemingway later told, she repeated a garage owner's complaint about his young mechanics and turned it on the writers in her living room: "You are all a lost generation." Hemingway put the line at the front of <em>The Sun Also Rises</em> (1926), and it stuck. The phrase described young people who had come through World War I and no longer trusted their previously held beliefs about God, country, success, and meaning.</p>
+<p>I have chosen these writers as the philosophers for my dream school, and I know that is an unusual choice for a paper about mission, vision, and philosophy. None of them wrote any works explicitly about education or philosophy in general; however, each of them built something that functioned like a school: a salon, a writing discipline, a bookshop, or their own paradigm. Each of them answered, in their own body of work, the questions this assignment asks: What is real? How do we come to know it? What is worth caring about?</p>
+<p>I also chose these authors and figures not only because of my own experience of reading their books growing up and my love of the movie <em>Midnight in Paris</em>, but also because I think the children that I teach are a "searching generation" in their own unique way. They are growing up after a pandemic that interrupted their earliest years of school, surrounded by screens, and inheriting a world steeped in uncertainty. Stein meant "lost" as a rebuke. I want to read it differently; to be lost is to be in the middle of a search, and the search is where learning happens. The school I describe in this paper is built for searchers: children who are not yet sure who they are, and the adults who are honest enough to admit that they are still figuring it out as well.</p>
+<p>The paper has two parts. Part I introduces four figures from the Paris of the 1920s: Gertrude Stein, Ernest Hemingway, F. Scott Fitzgerald, and the bookseller Sylvia Beach. It explains the mission and philosophy that each of them embodied through their life and work. Part II presents the school I have always wanted to build, which I call <strong>The Stein School</strong>. It lays out the school's ontology, epistemology, and axiology; translates them into a mission and vision; describes the pedagogy that follows; and explains how I would hire teachers and tell the school's story to families and donors.</p>
+<h2 id="paper-part-i-four-teachers-from-paris">Part I: Four Teachers from Paris</h2>
+<h3 id="paper-gertrude-stein">Gertrude Stein</h3>
+<p>Gertrude Stein's mission was to make people see again. She believed that language, like a painting, gets worn smooth with use until we stop noticing it. Her famous line from the 1913 poem "Sacred Emily" (Stein, 1922), "Rose is a rose is a rose is a rose," is often treated as a joke. Years later she claimed that in that line "the rose is red for the first time" in a century of English poetry (Stein, 1947). Poets had used the word so often that it had lost its color, and repetition made the reader actually look at it again.</p>
+<p>The salon was the embodiment of her philosophy. At her apartment, Stein brought together painters, writers, and musicians who did not yet know they would become famous. She read young writers' manuscripts and told them plainly what was not working. She told Hemingway to give up journalism and to cut the descriptions he was most proud of. The salon was built on conversation, exposure to great work, honest critique, and belief.</p>
+<h3 id="paper-ernest-hemingway">Ernest Hemingway</h3>
+<p>Hemingway's mission was truthfulness. In <em>A Moveable Feast</em>, his memoir of Paris published in 1964, three years after his death, he describes how he got "unstuck" when writing felt impossible. He would tell himself that all he had to do was "write one true sentence," and then build from there. He threw away flowery language that was typical of writers at the time, favoring language more akin to newspaper reporting. He distrusted big abstract words like "glory" and "honor" that the war had emptied of meaning. He wanted words that pointed at something real.</p>
+<p>His best-known idea about craft is the "iceberg theory." In <em>Death in the Afternoon</em> (1932), he argued that a writer who truly knows a subject can leave much of it out, and the reader will still feel it, the way an iceberg shows above water. What is left unsaid carries weight, but only if the writer actually knows it. A writer who omits things out of ignorance just leaves holes.</p>
+<h3 id="paper-f.-scott-fitzgerald">F. Scott Fitzgerald</h3>
+<p>Fitzgerald's mission was to take hope seriously, including its limits. His most famous work, <em>The Great Gatsby</em> (1925), is a book about hope—a young man from North Dakota reinvents himself, reaches toward a green light across the bay, and works toward a future vision. After Gatsby's death, his father shows Nick Carraway the schedule his son wrote as a teenager in the back of a copy of <em>Hopalong Cassidy</em>: rise at 6:00, study electricity, practice elocution, read one improving book or magazine per week, "Be better to parents." It is one of the most memorable moments in American fiction: a portrait of a child who believed in his own future.</p>
+<p>Fitzgerald also knew how hope can erode. Gatsby's dream is built partly on illusion, and the novel's final line, "So we beat on, boats against the current, borne back ceaselessly into the past," is both beautiful and sad. In his 1936 essay "The Crack-Up," he wrote (Fitzgerald, 1936/1945) that a sign of a first-rate intelligence is the ability to hold two opposed ideas at the same time and still function. His example was knowing that things are hopeless and yet being determined to keep going in spite of it.</p>
+<h3 id="paper-sylvia-beach">Sylvia Beach</h3>
+<p>Sylvia Beach’s mission was to open the door. She was not a novelist, but without her the Lost Generation would have been poorer. In 1919 she opened Shakespeare and Company, an English-language bookshop and lending library. For writers without money, it was a place to borrow books, collect mail, meet each other, and be taken seriously. In <em>A Moveable Feast</em>, Hemingway recalls Beach letting him borrow books before he could pay the membership fee.</p>
+<p>Beach's greatest leap of faith came in 1922: she published James Joyce's <em>Ulysses</em> when no established publisher would touch it. Beach took the risk because she believed in the work.</p>
+<h3 id="paper-what-they-share">What They Share</h3>
+<p>These four figures are very different, but together they suggest a coherent philosophy. Learning happens in community, through conversation and honest feedback (Stein). It aims at truth and depth rather than surface performance (Hemingway). It is driven by hope and the belief that people can grow (Fitzgerald). And it depends on someone opening the door and lending books (Beach).</p>
+<p>I cannot write about these figures as a Jewish educator without naming a few uncomfortable truths. Both Hemingway and Fitzgerald have been criticized for featuring characters embodying antisemitic stereotypes. They both also have a difficult past with their treatment of women. Stein, although she was Jewish, survived the Nazi occupation of France partly through the protection of a Vichy official, Bernard Faÿ, and during the war she undertook a translation of speeches by Marshal Pétain, the head of the collaborationist regime.</p>
+<p>This matters for children. My students will inherit a world full of brilliant, but flawed people. A school that only presents spotless heroes teaches children to stop thinking the first time a hero disappoints them. A school that teaches them to eat the fruit and throw away the peel, and to say out loud which part is which, teaches them to read the world critically and generously at the same time. That is exactly Fitzgerald's "two opposed ideas" at work, and it shapes everything that follows.</p>
+<h2 id="paper-part-ii-the-stein-school">Part II: The Stein School</h2>
+<p>The Stein School is a Jewish day school serving children from age three through fifth grade. I chose the name to honor Gertrude Stein, whose salon is the model for the learning community I hope to build: a room where people gathered to look closely, critique, and help one another grow. Stein was herself the child of German-Jewish immigrants, so the name also ties the school's Parisian teachers to its Jewish roots. At the heart of the school is an atelier, the word that Loris Malaguzzi and the educators of Reggio Emilia used for the studio at the center of their schools (Edwards et al., 2012). The school's building is designed around a central library and studio, with classrooms opening onto it, so that a child walking to class always passes through a room full of books and work in progress.</p>
+<h3 id="paper-ontology">Ontology</h3>
+<p>The Stein School begins with a claim about what a child is. A child is an author in what Stein (1926) called a "continuous present." Following Stein, I believe a child is not an empty vessel or an unfinished adult. A child is a whole person, living fully in the present moment, composing a self and a world as they navigate the world. Following Fitzgerald, I also believe a child is always becoming. Gatsby's boyhood schedule is the archetype of a child aspiring toward a future. And following the Jewish tradition, I believe that every child is created <em>b'tzelem Elohim</em>, carrying a divine presence that does not depend on accomplishments.</p>
+<p>This ontology has a second part, about the world. Reality is not a finished text handed to children to memorize. It is real and it can be known, but it is always seen from somewhere, by someone, at a particular moment—a lens, or a filter.</p>
+<h3 id="paper-epistemology">Epistemology</h3>
+<p>If a child is an author, then knowing is a kind of writing. The Stein School holds three beliefs about knowledge.</p>
+<ol type="1">
+<li><p><strong>Knowledge is built through drafting and revision.</strong> Hemingway told The Paris Review that he rewrote the ending of <em>A Farewell to Arms</em> 39 times (Plimpton, 1958). Real understanding develops through attempts, feedback, and revision. This aligns with Dewey's (1938) insistence that education grows out of experience that is reflected upon.</p></li>
+<li><p><strong>Knowledge is social.</strong> Stein's salon shows that people come to know things in conversation, through exposure to work they admire and honest critique from people they trust. This is also the oldest Jewish way of learning: <em>chavruta</em>, studying in pairs, arguing over a text until its meaning opens up.</p></li>
+<li><p><strong>Knowledge is an iceberg.</strong> What a child can show on a test or a worksheet is only the surface. Below the surface is curiosity, intuition, partial understandings, questions not yet asked, and connections not yet articulated. A good teacher, like a good reader of Hemingway, learns to feel the weight of what lies beneath.</p></li>
+</ol>
+<h3 id="paper-axiology">Axiology</h3>
+<p>The school's values come directly from its four teachers, each paired with a Jewish value that gives it roots.</p>
+<p><strong>Table 1</strong></p>
+<p><em>Values of the Stein School and Their Sources</em></p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Lost Generation source</th>
+<th>Jewish root</th>
+<th>What it looks like in a child</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Truth</td>
+<td>Hemingway's "one true sentence"</td>
+<td><em>Emet</em> (truth)</td>
+<td>Says what they actually think and see, plainly</td>
+</tr>
+<tr>
+<td>Courage</td>
+<td>Hemingway's "grace under pressure" (Parker, 1929)</td>
+<td><em>Ometz lev</em> (courage of heart)</td>
+<td>Tries again after a hard draft, with dignity</td>
+</tr>
+<tr>
+<td>Hope</td>
+<td>Fitzgerald's green light</td>
+<td><em>Tikvah</em> (hope)</td>
+<td>Sets goals and believes they can grow</td>
+</tr>
+<tr>
+<td>Hospitality</td>
+<td>Beach's open door and lending library</td>
+<td><em>Hachnasat orchim</em> (welcoming guests)</td>
+<td>Makes room for the new child at the table</td>
+</tr>
+<tr>
+<td>Wonder</td>
+<td>Stein's "rose is a rose"</td>
+<td><em>Brachot</em>, blessings for ordinary things</td>
+<td>Notices the familiar as if seeing it for the first time</td>
+</tr>
+<tr>
+<td>Wise wrestling</td>
+<td>The flawed teachers themselves</td>
+<td><em>Machloket l'shem shamayim</em> (argument for the sake of heaven)</td>
+<td>Disagrees respectfully; can eat the fruit and throw away the peel</td>
+</tr>
+</tbody>
+</table>
+<h4 id="paper-mission-statement">Mission Statement</h4>
+<blockquote>
+<p>The Stein School is a Jewish day school where every child is treated as an author. We gather children in a community of curiosity and honest conversation, teach them to see the world freshly and speak about it truthfully, and send them out with the courage to revise, the hope to keep reaching, and the wisdom to wrestle with what they inherit.</p>
+</blockquote>
+<h4 id="paper-vision-statement">Vision Statement</h4>
+<blockquote>
+<p>We imagine a generation that is not lost but searching: young people who notice beauty in ordinary things, tell the truth with kindness, keep the door open for the stranger, love Jewish tradition enough to argue with it, and believe that the world, like a draft, can always be made better.</p>
+</blockquote>
+<h4 id="paper-statement-of-philosophy">Statement of Philosophy</h4>
+<p>We believe that:</p>
+<ul>
+<li><p>Every child is created <em>b'tzelem Elohim</em> and is already a whole person, not an adult in waiting.</p></li>
+<li><p>Children learn best in community, through conversation, play, creating in collaboration, and honest, loving feedback.</p></li>
+<li><p>What a child can show in a particular context is only part of what a child knows, and teachers are responsible for seeing beneath the surface.</p></li>
+<li><p>Mistakes and drafts are not failures but the normal shape of learning.</p></li>
+<li><p>A library and a studio belong at the heart of a school.</p></li>
+<li><p>Hebrew, Torah, and Jewish life are a living inheritance to be studied, questioned, and loved.</p></li>
+<li><p>Great works and great people can be both admired and critiqued, and children are capable of doing both.</p></li>
+</ul>
+<h4 id="paper-the-morning-salon">The Morning Salon</h4>
+<p>Every class begins its day with a Morning Salon instead of a traditional circle time. Like Stein's living room, the salon is built around a piece of real work: a painting, a photograph, a short poem, a midrash, an object from nature, or a piece of student work. Children sit together and practice looking. The teacher's main questions are simple and Steinian: <em>What do you notice? What do you notice now that you didn't notice a minute ago? What does it make you wonder?</em> In early childhood, a salon might last eight minutes and center on a single leaf. By fifth grade, it might be a twenty-minute discussion of a Chagall painting beside a midrash on the same Torah story.</p>
+<h4 id="paper-one-true-sentence">One True Sentence</h4>
+<p>The school's literacy program, in both English and Hebrew, is built on Hemingway's discipline. Writing workshop begins with the invitation to write one true sentence about something the child actually saw, felt, or knows. Young children dictate their true sentence or draw it. Older children build from one true sentence into paragraphs, stories, and essays, and learn to cut the words that are not doing work. Revising is what writers do to arrive at a final product worth being proud of, not a punishment for a bad first draft. Every classroom displays drafts beside final pieces so that children can see how work grows and evolves.</p>
+<p>The same principle applies to Hebrew. Children learning Hebrew as a second language are invited to say something true and simple in Hebrew from the very first weeks, rather than only reciting set phrases.</p>
+<h4 id="paper-the-atelier">The Atelier</h4>
+<p>At the center of the building is the atelier, a studio staffed by an <em>atelierista</em>, a trained artist who works alongside classroom teachers, as in the Reggio Emilia model (Edwards et al., 2012). Children use paint, clay, wire, light, cardboard, digital tools, and Hebrew letterforms to represent their thinking. A kindergarten study of the creation story might manifest as a clay model of each day. A fourth-grade study of the Exodus might produce a stop-motion film. Making is not something that is tacked onto the curriculum after the "real learning" happens, it is one of the ways knowledge is composed.</p>
+<h4 id="paper-the-lending-library">The Lending Library</h4>
+<p>Beside the atelier is the school library, modeled on Shakespeare and Company. It is the heart of the building, with reading nooks, a children's lending card for every student, and a "borrow before you're ready" policy: any child may check out any book, even one that seems too hard. Families can borrow too. Once a month the library hosts a community evening where children read their own published work aloud. Older students apprentice as librarians, recommending books to younger readers, so that every child experiences both receiving hospitality and offering it, resembling the "Book Buddies" system many existing schools use.</p>
+<h4 id="paper-iceberg-assessment">Iceberg Assessment</h4>
+<p>Because the school believes that what a child shows is only the visible part of what they know, assessment is designed to reach below the surface. Each child keeps a portfolio of drafts, studio work, recorded reflections, and teacher observations across the year. Teachers keep observation notebooks and document learning through photographs and transcribed conversations, as in Reggio-inspired documentation. Families receive narrative-style reports, written in plain and truthful language, that describe what the child can do, what the child is reaching toward, and what the teacher sees beneath the surface. Standardized and skills-based measures still have a place, especially in early literacy and math, where skills like letter recognition and number sense must be monitored carefully. But they are treated as the tip of the iceberg, never the whole of it.</p>
+<h4 id="paper-the-green-light-project">The Green Light Project</h4>
+<p>Every student, every year, sets a Green Light: one goal they are reaching toward. Inspired by Gatsby's boyhood schedule, children write their own plan for getting there, with small daily steps. A pre-K child might reach toward riding a two-wheel bike or writing their Hebrew name. A fifth grader might reach toward finishing a novel, learning to chant a Torah portion, or organizing a food drive. Teachers meet with each child to revisit the plan, and children learn the Fitzgerald lesson in a gentle form: sometimes we fall short, and we keep reaching anyway. At the end of the year, children present their Green Light journeys at a school-wide celebration.</p>
+<h4 id="paper-chavruta-and-the-fruit-and-the-peel">Chavruta and the Fruit and the Peel</h4>
+<p>Starting in kindergarten, children study in pairs, the traditional <em>chavruta</em> model. In Judaic studies they wrestle with Torah stories; in general studies they wrestle with books, historical figures, and science questions. As children grow older, they learn explicitly to do what Rabbi Meir did (Talmud Bavli, Chagigah 15b): to name what they admire in a text or a person, and to name what they reject. A fifth-grade unit on heroes, for example, might ask students to choose a figure they admire and research both their gifts and their flaws, then present both honestly.</p>
+<h4 id="paper-kabbalat-shabbat-as-a-weekly-salon">Kabbalat Shabbat as a Weekly Salon</h4>
+<p>Every Friday, the whole school gathers to welcome Shabbat. Alongside songs and blessings, one class each week hosts the gathering as a salon, presenting work from the atelier, reading true sentences, or sharing a Green Light update. Parents and grandparents are welcome. Like the Saturday salons, it is the moment when the community sees the work in progress and celebrates it together.</p>
+<h3 id="paper-hiring-teachers">Hiring Teachers</h3>
+<p>Stein did not just host the salon. She <em>was</em> the salon: her questions, her honesty, and her eye for talent made the room what it was. In the same way, the Stein School's philosophy will live or die in its teachers. I would look for five qualities above all.</p>
+<ol type="1">
+<li><p><strong>Makers and learners.</strong> I want teachers who write, paint, garden, code, build, play music, or study Torah for its own sake. A teacher who is actively creating something understands drafting, frustration, and revision from the inside. Every faculty member keeps a teacher's notebook and is supported in a personal creative or learning project each year.</p></li>
+<li><p><strong>Truth-tellers with warmth.</strong> Like Stein reading Hemingway's early stories, our teachers must give honest feedback that helps a child improve, delivered with enough love that the child wants to keep going. I am not looking for teachers who praise everything, or for teachers who criticize without care.</p></li>
+<li><p><strong>Iceberg-readers.</strong> I want teachers who are endlessly curious about what is happening beneath the surface of a child's behavior and work. When a child struggles, their first question should be "What is going on underneath?" and not "What consequence should I give?"</p></li>
+<li><p><strong>Hosts.</strong> In Sylvia Beach's spirit, teachers must be people who open doors: who greet families warmly, make room for the child who does not fit, and believe in a learner before the evidence is in.</p></li>
+<li><p><strong>People who can hold two ideas.</strong> I want teachers who love Jewish tradition and can sit comfortably with children's hard questions about it; who have high standards and deep patience; who are confident and still willing to say "I was wrong." Fitzgerald's test of a first-rate intelligence is also, I think, the test of a quality teacher.</p></li>
+</ol>
+<h4 id="paper-how-the-hiring-process-reflects-the-philosophy">How the Hiring Process Reflects the Philosophy</h4>
+<p>The hiring process itself would be a small salon. Candidates would:</p>
+<ul>
+<li><p><strong>Teach a Morning Salon</strong> with real children, so we can see how they invite looking and listening.</p></li>
+<li><p><strong>Share a portfolio of their own work</strong>, not only lesson plans but something they have made or studied out of love.</p></li>
+<li><p><strong>Respond to a real piece of student writing</strong>, giving the feedback they would give the child.</p></li>
+<li><p><strong>Answer one true question:</strong> "Tell me one true sentence about a time you failed a student, and what you learned." The answer shows truthfulness, humility, and grace under pressure all at once.</p></li>
+<li><p><strong>Spend time in the atelier and library</strong>, because a teacher who is not drawn to those rooms is unlikely to thrive here.</p></li>
+</ul>
+<p>Once hired, teachers are mentored in a cohort model and meet regularly in a faculty salon where they bring student work, observation notes, and their own drafts to colleagues. Professional growth at the Stein School looks like what we ask of children: drafting, feedback, revision, and hope.</p>
+<h3 id="paper-attracting-families-and-donors">Attracting Families and Donors</h3>
+<p>People do not give to institutions; they give to stories they want to be part of. The Stein School has an unusually good one: a group of young people in Paris who felt lost, found each other, and changed the world through honest work, open doors, and hope. That story speaks to parents who worry about their children growing up anxious and distracted, and to donors who want their gifts to help build something beautiful.</p>
+<h4 id="paper-families">Families</h4>
+<p>Families choosing a school are really asking two questions: <em>Will my child be known?</em> and <em>Who will my child become?</em> The Stein School answers both concretely.</p>
+<ul>
+<li><p><strong>Admissions as a salon.</strong> Prospective families do not get a slideshow. They are invited to a Saturday-night or Sunday-afternoon salon where they see children's drafts and finished work, sit in the library, try the atelier, and hear a fifth grader present her Green Light journey.</p></li>
+<li><p><strong>Visible thinking.</strong> Every hallway shows work in progress beside finished work, so families can see the learning process, not just the end results.</p></li>
+<li><p><strong>Narrative reports and portfolios.</strong> Families receive honest, specific descriptions of their child, which tell them that their child is truly seen.</p></li>
+<li><p><strong>Belonging from day one.</strong> Every new family receives a library card and an invitation to borrow books, an immediate, tangible sign of Beach's open door.</p></li>
+<li><p><strong>A Jewish life that welcomes questions.</strong> For families across the Jewish spectrum, including interfaith families and those who feel unsure about their own Jewish knowledge, the school's commitment to wrestling and hospitality says: you belong here as you are, and you can grow here too.</p></li>
+</ul>
+<h4 id="paper-donors">Donors</h4>
+<p>Donors need to see a vision they can stand inside. I would build the school's development work around the language of the story and foundational thinkers.</p>
+<ul>
+<li><p><strong>“The Moveable Feast”</strong> The school's signature annual gala takes its name from Hemingway's memoir of Paris. Instead of a ballroom dinner, it is an evening salon in the school's library and atelier, where donors move from room to room hearing children read true sentences, viewing studio work, and talking with teachers. The name carries the promise at the heart of the school: a Stein School education, like Paris for Hemingway, goes with you for the rest of your life.</p></li>
+<li><p><strong>Naming opportunities.</strong> Donors can name the Lending Library, the Atelier, the Salon (the main gathering space), or endow a Green Light Fund that supports a child's ambitious project each year.</p></li>
+<li><p><strong>The Open Door Fund.</strong> Inspired by Beach lending books to writers who could not yet pay, a tuition assistance fund ensures that no family is turned away for financial reasons.</p></li>
+<li><p><strong>Showing, not telling.</strong> Annual reports lead with student work and true sentences from children, not just statistics. A donor should finish the report feeling that something new is being made here, and they get to be part of it.</p></li>
+</ul>
+<p>The story is hopeful without being naive. It admits that the world can leave young people feeling lost. Then it shows, in the faces and work of real children, what it looks like when a community answers that feeling with attention, truth, courage, and an open door.</p>
+<h2 id="paper-conclusion">Conclusion</h2>
+<p><em>The Great Gatsby</em> ends with an image of people rowing hard against a current that keeps carrying them back into the past. It is one of the saddest sentences in American literature, and it captures something true about the Lost Generation. They were brilliant, searching, and often unable to find their way home.</p>
+<p>I want to build a school that rewrites that ending. In the Stein School, children are still boats, and there is still a current—but the current is a community; a salon that sees them, a library that lends to them before they can pay, teachers who tell them the truth with love, and a tradition thousands of years old that has always made room for questions.</p>
+<p>The assignment asked me to find joy in this project, and I did. Somewhere in the writing, I realized that the school I have described is the school I would have wanted as a child in Alabama, and the school I want for the children I teach now. It is a moveable feast. Wherever these children go, I hope it goes with them.</p>
+<h2 id="paper-references">References</h2>
+<div class="refs">
+<p>Dewey, J. (1938). Experience and education. Macmillan.</p>
+<p>Edwards, C., Gandini, L., &amp; Forman, G. (Eds.). (2012). <em>The hundred languages of children: The Reggio Emilia experience in transformation</em> (3rd ed.). Praeger.</p>
+<p>Fitzgerald, F. S. (1925). <em>The great Gatsby</em>. Charles Scribner's Sons.</p>
+<p>Fitzgerald, F. S. (1945). The crack-up. In E. Wilson (Ed.), <em>The crack-up</em> (pp. 69–84). New Directions. (Original work published 1936)</p>
+<p>Hemingway, E. (1926). <em>The sun also rises</em>. Charles Scribner's Sons.</p>
+<p>Hemingway, E. (1932). <em>Death in the afternoon</em>. Charles Scribner's Sons.</p>
+<p>Hemingway, E. (1964). <em>A moveable feast</em>. Charles Scribner's Sons.</p>
+<p>Hemingway, E. (2012). A farewell to arms: The Hemingway library edition. Scribner.</p>
+<p>Parker, D. (1929, November 30). The artist's reward. <em>The New Yorker</em>.</p>
+<p>Plimpton, G. (1958). Ernest Hemingway, the art of fiction no. 21. <em>The Paris Review, 18</em>.</p>
+<p>Stein, G. (1922). Sacred Emily. In <em>Geography and plays</em> (pp. 178–188). Four Seas Company. (Original work written 1913)</p>
+<p>Stein, G. (1926). <em>Composition as explanation</em>. Hogarth Press.</p>
+<p>Stein, G. (1947). <em>Four in America</em>. Yale University Press.</p>
+<p>Talmud Bavli, Chagigah 15b; Shabbat 55a.</p>
+</div>
+  </article>
+</dialog>
 
 <p id="no3d-note">The 3D view could not start in this browser. The stops, the text and the plan still work.</p>
 
@@ -2110,7 +2333,8 @@ const perf = { n: 0, sum: 0, level: 0, drawn: 0 };
 const EYE = 1.5, FREE_T = 0.3, MOVE = { KeyW: 1, ArrowUp: 1, KeyS: 2, ArrowDown: 2, KeyA: 3, KeyD: 4, ArrowLeft: 5, ArrowRight: 6 };
 const free = { on: false, notes: false, keys: [], run: false, vx: 0, vz: 0, goal: null, stall: 0, grid: null, near: -1, marks: null, group: null, ring: null, intro: false, check: false, jump: null };
 const el = { card: $('#card'), cap: $('#cap'), capN: $('#cap-n'), scroll: $('#card .scroll'), place: $('#place'), title: $('#title'), body: $('#body'), back: $('#btn-back'), next: $('#btn-next'),
-  count: $('#count'), notes: $('#btn-notes'), exit: $('#btn-exit'), list: $('#list'), listBody: $('#list-body'), map: $('#map'), plan: $('#plan'), veil: $('#veil'), canvas: $('#scene') };
+  count: $('#count'), notes: $('#btn-notes'), exit: $('#btn-exit'), list: $('#list'), listBody: $('#list-body'), map: $('#map'), plan: $('#plan'), veil: $('#veil'), canvas: $('#scene'),
+  paper: $('#paper'), paperBtn: $('#btn-paper') };
 
 /* ---------- 3D set-up ---------- */
 function init3d() {
@@ -2728,6 +2952,17 @@ function toggleList(on) {
   el.list.querySelectorAll('button').forEach(b => { b.tabIndex = open ? 0 : -1; });
   if (open) { const c = el.listBody.querySelector('[aria-current]'); if (c) c.scrollIntoView({ block: 'center' }); }
 }
+// the paper the tour is drawn from, in a modal dialog over the tour; it keeps its place between openings
+function openPaper() {
+  if (el.paper.open) return;
+  toggleList(false); free.keys = []; free.run = false;
+  if (el.paper.showModal) el.paper.showModal(); else el.paper.setAttribute('open', '');   // no <dialog> support: shown, not modal
+  $('#paper-close').focus();
+}
+function closePaper() {
+  if (!el.paper.open) return;
+  if (el.paper.close) el.paper.close(); else el.paper.removeAttribute('open');
+}
 function toggleMap() { const hid = el.map.classList.toggle('hidden'); $('#btn-map').setAttribute('aria-pressed', hid ? 'false' : 'true'); }
 function fullscreen() {
   try {
@@ -2753,12 +2988,16 @@ function wire() {
   el.list.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) buildList(b.dataset.tab); });
   $('#btn-list').addEventListener('click', () => toggleList()); $('#list-close').addEventListener('click', () => toggleList(false));
   $('#btn-map').addEventListener('click', toggleMap);
+  el.paperBtn.addEventListener('click', openPaper); $('#paper-close').addEventListener('click', closePaper);
+  el.paper.addEventListener('click', e => { if (e.target === el.paper) closePaper(); });   // a click on the backdrop
+  el.paper.addEventListener('close', () => el.paperBtn.focus());
   const fs = $('#btn-full');
   if (!document.documentElement.requestFullscreen || document.fullscreenEnabled === false) fs.hidden = true;
   fs.addEventListener('click', fullscreen);
   document.addEventListener('fullscreenchange', () => { fs.setAttribute('aria-pressed', document.fullscreenElement ? 'true' : 'false'); });
   window.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (el.paper.open) { if (e.key === 'Escape' && !el.paper.showModal) closePaper(); return; }   // the paper's own keys: scrolling, and Escape closes it
     const tag = e.target && e.target.tagName, onCtl = tag === 'BUTTON' || tag === 'A' || tag === 'INPUT';   // Space on the walk box ticks it
     if (free.on) {
       const k = MOVE[e.code] || MOVE[e.key];

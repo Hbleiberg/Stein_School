@@ -31,6 +31,12 @@ To bring the artifact up to date, publish `dist/open.html` as a new version of i
     dedication plates under *The brass plates*.
   - `06-app.js`: camera, card, plan, list, navigation and the free walk. `01-core.js`: the geometry batches everything is built from.
   - `index.html` and `style.css`: the page's frame.
+  - `paper.html`: the paper itself (the final EDU 703 paper, from its Word file), shown by the **Read the paper**
+    button. The button sits alone in the corner the plan leaves free (top right; top left on a narrow screen) and opens
+    the paper in a modal dialog (`#paper` in `index.html`, `openPaper` in `06-app.js`). While it is open the tour's keys
+    do nothing, so the arrow keys scroll the paper; Close, Escape or a click beside it closes it. The build puts
+    `paper.html` where `index.html` says `<!--PAPER-->`. Its headings start at `h2`, under the dialog's `h1`, and its
+    ids start `paper-`. **Change the paper's words there.**
 - `build.js` is the build.
 - `test/` holds the headless tests.
 
@@ -105,6 +111,7 @@ Run from `test/`. A script prints `ok` / `FAIL` lines or the values it measured,
 |---|---|
 | `mini.js`, `ui.js` | address links, the card, keyboard, list, drag, the walk box (on by default, walking even under reduced motion), the reading version without 3D |
 | `free.js` | the free walk: its button, keys, click and tap, walls, doors and the playground gate, the doors that stay shut, the raised garage doors, the door to the playground and the walk from it, the thirteen brass plates, the Notes circles and their cards, the plan and the list, the address link, leaving; on a phone; without 3D (seven minutes; `--shots` saves pictures) |
+| `paper.js` | the Read the paper button and its dialog: all of the paper is there, it scrolls, the tour's keys stay still, Close, Escape and a click beside it close it, focus comes back; on a laptop and a phone, with and without 3D, and on a free walk (`--shots` saves pictures) |
 | `frames.js` | every walk to the next stop, in both versions, driven frame by frame with the clock in the test's hands: at 60, 50 and 120 frames a second, with the frame times rounded as browsers round them, each walk arrives and no frame throws (a minute: the drawing itself is switched off) |
 | `quick.js` | both versions walked end to end (about 25 minutes with software rendering) |
 | `coplanar.js` | surfaces that share a plane and would flicker on a real graphics card |
@@ -112,13 +119,13 @@ Run from `test/`. A script prints `ok` / `FAIL` lines or the values it measured,
 | `timing.js` | how long each version takes to present |
 | `site.js <port>` | the published page, served from this repository's root as GitHub Pages serves it: its policy, no password, the 3D, the fonts, and nothing refused |
 
-`mini.js`, `ui.js`, `free.js`, `frames.js`, `quick.js`, `shot.js` and `coplanar.js` open `dist/open.html`.
+`mini.js`, `ui.js`, `free.js`, `frames.js`, `paper.js`, `quick.js`, `shot.js` and `coplanar.js` open `dist/open.html`.
 The tests start `/usr/bin/google-chrome` with software rendering; set `CHROME=/path/to/chrome` to use another.
 They do not cover Safari or a real graphics card.
 
 ## Publish
 
-1. `node build.js`, then at least `mini.js`, `ui.js`, `free.js` and `frames.js`.
+1. `node build.js`, then at least `mini.js`, `ui.js`, `free.js`, `frames.js` and `paper.js`.
 2. Serve the repository's root (`python3 -m http.server 8080` from there) and run `site.js 8080`.
 3. Commit `Stein_School.html` together with the source changes that made it. GitHub Pages publishes the `main` branch,
    so the page changes once the commit is on `main`.

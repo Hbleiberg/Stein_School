@@ -35,6 +35,8 @@
   </div>
 </main>
 
+<button class="btn" id="btn-paper" type="button" aria-haspopup="dialog" aria-controls="paper">Read the paper</button>
+
 <nav id="nav" aria-label="Tour controls">
   <button class="btn" id="btn-list" type="button" aria-expanded="false" aria-controls="list">Stops</button>
   <button class="btn" id="btn-map" type="button" aria-pressed="true">Map</button>
@@ -54,6 +56,15 @@
   </div>
   <div id="list-body"></div>
 </section>
+
+<dialog id="paper" aria-labelledby="paper-title">
+  <header><p class="kicker">The paper behind the tour</p><button class="btn" id="paper-close" type="button">Close</button></header>
+  <article class="paper-text" tabindex="-1">
+    <h1 id="paper-title">A Moveable Feast of Learning: Dreaming a School Through the Lost Generation</h1>
+    <p class="paper-by">Harrison Bleiberg<br>Masor School for Jewish Education and Leadership, American Jewish University<br>EDU 703: Philosophy of Jewish Education · Dr. Bruce Powell · December 16, 2026</p>
+<!--PAPER-->
+  </article>
+</dialog>
 
 <p id="no3d-note">The 3D view could not start in this browser. The stops, the text and the plan still work.</p>
 

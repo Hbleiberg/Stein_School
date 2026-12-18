@@ -1,6 +1,7 @@
 // Assemble the page from the sources in src/.
 //   ../Stein_School.html   the published page, at the root of the repository (GitHub Pages serves it): the presentation
 //                          with its own security policy, noindex, a note in the head and an empty favicon
+//                          (src/paper.html, the paper the tour is drawn from, goes into its "Read the paper" dialog)
 //   dist/open.html         the presentation alone, for the rendering and interaction tests
 const fs = require('fs'), path = require('path');
 const src = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
@@ -9,11 +10,12 @@ const out = (f, s) => fs.writeFileSync(path.join(__dirname, 'dist', f), s);
 for (const d of ['dist', 'shots']) fs.mkdirSync(path.join(__dirname, d), { recursive: true });
 
 const js = ['01-core.js', '02-art.js', '03-fittings.js', '04-world.js', '05-stops.js', '06-app.js'].map(src).join('\n');
-const tpl = src('index.html'), css = src('style.css').trim();
+const tpl = src('index.html'), css = src('style.css').trim(), paper = src('paper.html').trim();
 
 const wrapped = "(function () {\n'use strict';\n" + js + "\n})();";
 out('app.check.js', wrapped);
-const open = tpl.replace('/*CSS*/', () => css).replace('/*JS*/', () => wrapped);
+if (!tpl.includes('<!--PAPER-->')) throw new Error('index.html has lost its <!--PAPER--> place');
+const open = tpl.replace('/*CSS*/', () => css).replace('/*JS*/', () => wrapped).replace('<!--PAPER-->', () => paper);
 out('open.html', open);
 
 // GitHub Pages sends no headers of its own, so the page states its own security policy, right after the charset,
