@@ -105,6 +105,9 @@ Thirteen dedication plates, each reading "In honor of" over a name.
 - **Phones and tablets** (`COARSE`) get fewer leaves.
 - **Light** (`06-app.js`): soft shadow edges (`softShadows`) and a contact-shading pass (`AO`, on WebGL2 without a touch
   screen). `adapt()` drops the contact shading when frames are slow. `window.__noContact` switches it off for a test.
+- **The playground** (`playground()` in `04-world.js`) is built from bent and sawn parts at the end of `03-fittings.js`:
+  `rod`, `tube` and `curveOf` for bars, `bentBoard` for the slide, `cutout` for the duck and the whale. The hopscotch's
+  numbers and Hebrew letters are `texHopscotch` in `02-art.js`.
 - **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
 
 ## Build

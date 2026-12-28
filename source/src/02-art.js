@@ -461,3 +461,22 @@ function texPavers() {
     }
   }, { repeat: true, static: true });
 }
+
+// The hopscotch court's marks, read by a child who hops in from the gate: a number and its Hebrew letter in each
+// square, and "home" at the end. rows: how many squares lie side by side in each; u: the pitch of the squares in metres.
+function texHopscotch(rows, u, w, len) {
+  const k = 200;
+  return canvasTex(w * k, len * k, g => {
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#22243a';
+    let n = 0;
+    rows.forEach((m, i) => {
+      const y = (len - (i + 0.5) * u) * k;
+      for (let j = 0; j < m; j++, n++) {
+        const x = (w / 2 + (j - (m - 1) / 2) * u) * k;
+        g.font = '600 74px ' + FL; g.fillText(String(n + 1), x - 21, y + 3);
+        g.font = '700 58px ' + FH; g.fillText('אבגדהוזח'[n], x + 25, y);
+      }
+    });
+    g.font = '600 60px ' + FL; g.fillText('HOME', w / 2 * k, (len - rows.length * u - 0.62) * k);
+  });
+}

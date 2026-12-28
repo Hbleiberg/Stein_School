@@ -1165,6 +1165,25 @@ function texPavers() {
   }, { repeat: true, static: true });
 }
 
+// The hopscotch court's marks, read by a child who hops in from the gate: a number and its Hebrew letter in each
+// square, and "home" at the end. rows: how many squares lie side by side in each; u: the pitch of the squares in metres.
+function texHopscotch(rows, u, w, len) {
+  const k = 200;
+  return canvasTex(w * k, len * k, g => {
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#22243a';
+    let n = 0;
+    rows.forEach((m, i) => {
+      const y = (len - (i + 0.5) * u) * k;
+      for (let j = 0; j < m; j++, n++) {
+        const x = (w / 2 + (j - (m - 1) / 2) * u) * k;
+        g.font = '600 74px ' + FL; g.fillText(String(n + 1), x - 21, y + 3);
+        g.font = '700 58px ' + FH; g.fillText('אבגדהוזח'[n], x + 25, y);
+      }
+    });
+    g.font = '600 60px ' + FL; g.fillText('HOME', w / 2 * k, (len - rows.length * u - 0.62) * k);
+  });
+}
+
 /* ---------- walls, windows, roofs ---------- */
 const H = 3.6, T = 0.3;
 
@@ -1524,6 +1543,39 @@ function sailboatModel(b, hull, sailA, sailB) {
   const tri = (p, q, r2, col) => { tris([p[0], p[1], p[2], q[0], q[1], q[2], r2[0], r2[1], r2[2]], null, col, b); tris([p[0], p[1], p[2], r2[0], r2[1], r2[2], q[0], q[1], q[2]], null, col, b); };
   tri([0.01, 0.6, 0], [0.01, 0.14, 0], [0.3, 0.14, 0.11], sailA);   // mainsail boomed out
   tri([-0.01, 0.5, -0.02], [-0.01, 0.14, -0.02], [-0.24, 0.14, 0.06], sailB); // jib on the other side
+}
+
+/* ---------- parts for bent and cut things: the playground's tubes, slide and spring riders ---------- */
+// a round bar from p to q
+function rod(p, q, r, color, b) {
+  const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], l = Math.hypot(dx, dy, dz);
+  cyl(p[0], p[1], p[2], r, l, color, { b, rot: [Math.acos(clamp(dy / l, -1, 1)), Math.atan2(dx, dz), 0] });
+}
+// a bar bent through the points of P, its corners closed by balls
+function tube(P, r, color, b) {
+  for (let i = 1; i < P.length; i++) { rod(P[i - 1], P[i], r, color, b); if (i < P.length - 1) ico(P[i][0], P[i][1], P[i][2], r, r, r, color, { b }); }
+}
+// n points on a smooth curve through P (round again to the first when closed)
+const curveOf = (P, n, closed) => new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(p[0], p[1], p[2] || 0)), !!closed).getPoints(n).map(v => [v.x, v.y, v.z]);
+// a board, w wide and th thick, whose top follows the profile P of [z, y]; it runs along z, centred on x
+function bentBoard(x, P, w, th, color) {
+  const a = x - w / 2, b = x + w / 2;
+  for (let i = 1; i < P.length; i++) {
+    const [z0, y0] = P[i - 1], [z1, y1] = P[i];
+    quad3([a, y0, z0], [a, y1, z1], [b, y1, z1], [b, y0, z0], color); quad3([a, y0 - th, z0], [b, y0 - th, z0], [b, y1 - th, z1], [a, y1 - th, z1], color);
+    quad3([b, y0, z0], [b, y1, z1], [b, y1 - th, z1], [b, y0 - th, z0], color); quad3([a, y0, z0], [a, y0 - th, z0], [a, y1 - th, z1], [a, y1, z1], color);
+  }
+  const [z0, y0] = P[0], [z1, y1] = P[P.length - 1];
+  quad3([a, y0, z0], [b, y0, z0], [b, y0 - th, z0], [a, y0 - th, z0], color); quad3([a, y1, z1], [a, y1 - th, z1], [b, y1 - th, z1], [b, y1, z1], color);
+}
+// a flat shape sawn from board: P is its outline as [forward, up], L the frame it stands in (at()), side how far it
+// lies to the side of that frame's middle, th its thickness
+function cutout(P, L, y, side, th, color) {
+  if (THREE.ShapeUtils.area(P.map(p => ({ x: p[0], y: p[1] }))) < 0) P = P.slice().reverse();
+  const pt = (p, d) => { const q = L(p[0], side + d * th / 2); return [q[0], y + p[1], q[1]]; }, out = [];
+  THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []).forEach(([i, j, k]) => out.push(...pt(P[i], 1), ...pt(P[j], 1), ...pt(P[k], 1), ...pt(P[i], -1), ...pt(P[k], -1), ...pt(P[j], -1)));
+  tris(out, null, color, S);
+  P.forEach((p, i) => { const q = P[(i + 1) % P.length]; quad3(pt(p, 1), pt(p, -1), pt(q, -1), pt(q, 1), color); });
 }
 
 /* ---------- the plan: walls, closed wings and columns (shared by the 3D shell and the map) ---------- */
@@ -2033,6 +2085,7 @@ function playground() {
     hx += 0.56;
   });
   cyl(hx + 0.34, 0, mz, 0.55, 0.028, 0xf7f3ea, { seg: 16 });
+  { const x0 = X1 + 1.5 - 0.28, w = 1.12, len = 4.6; tq(texHopscotch([1, 1, 2, 1, 2, 1], 0.56, w, len), x0 + len / 2, 0.034, mz, w, len, -HP, { rx: -HP, alpha: true }); }
 
   // a fence of coloured pencils, open at the gate that faces the school
   const pencil = (x, z, h, r, col) => { cyl(x, 0, z, r, h * 0.82, col, { seg: 6, facet: 1 }); cyl(x, h * 0.82, z, r, h * 0.14, 0xe8c9a4, { seg: 6, facet: 1, top: r * 0.36 }); cyl(x, h * 0.96, z, r * 0.36, h * 0.06, col, { seg: 6, facet: 1, top: 0.004 }); };
@@ -2047,28 +2100,50 @@ function playground() {
   box(X1, 2.32, mz, 0.05, 0.05, 2.4, C.ink);
   { const sign = plaque('THE PLAYGROUND', X1 - 0.03, 2.06, mz, 2.0, 0.44, -HP, { w: 900, h: 200 }); tq(sign.material.map, X1 + 0.004, 2.06, mz, 2.0, 0.44, HP); }
 
-  // swings
+  // swings: two belts for the big ones, a bucket for the small
   { const cx = X1 + 10.6, cz = Z1 + 19.5, top = 2.5;
-    for (const sz of [-1, 1]) for (const sx of [-1, 1]) box(cx + sx * 0.78, 0, cz + sz * 2.2, 0.085, 2.62, 0.085, BLU, [0, 0, sx * 0.29]);
-    box(cx, top - 0.04, cz, 0.1, 0.1, 4.7, BLU);
-    [[-1.35, 0.22, RED], [0, -0.1, YEL], [1.35, 0.36, GRN]].forEach(q => {
-      const a = q[1], len = 1.92, sx = cx + len * Math.sin(a), sy = top - 0.04 - len * Math.cos(a);
-      for (const s of [-1, 1]) box(sx, sy, cz + q[0] + s * 0.2, 0.014, len, 0.014, C.ink, [0, 0, a]);
-      box(sx, sy - 0.02, cz + q[0], 0.2, 0.04, 0.5, q[2], [0, 0, a]);
+    for (const sz of [-1, 1]) {
+      const z = cz + sz * 2.2;
+      for (const sx of [-1, 1]) { rod([cx + sx * 0.8, 0, z + sz * 0.12], [cx, top, z], 0.048, BLU); cyl(cx + sx * 0.8, 0, z + sz * 0.12, 0.1, 0.045, C.zinc); }
+      rod([cx - 0.49, 0.96, z + sz * 0.075], [cx + 0.49, 0.96, z + sz * 0.075], 0.032, BLU);
+    }
+    rod([cx, top, cz - 2.34], [cx, top, cz + 2.34], 0.055, BLU);
+    for (const s of [-1, 1]) ico(cx, top, cz + s * 2.34, 0.062, 0.062, 0.062, YEL);
+    [[-1.35, 0.22, RED], [0, -0.1, YEL], [1.35, 0.36, GRN]].forEach((q, n) => {
+      const a = q[1], len = 1.88, sn = Math.sin(a), cs = Math.cos(a), P = (d, w) => [cx + d * sn, top - d * cs, cz + q[0] + w];
+      for (const s of [-1, 1]) { cyl(cx, top - 0.085, cz + q[0] + s * 0.23, 0.022, 0.05, C.zinc); rod(P(0.07, s * 0.23), P(len, s * 0.21), 0.009, C.ink); }
+      if (n === 1) {
+        const b = P(len + 0.17, 0); cyl(b[0], b[1], b[2], 0.15, 0.24, q[2], { top: 0.2, rot: [0, 0, a] }); const t = P(len - 0.073, 0); cyl(t[0], t[1], t[2], 0.17, 0.006, C.ink, { rot: [0, 0, a] });
+      } else for (let i = 0; i < 7; i++) {   // the belt sags between its chains
+        const u = (i + 0.5) / 7 * 2 - 1, p = P(len + 0.085 * (1 - u * u), u * 0.21); box(p[0], p[1], p[2], 0.17, 0.018, 0.068, q[2], [-u * 0.72, 0, a]);
+      }
     }); }
 
-  // the tower and its slide
-  { const cx = X1 + 9.4, cz = Z1 + 4.4;
-    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(cx + sx * 0.62, 0, cz + sz * 0.62, 0.1, 2.46, 0.1, C.woodL);
-    box(cx, 1.44, cz, 1.4, 0.07, 1.4, C.wood);
-    for (const sx of [-1, 1]) { box(cx + sx * 0.66, 1.62, cz, 0.04, 0.5, 1.2, BLU); box(cx + sx * 0.44, 2.66, cz, 1.02, 0.045, 1.72, RED, [0, 0, -sx * 0.53]); }
+  // the tower: a ladder at the back, a climbing wall to the east, and a slide that runs out level just above its mat
+  { const cx = X1 + 9.4, cz = Z1 + 4.4, dk = 1.51;
+    box(cx + 0.1, 0, Z1 + 5.85, 3.3, 0.028, 7.2, 0x3f8a82);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(cx + sx * 0.64, 0, cz + sz * 0.64, 0.1, 2.46, 0.1, C.woodL);
+    box(cx, dk - 0.07, cz, 1.4, 0.07, 1.4, C.wood);
+    for (const s of [-1, 1]) { box(cx, dk - 0.2, cz + s * 0.64, 1.18, 0.13, 0.06, C.woodL); box(cx + s * 0.64, dk - 0.2, cz, 0.06, 0.13, 1.18, C.woodL); box(cx + s * 0.44, 2.66, cz, 1.02, 0.045, 1.72, RED, [0, 0, -s * 0.53]); }
     box(cx, 2.9, cz, 0.09, 0.07, 1.78, RED);
-    for (const sx of [-1, 1]) box(cx + sx * 0.25, 0, cz - 1.06, 0.05, 1.5, 0.05, YEL, [0.23, 0, 0]);
-    for (let i = 1; i <= 5; i++) box(cx, i * 0.26, cz - 1.06 + i * 0.26 * Math.tan(0.23), 0.5, 0.035, 0.05, YEL);
-    const lean = 0.4, run = 3.26;
-    box(cx, 0.83, cz + 2.2, 0.62, 0.05, run, YEL, [lean, 0, 0]);
-    for (const sx of [-1, 1]) box(cx + sx * 0.335, 0.83, cz + 2.2, 0.05, 0.2, run, RED, [lean, 0, 0]);
-    box(cx, 0, cz + 3.55, 0.5, 0.2, 0.08, C.woodL); }
+    rod([cx, 2.95, cz], [cx, 3.5, cz], 0.016, C.white); cutout([[0, 0], [0.46, 0.13], [0, 0.26]], at(cx + 0.012, cz, 0), 3.22, 0, 0.012, YEL);
+    // railings: bars to the west, and on either side of the ladder and of the slide; a single rail over the climbing wall
+    rod([cx - 0.64, dk + 0.62, cz - 0.6], [cx - 0.64, dk + 0.62, cz + 0.6], 0.026, BLU); rod([cx - 0.64, dk + 0.08, cz - 0.6], [cx - 0.64, dk + 0.08, cz + 0.6], 0.02, BLU);
+    for (let i = -2; i <= 2; i++) rod([cx - 0.64, dk + 0.08, cz + i * 0.2], [cx - 0.64, dk + 0.62, cz + i * 0.2], 0.016, BLU);
+    for (const sz of [-1, 1]) for (const sx of [-1, 1]) { const z = cz + sz * 0.64, y = [dk + 0.1, dk + 0.36, dk + 0.62]; for (const h of y) rod([cx + sx * 0.6, h, z], [cx + sx * 0.39, h, z], 0.018, BLU); rod([cx + sx * 0.39, dk, z], [cx + sx * 0.39, dk + 0.66, z], 0.024, BLU); }
+    rod([cx + 0.64, dk + 0.74, cz - 0.6], [cx + 0.64, dk + 0.74, cz + 0.6], 0.026, BLU);
+    // the ladder
+    for (const s of [-1, 1]) tube(curveOf([[cx + s * 0.27, 0.02, cz - 1.34], [cx + s * 0.27, 0.8, cz - 1.06], [cx + s * 0.27, 1.5, cz - 0.81], [cx + s * 0.27, 1.98, cz - 0.77], [cx + s * 0.27, 2.12, cz - 0.7], [cx + s * 0.3, 2.13, cz - 0.62]], 14), 0.024, YEL);
+    for (let i = 1; i <= 5; i++) { const y = i * 0.265, z = cz - 1.34 + (y - 0.02) * 0.357; rod([cx - 0.27, y, z], [cx + 0.27, y, z], 0.02, YEL); }
+    // the climbing wall and its holds
+    { const a = 0.49, l = 1.67, x0 = cx + 1.5, H = [[0.25, -0.35], [0.2, 0.2], [0.55, -0.1], [0.6, 0.38], [0.85, -0.4], [0.95, 0.12], [1.2, -0.18], [1.25, 0.36], [1.48, -0.38], [1.5, 0.05]];
+      box(x0, 0, cz, 0.05, l, 1.2, 0x8fc7c2, [0, 0, a]);
+      H.forEach(([u, z], i) => ico(x0 - u * Math.sin(a) + 0.045 * Math.cos(a), u * Math.cos(a) + 0.045 * Math.sin(a), cz + z, 0.045, 0.062, 0.075, [RED, YEL, 0x9b6cc9, 0xef8a3c][i % 4], { rot: [0, 0, a] })); }
+    // the slide
+    { const P = curveOf([[0.66, dk], [0.92, dk - 0.02], [1.3, 1.27], [2.3, 0.72], [3.1, 0.35], [3.55, 0.255], [4.15, 0.235]], 30).map(p => [cz + p[0], p[1]]);
+      bentBoard(cx, P, 0.62, 0.03, YEL);
+      for (const s of [-1, 1]) { bentBoard(cx + s * 0.33, P.map(p => [p[0], p[1] + 0.15]), 0.04, 0.22, RED); tube(P.filter((p, i) => i % 2 === 0).map(p => [cx + s * 0.33, p[1] + 0.155, p[0]]), 0.027, RED); }
+      for (const [z, y] of [[2.1, 0.8], [3.75, 0.215]]) { for (const s of [-1, 1]) rod([cx + s * 0.3, 0, cz + z], [cx + s * 0.3, y, cz + z], 0.028, C.zinc); if (z < 3) rod([cx - 0.3, 0.4, cz + z], [cx + 0.3, 0.4, cz + z], 0.02, C.zinc); } } }
 
   // a house to hide in
   { const cx = X1 + 2.9, cz = Z1 + 3.4, w = 0.9, col = YEL;
@@ -2078,33 +2153,81 @@ function playground() {
       box(cx, 1.58, cz + sz * 0.52, 2 * w + 0.3, 0.05, 1.3, BLU, [sz * 0.62, 0, 0]);   // each half falls away from the ridge, resting on the gables: tilted the other way the two make a V
       for (const sx of [-1, 1]) { const x = cx + sx * (w - 0.031); tris([x, 1.3, cz, x, 1.3, cz + sz * w, x, 1.94, cz], null, col, S); tris([x, 1.3, cz, x, 1.94, cz, x, 1.3, cz + sz * w], null, col, S); }
     }
-    box(cx, 1.97, cz, 2 * w + 0.34, 0.06, 0.08, BLU); }
+    box(cx, 1.97, cz, 2 * w + 0.34, 0.06, 0.08, BLU);
+    // the door's frame and number, as on the school's own front door; shuttered windows with flowers; a chimney
+    const f = cx + w + 0.03;
+    for (const s of [-1, 1]) { box(f + 0.012, -0.004, cz + s * 0.33, 0.034, 1.016, 0.07, C.white); box(f + 0.005, -0.004, cz + s * (w - 0.02), 0.08, 1.314, 0.11, C.white); }
+    box(f + 0.012, 1.012, cz, 0.036, 0.075, 0.74, C.white);
+    plaque('27', cx + w + 0.002, 1.5, cz, 0.34, 0.28, HP, { w: 320, h: 256, size: 150 });
+    for (const [x, z, ry] of [[cx, cz + w + 0.03, 0], [cx - w - 0.03, cz, -HP], [cx, cz - w - 0.03, PI]]) {
+      const L = at(x, z, ry), put = (lx, lz, y, bw, bh, bd, c) => { const p = L(lx, lz); box(p[0], y, p[1], bw, bh, bd, c, ry); };
+      put(0, 0.006, 0.62, 0.52, 0.48, 0.02, 0x9cc6dc);
+      put(0, 0.014, 0.57, 0.62, 0.05, 0.036, C.white); put(0, 0.014, 1.1, 0.62, 0.05, 0.036, C.white);
+      for (const s of [-1, 1]) { put(s * 0.285, 0.014, 0.62, 0.05, 0.48, 0.036, C.white); put(s * 0.42, 0.012, 0.58, 0.2, 0.56, 0.026, BLU); }
+      put(0, 0.013, 0.62, 0.03, 0.48, 0.028, C.white); put(0, 0.012, 0.85, 0.52, 0.03, 0.024, C.white);
+      put(0, 0.085, 0.42, 0.66, 0.13, 0.15, RED);
+      for (let i = 0; i < 7; i++) { const p = L((i - 3) * 0.09, 0.085 + (i % 2 ? 0.025 : -0.025)); ico(p[0], 0.56, p[1], 0.055, 0.05, 0.055, 0x4f9a55); ico(p[0], 0.615, p[1], 0.034, 0.03, 0.034, [0xf07fa0, C.white, 0xef8a3c][i % 3]); }
+    }
+    box(cx - 0.45, 1.6, cz - 0.42, 0.22, 0.52, 0.22, 0xc9694f); box(cx - 0.45, 2.12, cz - 0.42, 0.28, 0.05, 0.28, C.white); }
 
-  // sand
-  { const cx = X1 + 3.6, cz = Z1 + 8.7, w = 1.7;
+  // sand: a corner seat in each corner, a castle with its flag, a heap, a bucket and a spade
+  { const cx = X1 + 3.6, cz = Z1 + 8.7, w = 1.7, sand = 0xe3cc98, y = 0.16;
     for (const s of [-1, 1]) { box(cx + s * w, 0, cz, 0.14, 0.27, 2 * w + 0.14, C.woodL); box(cx, 0, cz + s * w, 2 * w - 0.14, 0.265, 0.14, C.woodL); }
-    box(cx, 0, cz, 2 * w - 0.14, 0.16, 2 * w - 0.14, 0xf0deb0);
-    for (const [x, z, r] of [[-0.7, -0.5, 0.2], [-0.35, -0.75, 0.15], [0.5, 0.6, 0.17]]) cyl(cx + x, 0.16, cz + z, r, r * 1.25, 0xe3cc98, { seg: 8, top: r * 0.68 });
-    cyl(cx + 0.75, 0.16, cz - 0.55, 0.1, 0.19, RED, { seg: 8, top: 0.13 }); box(cx + 0.3, 0.16, cz - 0.2, 0.05, 0.02, 0.34, BLU, 0.7); box(cx + 0.19, 0.16, cz - 0.07, 0.13, 0.025, 0.13, BLU, 0.7); }
+    box(cx, 0, cz, 2 * w - 0.14, y, 2 * w - 0.14, 0xf0deb0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const o = w + 0.09, i = w - 0.5, P = [[cx + sx * o, cz + sz * o], [cx + sx * o, cz + sz * i], [cx + sx * i, cz + sz * o]]; if (sx * sz < 0) P.reverse();
+      const up = P.map(p => [p[0], 0.31, p[1]]), dn = P.map(p => [p[0], 0.275, p[1]]);
+      tris([...up[0], ...up[1], ...up[2]].map(v => v), null, [RED, YEL, BLU, GRN][(sx + 1) + (sz + 1) / 2], S);
+      for (let k = 0; k < 3; k++) { const n = (k + 1) % 3; quad3(up[k], dn[k], dn[n], up[n], [RED, YEL, BLU, GRN][(sx + 1) + (sz + 1) / 2]); }
+    }
+    for (const [x, z, r, h] of [[0.75, -0.85, 0.55, 0.13], [-0.9, 0.75, 0.42, 0.08], [0.35, 0.9, 0.36, 0.06]]) ico(cx + x, y - 0.01, cz + z, r, h, r * 0.85, 0xebd7a6);
+    { const x = cx - 0.45, z = cz - 0.35, q = 0.3;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { cyl(x + sx * q, y, z + sz * q, 0.12, 0.27, sand, { top: 0.1 }); cyl(x + sx * q, y + 0.27, z + sz * q, 0.115, 0.15, sand, { top: 0.008 }); }
+      for (const s of [-1, 1]) { box(x + s * q, y, z, 0.09, 0.17, 2 * q, sand); box(x, y, z + s * q, 2 * q, 0.165, 0.09, sand); }
+      cyl(x, y, z, 0.17, 0.36, sand, { top: 0.14 }); cyl(x, y + 0.36, z, 0.16, 0.18, sand, { top: 0.008 });
+      rod([x, y + 0.5, z], [x, y + 0.8, z], 0.007, C.woodD); cutout([[0, 0], [0.16, 0.045], [0, 0.09]], at(x + 0.005, z, 0), y + 0.7, 0, 0.008, RED);
+      box(x, y, z + q + 0.05, 0.11, 0.1, 0.012, C.woodD); }
+    { const x = cx + 0.8, z = cz + 0.35; cyl(x, y, z, 0.1, 0.2, RED, { top: 0.135 }); cyl(x, y + 0.2, z, 0.122, 0.004, 0xd3b67c); tube(curveOf([[x - 0.133, y + 0.19, z], [x - 0.1, y + 0.29, z + 0.03], [x, y + 0.335, z + 0.04], [x + 0.1, y + 0.29, z + 0.03], [x + 0.133, y + 0.19, z]], 10), 0.007, C.white); }
+    rod([cx + 0.72, y + 0.028, cz - 0.02], [cx + 0.4, y + 0.028, cz - 0.02], 0.016, BLU); ico(cx + 0.3, y + 0.022, cz - 0.02, 0.12, 0.014, 0.075, BLU); rod([cx + 0.72, y + 0.028, cz - 0.075], [cx + 0.72, y + 0.028, cz + 0.035], 0.016, BLU); }
 
-  // the roundabout
-  { const cx = X1 + 6.8, cz = Z1 + 14.8;
-    cyl(cx, 0.2, cz, 1.2, 0.07, RED, { seg: 18 }); cyl(cx, 0.22, cz, 0.42, 0.06, YEL, { seg: 12 }); cyl(cx, 0, cz, 0.09, 0.98, C.ink, { seg: 8 });
-    for (let i = 0; i < 4; i++) { const a = i * HP + 0.4, x = cx + Math.cos(a) * 1.02, z = cz + Math.sin(a) * 1.02; cyl(x, 0.27, z, 0.022, 0.68, YEL, { seg: 6 }); box((x + cx) / 2, 0.9, (z + cz) / 2, 1.02, 0.035, 0.035, YEL, -a); } }
+  // the roundabout: a striped deck, and four rails bent from its rim up to the post
+  { const cx = X1 + 6.8, cz = Z1 + 14.8, N = 48;
+    cyl(cx, 0.06, cz, 0.7, 0.14, C.ink, { top: 1.1 }); cyl(cx, 0.2, cz, 1.2, 0.07, RED);
+    for (let i = 0; i < N; i++) if (Math.floor(i / 6) % 2) { const a = i / N * TAU, b = (i + 1) / N * TAU, y = 0.275, p = (r, t) => [cx + Math.cos(t) * r, y, cz + Math.sin(t) * r]; quad3(p(0.42, a), p(0.42, b), p(1.14, b), p(1.14, a), 0xf7efe0); }
+    cyl(cx, 0.22, cz, 0.42, 0.06, YEL); cyl(cx, 0.28, cz, 0.06, 0.72, BLU); ico(cx, 1.0, cz, 0.085, 0.07, 0.085, YEL);
+    for (let i = 0; i < 4; i++) { const a = i * HP + 0.4, p = (r, y) => [cx + Math.cos(a) * r, y, cz + Math.sin(a) * r]; tube(curveOf([p(1.06, 0.27), p(1.07, 0.6), p(1.02, 0.86), p(0.8, 0.95), p(0.4, 0.93), p(0.05, 0.92)], 14), 0.023, YEL); cyl(...p(1.06, 0.27), 0.045, 0.02, YEL); } }
 
-  // a seesaw and two spring riders
-  { const cx = X1 + 4.4, cz = Z1 + 21.1, a = 0.17;
-    box(cx, 0, cz, 0.3, 0.48, 0.44, C.greenD); box(cx, 0.48, cz, 3.3, 0.06, 0.27, YEL, [0, 0, a]);
+  // a seesaw on a trestle, with half a tyre in the ground under each end
+  { const cx = X1 + 4.4, cz = Z1 + 21.1, a = 0.17, cs = Math.cos(a), sn = Math.sin(a), up = (u, h) => [cx + u * cs - h * sn, 0.5 + u * sn + h * cs];
+    for (const sz of [-1, 1]) { for (const s of [-1, 1]) rod([cx + s * 0.3, 0, cz + sz * 0.24], [cx, 0.49, cz + sz * 0.2], 0.034, C.greenD); }
+    rod([cx, 0.47, cz - 0.27], [cx, 0.47, cz + 0.27], 0.04, C.zinc);
+    { const p = up(0, 0.005); box(p[0], p[1], cz, 3.3, 0.05, 0.25, YEL, [0, 0, a]); }
     for (const s of [-1, 1]) {
-      const x = cx + s * 1.45 * Math.cos(a), y = 0.54 + s * 1.45 * Math.sin(a);
-      box(x, y, cz, 0.36, 0.035, 0.29, s < 0 ? RED : BLU, [0, 0, a]);
-      box(x - s * 0.3, y, cz, 0.03, 0.26, 0.03, C.ink); box(x - s * 0.3, y + 0.24, cz, 0.03, 0.03, 0.26, C.ink);
+      const c = s < 0 ? RED : BLU, p = up(s * 1.4, 0.055), h0 = up(s * 1.08, 0.055), h1 = up(s * 1.08, 0.3), b = up(s * 1.6, 0.055);
+      box(p[0], p[1], cz, 0.36, 0.04, 0.31, c, [0, 0, a]); box(b[0], b[1], cz, 0.045, 0.17, 0.31, c, [0, 0, a]);
+      rod([h0[0], h0[1], cz], [h1[0], h1[1], cz], 0.02, C.ink); rod([h1[0], h1[1], cz - 0.17], [h1[0], h1[1], cz + 0.17], 0.022, C.ink);
+      tube(Array.from({ length: 11 }, (_, i) => { const t = i / 10 * PI; return [cx + s * 1.5, Math.sin(t) * 0.13, cz + Math.cos(t) * 0.2]; }), 0.06, C.ink);
     } }
-  [[7.9, 22.8, 0.5, GRN], [9.9, 23.7, -0.8, 0x9b6cc9]].forEach(q => {
-    const x = X1 + q[0], z = Z1 + q[1], c = Math.cos(q[2]), s = Math.sin(q[2]);
-    cyl(x, 0, z, 0.075, 0.36, C.zinc, { seg: 6 }); ico(x, 0.56, z, 0.4, 0.2, 0.17, q[3], { d: 1, rot: [0, q[2], 0] });
-    ico(x + c * 0.36, 0.78, z - s * 0.36, 0.15, 0.14, 0.12, q[3], { d: 1, rot: [0, q[2], 0] });
-    box(x + c * 0.2, 0.7, z - s * 0.2, 0.03, 0.2, 0.34, C.ink, q[2]);
+  // two spring riders, a duck and a whale: two sawn boards with a seat between them
+  [[7.9, 22.8, 0.5, 'duck'], [9.9, 23.7, -0.8, 'whale']].forEach(([dx, dz, ry, kind]) => {
+    const x = X1 + dx, z = Z1 + dz, L = at(x, z, ry), duck = kind === 'duck', col = duck ? YEL : BLU, y0 = 0.4, bar = (lx, y, r, w, c) => { const p = L(lx, -w), q = L(lx, w); rod([p[0], y, p[1]], [q[0], y, q[1]], r, c); };
+    cyl(x, 0, z, 0.2, 0.03, C.zinc);
+    tube(Array.from({ length: 49 }, (_, i) => { const t = i / 48 * 5 * TAU; return [x + Math.cos(t) * 0.085, 0.04 + i / 48 * 0.36, z + Math.sin(t) * 0.085]; }), 0.015, C.zinc);
+    box(x, 0.385, z, 0.44, 0.04, 0.3, C.zincD, ry);
+    const P = duck ? [[-0.52, 0.4], [-0.36, 0.3], [-0.12, 0.28], [0.1, 0.31], [0.2, 0.46], [0.2, 0.62], [0.32, 0.73], [0.46, 0.68], [0.5, 0.55], [0.42, 0.43], [0.42, 0.24], [0.3, 0.06], [0.08, 0], [-0.2, 0.01], [-0.4, 0.13]]
+      : [[-0.62, 0.52], [-0.55, 0.36], [-0.42, 0.24], [-0.22, 0.27], [0, 0.36], [0.24, 0.47], [0.44, 0.42], [0.55, 0.25], [0.5, 0.08], [0.3, 0], [0, 0], [-0.26, 0.03], [-0.46, 0.13], [-0.6, 0.27], [-0.74, 0.4]];
+    const out = curveOf(P, 56, true).slice(0, -1);
+    for (const s of [-1, 1]) {
+      cutout(out, L, y0, s * 0.13, 0.035, col);
+      const eye = L(duck ? 0.36 : 0.4, s * 0.15), e = duck ? 0.6 : 0.27;
+      ico(eye[0], y0 + e, eye[1], 0.03, 0.03, 0.012, C.white, { rot: [0, ry, 0] }); const pu = L(duck ? 0.364 : 0.405, s * 0.161); ico(pu[0], y0 + e, pu[1], 0.016, 0.016, 0.006, C.ink, { rot: [0, ry, 0] });
+      if (duck) cutout(curveOf([[-0.3, 0.2], [-0.05, 0.22], [0.12, 0.17], [0.02, 0.07], [-0.18, 0.08]], 24, true).slice(0, -1), L, y0, s * 0.153, 0.014, 0xef8a3c);
+      else cutout(curveOf([[0.52, 0.16], [0.35, 0.15], [0.12, 0.11], [-0.12, 0.08], [0.05, 0.03], [0.32, 0.03], [0.48, 0.09]], 28, true).slice(0, -1), L, y0, s * 0.153, 0.014, C.white);
+    }
+    if (duck) cutout([[0.44, 0.63], [0.44, 0.52], [0.62, 0.53], [0.66, 0.565], [0.6, 0.6]], L, y0, 0, 0.2, 0xef8a3c);
+    { const p = L(-0.13, 0); box(p[0], y0 + 0.24, p[1], 0.32, 0.045, 0.225, RED, ry); }
+    bar(0.27, y0 + (duck ? 0.5 : 0.4), 0.02, 0.27, C.ink); bar(0.12, y0 + 0.05, 0.018, 0.25, C.ink);
+    for (const s of [-1, 1]) { const p = L(0.27, s * 0.27); ico(p[0], y0 + (duck ? 0.5 : 0.4), p[1], 0.03, 0.03, 0.03, RED); }
   });
   for (const [x, z, c] of [[5.2, 18.4, RED], [8.3, 10.1, YEL], [12.3, 15.7, BLU]]) ico(X1 + x, 0.14, Z1 + z, 0.12, 0.12, 0.12, c, { d: 1 });
 
