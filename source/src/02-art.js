@@ -480,3 +480,46 @@ function texHopscotch(rows, u, w, len) {
     g.font = '600 60px ' + FL; g.fillText('HOME', w / 2 * k, (len - rows.length * u - 0.62) * k);
   });
 }
+
+// covers for the books that stand face out: [title, ground, ink, what is drawn on it]
+const COVERS = [['A ROSE', '#f3e3c8', '#8c2f39', 'rose'], ['THE ICEBERG', '#1f4f82', '#f4f7fa', 'berg'], ['THE GREEN LIGHT', '#1a2747', '#8df0c0', 'lamp'], ['SMALL BOATS', '#8fc9e0', '#17357f', 'boat'],
+  ['תֵּבַת נֹחַ', '#f2b33d', '#5a2a22', 'ark'], ['MOON WALK', '#3a2f63', '#f6e7b4', 'moon'], ['אָלֶף', '#d9574a', '#fff6e2', 'alef'], ['LEAF BY LEAF', '#dcebc8', '#2a6a4a', 'leaf']];
+function texCover(n) {
+  const [title, bg, ink, kind] = COVERS[n % COVERS.length];
+  return canvasTex(200, 270, (g, w, h) => {
+    const c = w / 2, dot = (x, y, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }, poly = (P, f) => { g.fillStyle = f; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); };
+    const leaf = (x, y, a, l, f) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = f; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * 0.35, -l / 2, 0, -l); g.quadraticCurveTo(-l * 0.35, -l / 2, 0, 0); g.fill(); g.restore(); };
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    if (kind === 'rose') { g.strokeStyle = '#2f7a4d'; g.lineWidth = 6; g.beginPath(); g.moveTo(c, 235); g.quadraticCurveTo(c - 8, 190, c, 150); g.stroke(); leaf(c - 2, 205, 1.1, 42, '#2f7a4d'); leaf(c - 2, 190, -1.1, 38, '#2f7a4d'); dot(c, 130, 38, '#c2334a'); dot(c + 3, 126, 26, '#de5566'); dot(c - 2, 128, 14, '#a82439'); }
+    else if (kind === 'berg') { g.fillStyle = '#a9d5ee'; g.fillRect(0, 0, w, 122); poly([[c - 30, 122], [c - 4, 84], [c + 26, 122]], '#ffffff'); poly([[c - 52, 124], [c + 50, 124], [c + 34, 190], [c, 238], [c - 40, 182]], '#cfe6f4'); }
+    else if (kind === 'lamp') { const r = g.createRadialGradient(c, 130, 6, c, 130, 90); r.addColorStop(0, 'rgba(120,255,190,.9)'); r.addColorStop(1, 'rgba(120,255,190,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); g.fillStyle = '#0e1730'; g.fillRect(c - 3, 150, 6, 90); g.fillRect(0, 236, w, 34); poly([[c - 20, 112], [c, 92], [c + 20, 112]], '#0e1730'); g.fillStyle = '#c9ffe4'; g.fillRect(c - 13, 112, 26, 38); }
+    else if (kind === 'boat') { dot(150, 100, 17, '#fff3c4'); g.fillStyle = '#2f7fb8'; g.fillRect(0, 205, w, 65); for (const [x, y, k, f] of [[72, 208, 1, '#e2574c'], [142, 222, 0.7, '#f2b33d']]) { poly([[x, y - 78 * k], [x, y - 14 * k], [x + 40 * k, y - 14 * k]], '#fffaf0'); poly([[x - 5 * k, y - 62 * k], [x - 5 * k, y - 14 * k], [x - 30 * k, y - 14 * k]], f); poly([[x - 36 * k, y - 8 * k], [x + 44 * k, y - 8 * k], [x + 28 * k, y + 12 * k], [x - 22 * k, y + 12 * k]], '#6b4a3a'); } }
+    else if (kind === 'ark') { ['#d9552c', '#f7e27a', '#2f8f57', '#1f6fb5'].forEach((f, i) => { g.strokeStyle = f; g.lineWidth = 8; g.beginPath(); g.arc(c, 190, 86 - i * 9, PI, TAU); g.stroke(); }); g.fillStyle = '#1f6fb5'; g.fillRect(0, 222, w, 48); poly([[c - 62, 188], [c + 62, 188], [c + 42, 230], [c - 42, 230]], '#7a4a2c'); g.fillStyle = '#fff2d4'; g.fillRect(c - 28, 164, 56, 24); poly([[c - 36, 164], [c, 142], [c + 36, 164]], '#8c3b32'); }
+    else if (kind === 'moon') { dot(c, 150, 48, '#f6e7b4'); dot(c + 20, 138, 42, bg); const r = rng(8); for (let i = 0; i < 22; i++) dot(r() * w, 66 + r() * 190, 1 + r() * 1.8, '#f6e7b4'); poly([[0, 270], [0, 236], [60, 218], [130, 240], [w, 222], [w, 270]], '#231b42'); }
+    else if (kind === 'alef') { g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 170px ' + FH; g.fillText('א', c, 168); }
+    else { g.strokeStyle = '#2a6a4a'; g.lineWidth = 5; g.beginPath(); g.moveTo(c, 244); g.lineTo(c, 96); g.stroke(); for (let i = 0; i < 5; i++) { const f = i % 2 ? '#5d9457' : '#3f7d46'; leaf(c, 232 - i * 27, 0.95, 52 - i * 5, f); leaf(c, 232 - i * 27, -0.95, 52 - i * 5, f); } leaf(c, 100, 0, 30, '#5d9457'); }
+    g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; const he = /[א-ת]/.test(title); track(g, he ? 0 : 1.5); fit(g, title, w - 30, he ? 700 : 600, 38, he ? FH : FL); g.fillText(title, c, 40); track(g, 0);
+    g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, 0, 9, h); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(9, 0, 2, h);
+  }, { ss: 1.5 });
+}
+// the story rug: rings, a border of points, and an open flower in the middle
+function texRug() {
+  return canvasTex(720, 720, (g, w) => {
+    const c = w / 2, ring = (r, f) => { g.fillStyle = f; g.beginPath(); g.arc(c, c, r, 0, TAU); g.fill(); };
+    ring(358, '#28605c'); ring(344, '#f0e2c0'); ring(334, '#2f6f6a');
+    for (let i = 0; i < 36; i++) { g.save(); g.translate(c, c); g.rotate(i / 36 * TAU); g.fillStyle = i % 2 ? '#f2b33d' : '#e07a5f'; g.beginPath(); g.moveTo(-22, -282); g.lineTo(0, -324); g.lineTo(22, -282); g.fill(); g.restore(); }
+    ring(276, '#f0e2c0'); ring(268, '#3f8a82'); ring(170, '#f0e2c0'); ring(163, '#2f6f6a');
+    for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; g.fillStyle = i % 2 ? '#f0e2c0' : '#f2b33d'; g.beginPath(); g.arc(c + Math.cos(a) * 219, c + Math.sin(a) * 219, i % 2 ? 7 : 11, 0, TAU); g.fill(); }
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 8; i++) { g.save(); g.translate(c, c); g.rotate((i + k / 2) / 8 * TAU); g.fillStyle = k ? '#e07a5f' : '#5aa69c'; const l = k ? 108 : 146; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(38, -l * 0.6, 0, -l); g.quadraticCurveTo(-38, -l * 0.6, 0, 0); g.fill(); g.restore(); }
+    ring(30, '#f2b33d'); ring(16, '#f0e2c0');
+  });
+}
+// a subject on the bookcases' cornice, in gilt: English on the left, Hebrew on the right
+function texSubject(en, he) {
+  return canvasTex(980, 112, (g, w, h) => {
+    g.fillStyle = '#4a3122'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a24c'; g.lineWidth = 3; rrect(g, 6, 6, w - 12, h - 12, 8); g.stroke();
+    g.fillStyle = '#f6dfa0'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    track(g, 6); g.font = '600 86px ' + FL; g.fillText(en, w * 0.27, h * 0.54); track(g, 0); g.font = '700 78px ' + FH; g.fillText(he, w * 0.74, h * 0.52);
+    g.beginPath(); g.arc(w / 2, h / 2, 5, 0, TAU); g.fill();
+  });
+}

@@ -199,12 +199,24 @@ function stool(x, z, o) {
 }
 // a floor cushion: the lower part of the ball is sunk below the floor so it sits flat, with its widest part almost touching the ground
 function cushion(x, z, col, s) { s = s || 1; ico(x, 0.035 * s, z, 0.27 * s, 0.085 * s, 0.27 * s, col, { d: 1 }); }
+// upholstery: a box with well-rounded edges, w by h by d; (x, z) is its middle and y its underside
+const PADE = 0.38;
+function pad(x, y, z, w, h, d, color, rot) {
+  const u = unit('pad', () => {
+    const g = new THREE.IcosahedronGeometry(1, 7), P = g.attributes.position, N = g.attributes.normal, k = (c, e) => Math.sign(c) * Math.pow(Math.abs(c), e);
+    for (let i = 0; i < P.count; i++) { const a = P.getX(i), b = P.getY(i), c = P.getZ(i), n = [k(a, 2 - PADE), k(b, 2 - PADE), k(c, 2 - PADE)], l = Math.hypot(n[0], n[1], n[2]); P.setXYZ(i, k(a, PADE), k(b, PADE), k(c, PADE)); N.setXYZ(i, n[0] / l, n[1] / l, n[2] / l); }
+    return g;
+  });
+  tris(u, MX(x, y + h / 2, z, w / 2, h / 2, d / 2, rot), color, S, UNIT_N.pad);
+}
 function armchair(x, z, ry, col) {
-  const L = at(x, z, ry);
-  box(x, 0.12, z, 0.82, 0.3, 0.8, col, ry);
-  let p = L(0, -0.34); box(p[0], 0.12, p[1], 0.82, 0.84, 0.16, col, ry);
-  for (const s of [-1, 1]) { p = L(s * 0.37, 0.02); box(p[0], 0.12, p[1], 0.14, 0.5, 0.78, col, ry); }
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { p = L(sx * 0.33, sz * 0.33); box(p[0], 0, p[1], 0.06, 0.12, 0.06, C.woodD, ry); }
+  const L = at(x, z, ry), dark = new THREE.Color(col).multiplyScalar(0.86).getHex();
+  let p; box(x, 0.12, z, 0.7, 0.15, 0.72, dark, ry);
+  p = L(0, 0.06); pad(p[0], 0.25, p[1], 0.58, 0.19, 0.68, col, ry);
+  p = L(0, -0.31); pad(p[0], 0.14, p[1], 0.72, 0.84, 0.2, dark, [-0.09, ry, 0]);
+  p = L(0, -0.225); pad(p[0], 0.4, p[1], 0.56, 0.5, 0.15, col, [-0.12, ry, 0]);
+  for (const s of [-1, 1]) { p = L(s * 0.35, 0.02); pad(p[0], 0.12, p[1], 0.15, 0.5, 0.78, col, ry); p = L(s * 0.36, 0.02); pad(p[0], 0.5, p[1], 0.2, 0.13, 0.8, col, ry); }
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { p = L(sx * 0.29, sz * 0.3); cyl(p[0], 0, p[1], 0.02, 0.13, C.woodD, { top: 0.032 }); }
 }
 function bench(x, z, ry, col) {
   const L = at(x, z, ry); col = col || C.green;
@@ -257,6 +269,17 @@ function lampPost(x, z, o) {
   box(x, hgt, z, 0.3 * k, 0.04, 0.3 * k, col); box(x, hgt + 0.04, z, 0.22 * k, 0.3 * k, 0.22 * k, o.glass || 0xffe7a8, 0, G);
   cyl(x, hgt + 0.04 + 0.3 * k, z, 0.2 * k, 0.14 * k, col, { seg: 4, top: 0.02, rot: PI / 4 });
 }
+// One book on a shelf: a box whose top shows its pages, with a band or a label on many a spine. (x, z) is its middle,
+// f how far its spine lies in front of that. The markings have their own random numbers, and stand 5 mm proud.
+const BOOKR = rng(1919);
+function book(x, y, z, t, h, d, ry, color, b, L, lx, lf) {
+  const u = uBox(), m = MX(x, y, z, t, h, d, ry); tris(u.slice(0, 36), m, color, b); tris(u.slice(54), m, color, b); tris(u.slice(36, 54), m, 0xe9dfc6, b);
+  const k = BOOKR(), light = color === 0xd9cbb0 || color === 0xe4dccb || color === 0xf2b33d || color === 0xf07fa0, ink = light ? 0x5a3a2c : k < 0.6 ? 0xdcb765 : 0xf2ead6;
+  const band = (v, hh, i) => { const w = t / 2 - i, p = L(lx - w, lf + 0.005), q = L(lx + w, lf + 0.005); quad3([p[0], y + v, p[1]], [q[0], y + v, q[1]], [q[0], y + v + hh, q[1]], [p[0], y + v + hh, p[1]], ink, b); };
+  if (k < 0.3) { band(h * 0.8, 0.009, 0.002); band(h * 0.16, 0.009, 0.002); }
+  else if (k < 0.55) band(h * 0.62, h * 0.17, 0.008);
+  else if (k < 0.78) { band(h * 0.36, h * 0.42, t / 2 - 0.006); }
+}
 function shelf(x, z, w, h, ry, o) {
   o = o || {};
   const d = o.d || 0.36, col = o.color || C.woodD, b = o.b || S, L = at(x, z, ry);
@@ -279,11 +302,15 @@ function shelf(x, z, w, h, ry, o) {
     } else {
       const pal = o.pal || BOOKS, uni = o.uniform;
       while (lx < x1 - 0.03) {
-        if (!uni && R() < 0.05) { lx += rr(0.06, 0.22); continue; }
+        if (!uni && R() < 0.05) {
+          const g = rr(0.06, 0.22), hb = Math.min(mh, 0.2), a = Math.asin(clamp((g - 0.036) / hb, 0, 0.5));   // where a book is out, the next one leans on its neighbour
+          if (a > 0.2 && lx + g < x1) { p = L(lx + hb * Math.sin(a) + 0.015, d / 2 - 0.12); box(p[0], y + 0.015 * Math.sin(a), p[1], 0.03, hb, 0.17, BOOKS[(BOOKR() * BOOKS.length) | 0], [0, ry, a], b); }
+          lx += g; continue;
+        }
         const t = uni ? 0.07 : rr(0.03, 0.07), hh = Math.min(mh, uni ? mh * 0.92 : rr(0.17, 0.31)), dd = uni ? 0.22 : rr(0.14, 0.21);
         if (lx + t > x1) break;
         p = L(lx + t / 2, d / 2 - 0.03 - dd / 2);
-        box(p[0], y, p[1], t - 0.004, hh, dd, pick(pal), ry, b);
+        if (uni) box(p[0], y, p[1], t - 0.004, hh, dd, pick(pal), ry, b); else book(p[0], y, p[1], t - 0.004, hh, dd, ry, pick(pal), b, L, lx + t / 2, d / 2 - 0.03);
         if (uni) { const q2 = L(lx + t / 2, d / 2 - 0.028); box(q2[0], y + hh * 0.72, q2[1], t - 0.004, 0.025, 0.006, C.brass, ry, b); }
         lx += t;
       }

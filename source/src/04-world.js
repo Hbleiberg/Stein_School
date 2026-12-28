@@ -167,28 +167,82 @@ function gallery() {
   for (const [x, z, r] of [[-3.3, 1.42, 0.4], [-3.12, 1.3, 1.6], [-3.24, 1.2, 2.5]]) ico(x, 0.75, z, 0.05, 0.012, 0.028, 0x8e1e27, { rot: [0.2, r, 0.3] });
 }
 
+// What makes one library of nine bookcases: posts over the joints, a post in the corner, a cornice with the subjects
+// on it, and the rolling ladder on its brass rail.
+const SUBJECTS = [['STORIES', 'סִפּוּרִים'], ['POETRY', 'שִׁירָה'], ['TORAH', 'תּוֹרָה'], ['SCIENCE', 'מַדָּע'], ['HISTORY', 'הִיסְטוֹרְיָה'], ['ART', 'אָמָּנוּת']];
+function bookcaseTrim() {
+  const col = 0x8a6144, xf = -9.49, zf = -0.51;
+  box(-9.44, 0, -0.475, 0.13, 3.0, 0.11, col);
+  for (let i = 1; i < 6; i++) box(xf + 0.008, 0, -0.42 - i * 2.36, 0.035, 3.0, 0.11, col);
+  for (const x of [-7.1, -4.8]) box(x, 0, zf - 0.008, 0.11, 3.0, 0.035, col);
+  box(xf + 0.008, 0, -14.53, 0.035, 3.0, 0.07, col); box(-2.53, 0, zf - 0.008, 0.07, 3.0, 0.035, col);
+  box(-9.645, 3.003, -7.4, 0.41, 0.2, 14.4, C.woodD); box(-9.625, 3.203, -7.4, 0.45, 0.035, 14.46, col);
+  box(-5.95, 3.003, -0.36, 6.98, 0.05, 0.42, col);
+  SUBJECTS.forEach((q, i) => tq(texSubject(q[0], q[1]), -9.434, 3.103, -1.6 - i * 2.36, 1.62, 0.185, HP));
+  // the rail stands off the cases on brackets; the ladder hooks over it and rolls on two wheels
+  const xr = -9.4, yr = 2.62, zl = -10.2, foot = -8.93, top = 2.86, xt = foot + (xr + 0.03 - foot) * top / yr;
+  rod([xr, yr, -0.95], [xr, yr, -14.45], 0.016, C.brass);
+  for (let i = 0; i <= 5; i++) rod([xf + 0.02, yr, -2.78 - i * 2.36 + (i === 5 ? 0.12 : 0)], [xr, yr, -2.78 - i * 2.36 + (i === 5 ? 0.12 : 0)], 0.012, C.brass);
+  const a = Math.atan((foot - xt) / top), xAt = y => foot + (xt - foot) * y / top;
+  for (const s of [-1, 1]) {
+    const z = zl + s * 0.24; box(xAt(0.06), 0.06, z, 0.07, (top - 0.06) / Math.cos(a), 0.035, C.woodL, [0, 0, a]);
+    cyl(foot, 0.05, z + s * 0.03 - 0.012, 0.05, 0.024, C.ink, { rot: [HP, 0, 0] });
+    tube([[xAt(yr) + 0.02, yr + 0.05, z + s * 0.028], [xr, yr + 0.045, z + s * 0.028], [xr - 0.03, yr, z + s * 0.028]], 0.009, C.brass);
+  }
+  for (let k = 1; k < 10; k++) box(xAt(k * 0.28), k * 0.28, zl, 0.1, 0.025, 0.445, C.woodL);
+}
 function heart() {
   // ----- the lending library (west half)
   const lib = BOOKS.concat(BRIGHT);
   for (let i = 0; i < 6; i++) shelf(-9.67, -1.6 - i * 2.36, 2.3, 3.0, HP, { pal: lib });
   for (let i = 0; i < 3; i++) shelf(-8.25 + i * 2.3, -0.33, 2.3, 3.0, PI, { pal: lib });
-  for (const s of [-1, 1]) box(-9.0, 0, -10.2 + s * 0.24, 0.05, 3.05, 0.05, C.woodL, [0, 0, 0.16]);
-  for (let k = 1; k < 10; k++) box(-9.0 - k * 0.3 * Math.tan(0.16), k * 0.3, -10.2, 0.03, 0.03, 0.46, C.woodL);
-  cyl(-7.2, 0.002, -3.2, 1.8, 0.012, 0x2f6f6a, { seg: 28 }); cyl(-7.2, 0.002, -3.2, 1.45, 0.02, 0x3f8a82, { seg: 28 });
+  bookcaseTrim();
+  cyl(-7.2, 0.002, -3.2, 1.8, 0.012, 0x28605c, { seg: 28 }); tq(texRug(), -7.2, 0.02, -3.2, 3.6, 3.6, 0, { rx: -HP, alpha: true });
   armchair(-8.55, -1.95, faceTo(-8.55, -1.95, -6.6, -4.4), 0xb5503c);
   cushion(-6.3, -2.3, 0xf2b33d, 1.2); cushion(-7.0, -4.5, 0xe2574c, 1.2); cushion(-8.3, -4.15, 0x3d8fd1, 1.2); cushion(-5.9, -3.7, 0x56b36a, 1.2);
   floorLamp(-9.12, -3.3);
-  box(-5.45, 0, -1.45, 0.75, 0.36, 0.5, C.woodL);
-  for (let i = 0; i < 7; i++) box(-5.72 + i * 0.09, 0.1, -1.45, 0.022, 0.34, 0.26, pick(BRIGHT), [0, 0, rr(-0.15, 0.15)]);
-  for (const z of [-9.6, -12.6]) {
+  for (let i = 0; i < 7; i++) { pick(BRIGHT); rr(-0.15, 0.15); }   // (what stood in the old bin drew these: still drawn, so that everything built after stays where it was)
+  const CV = COVERS.map((c, i) => texCover(i));
+  // a book standing face out, leaning back a little; its cover on the front, or on both faces
+  const faceOut = (x, y, z, ry, n, k, lean, both) => {
+    const w = 0.2 * k, h = 0.27 * k, a = -(lean || 0), nx = Math.sin(ry), nz = Math.cos(ry);
+    box(x, y, z, w, h, 0.022, 0xe9dfc6, [a, ry, 0]);
+    for (const s of both ? [1, -1] : [1]) { const d = 0.0165 * s, zz = Math.sin(a) * h / 2 + Math.cos(a) * d, yy = Math.cos(a) * h / 2 - Math.sin(a) * d; tq(CV[n % CV.length], x + nx * zz, y + yy, z + nz * zz, w + 0.006, h + 0.006, s > 0 ? ry : ry + PI, { rx: s > 0 ? a : -a }); }
+  };
+  // the picture-book bin: two troughs on legs, the books facing the rug
+  { const bx = -5.45, bz = -1.45, ry = faceTo(bx, bz, -7.0, -3.4), L = at(bx, bz, ry), put = (lx, lz, y, w, h, d, c, rx) => { const p = L(lx, lz); box(p[0], y, p[1], w, h, d, c, [rx || 0, ry, 0]); };
+    for (const sx of [-1, 1]) { put(sx * 0.44, 0, 0.02, 0.03, 0.56, 0.56, C.woodL); }
+    put(0, 0, 0.16, 0.86, 0.025, 0.52, C.woodL); put(0, 0.262, 0.16, 0.86, 0.16, 0.025, C.woodL); put(0, 0.0, 0.18, 0.86, 0.24, 0.02, C.woodL); put(0, -0.262, 0.16, 0.86, 0.42, 0.025, C.woodL);
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) for (let q = 0; q < 2; q++) { const p = L((i - 1) * 0.275, (r ? -0.17 : 0.09) + q * 0.055); faceOut(p[0], 0.19 + r * 0.08, p[1], ry, i * 3 + r * 4 + q * 5 + 1, 1.25, 0.2); } }
+  // beside the chair: a small table with a book left open and a cup
+  roundTable(-9.02, -2.72, 0.2, { h: 0.5, color: C.woodL }); tq(TX.book, -9.05, 0.512, -2.7, 0.22, 0.16, HP + 0.5, { rx: -HP }); cyl(-8.93, 0.5, -2.82, 0.03, 0.075, 0x3d8fd1, { top: 0.036 }); cyl(-8.93, 0.576, -2.82, 0.03, 0.004, 0x6b3f2a);
+  [-9.6, -12.6].forEach((z, row) => {
     shelf(-7, z + 0.19, 4.2, 1.15, 0, { rows: 3, pal: lib }); shelf(-7, z - 0.19, 4.2, 1.15, PI, { rows: 3, pal: lib });
-    for (let i = 0; i < 4; i++) box(-8.4 + i * 0.95, 1.16, z, 0.03, 0.3, 0.24, pick(BRIGHT), [0, rr(-0.3, 0.3), 0]);
-  }
+    box(-7, 1.168, z, 4.3, 0.035, 0.82, C.wood);
+    for (let i = 0; i < 4; i++) { pick(BRIGHT); const ry = rr(-0.3, 0.3), x = -8.6 + i * 0.95; faceOut(x, 1.203, z, ry, i * 3 + row * 4, 1.05, 0, true); box(x, 1.203, z, 0.12, 0.02, 0.1, C.woodD, ry); }
+    // the end that faces the hall: a sign, and two ledges of books
+    const xe = -4.9; box(xe + 0.012, 0.02, z, 0.03, 1.14, 0.7, C.wood);
+    plaque(row ? 'CHAPTER BOOKS' : 'PICTURE BOOKS', xe + 0.027, 1.05, z, 0.62, 0.13, HP, { w: 720, h: 151 });
+    for (let q = 0; q < 2; q++) { const y = 0.18 + q * 0.42; box(xe + 0.062, y - 0.025, z, 0.07, 0.025, 0.66, C.woodL); box(xe + 0.09, y, z, 0.014, 0.035, 0.66, C.woodL); for (const s of [-1, 1]) faceOut(xe + 0.066, y, z + s * 0.16, HP, row * 2 + q * 4 + (s > 0 ? 1 : 0) + 2, 1.15, 0.08); }
+  });
+  { const x = -5.32, z = -12.6; cyl(x, 1.203, z, 0.085, 0.025, C.woodD); cyl(x, 1.225, z, 0.012, 0.07, C.brass); ico(x, 1.4, z, 0.125, 0.125, 0.125, 0x3f7fb8);   // a globe
+    for (const [a, t, r] of [[0.3, 0.35, 0.075], [0.55, -0.35, 0.06], [2.2, 0.45, 0.09], [2.7, -0.2, 0.05], [4.3, 0.3, 0.07], [4.6, -0.4, 0.055]]) { const c = Math.cos(t); ico(x + Math.cos(a) * c * 0.098, 1.4 + Math.sin(t) * 0.098, z + Math.sin(a) * c * 0.098, r * 0.55, r * 0.55, r * 0.55, 0x74a85c); }
+    tube(Array.from({ length: 15 }, (_, i) => { const t = -HP + i / 14 * PI; return [x + Math.cos(t) * 0.142, 1.4 + Math.sin(t) * 0.142, z]; }), 0.006, C.brass); }
   // lending desk, under the mission
   box(-7.0, 0, -18.9, 3.0, 0.95, 0.7, C.woodD); box(-7.0, 0.95, -18.9, 3.14, 0.04, 0.84, C.wood);
   plaque("BORROW BEFORE YOU'RE READY", -7.0, 0.5, -18.55, 2.7, 0.46, 0, { w: 1024, h: 176 });
   box(-6.2, 0.99, -18.85, 0.3, 0.12, 0.2, C.woodL); for (let i = 0; i < 6; i++) box(-6.3 + i * 0.04, 1.02, -18.85, 0.012, 0.13, 0.17, C.paper);
   for (let i = 0; i < 4; i++) box(-7.9, 0.99 + i * 0.045, -18.9, 0.26, 0.04, 0.2, pick(BRIGHT), rr(-0.3, 0.3));
+  // the desk's joinery, and what lies on it: the ledger, a card to fill in, a stamp on its pad, a bell
+  box(-7, 0, -18.9, 3.06, 0.09, 0.76, 0x5f4230); for (const sx of [-1, 1]) { box(-7 + sx * 1.47, 0.09, -18.545, 0.1, 0.86, 0.03, 0x8a6144); for (const q of [-0.17, 0.17]) box(-7 + sx * 1.506, 0.2, -18.9 + q, 0.02, 0.64, 0.26, 0x8a6144); }
+  box(-7, 0.79, -18.545, 2.84, 0.06, 0.022, 0x8a6144); box(-7, 0.15, -18.545, 2.84, 0.06, 0.022, 0x8a6144);
+  box(-7.12, 0.99, -18.84, 0.44, 0.02, 0.31, 0x25406e, 0.08); tq(TX.book, -7.12, 1.015, -18.84, 0.42, 0.29, 0.08, { rx: -HP });
+  tq(TX.card, -6.66, 0.996, -18.72, 0.2, 0.125, -0.2, { rx: -HP });
+  box(-7.55, 0.99, -18.78, 0.13, 0.02, 0.09, C.ink); cyl(-7.55, 1.01, -18.78, 0.028, 0.025, C.woodD); cyl(-7.55, 1.035, -18.78, 0.012, 0.05, C.woodD); ico(-7.55, 1.1, -18.78, 0.022, 0.022, 0.022, C.woodD);
+  cyl(-8.2, 0.99, -18.68, 0.05, 0.012, C.ink); ico(-8.2, 1.005, -18.68, 0.045, 0.04, 0.045, C.brass); cyl(-8.2, 1.043, -18.68, 0.008, 0.014, C.brass);
+  // the trolley of returned books
+  { const x = -4.85, z = -19.35, c = C.green, r = BOOKR; for (const sx of [-1, 1]) { box(x + sx * 0.4, 0.09, z, 0.03, 0.86, 0.36, c); for (const sz of [-1, 1]) cyl(x + sx * 0.36, 0.045, z + sz * 0.14 - 0.012, 0.045, 0.024, C.ink, { rot: [HP, 0, 0] }); rod([x + sx * 0.4, 0.98, z - 0.15], [x + sx * 0.4, 0.98, z + 0.15], 0.014, C.brass); }
+    for (const y of [0.16, 0.52]) { box(x, y, z, 0.77, 0.025, 0.34, c); let lx = -0.36; const L = at(x, z, 0); while (lx < 0.2) { const t = 0.03 + r() * 0.035, h = 0.18 + r() * 0.09; book(x + lx + t / 2, y + 0.025, z + 0.04, t - 0.004, h, 0.18, 0, lib[(r() * lib.length) | 0], S, L, lx + t / 2, 0.13); lx += t; } } box(x, 0.9, z, 0.77, 0.025, 0.34, c); for (let i = 0; i < 3; i++) box(x - 0.15 + i * 0.012, 0.925 + i * 0.038, z, 0.25, 0.036, 0.18, lib[(i * 5 + 3) % lib.length], 0.2 - i * 0.17); }
   cyl(-5.8, 0.99, -18.9, 0.06, 0.02, C.brass, { seg: 8 }); cyl(-5.8, 1.01, -18.9, 0.012, 0.24, C.brass, { seg: 6 }); cyl(-5.8, 1.25, -18.9, 0.11, 0.13, 0xfff0c4, { seg: 8, top: 0.06, b: G });
   tq(texLetters([{ t: 'EVERY CHILD' }, { t: 'IS AN AUTHOR' }], { w: 1024, h: 512, track: 0.1 }), -7.0, 2.3, -19.838, 4.5, 2.25, 0);
   tq(texLetters([{ t: 'NOT LOST BUT SEARCHING' }], { w: 2048, h: 128, track: 0.2 }), 0, 3.25, -19.838, 5.6, 0.35, 0);   // low on the lintel, clear of the raised garage door's edge from every standpoint
@@ -247,7 +301,7 @@ function heart() {
   pendant(-7.2, -3.8, { y: 2.6, color: C.green });
   DYN.halos.push({ p: [-9.12, 1.56, -3.3], size: 1.8, kind: 'warm' });
   // signs
-  plaque('THE LENDING LIBRARY', -6.0, 3.3, -0.15, 2.9, 0.46, PI, { w: 1024, h: 176 });
+  plaque('THE LENDING LIBRARY', -6.0, 3.3, -0.5, 2.9, 0.46, PI, { w: 1024, h: 176 });
   plaque('THE ATELIER', 6.3, 3.0, -0.15, 2.2, 0.5, PI, { w: 720, h: 176 });
   // axiology: six signs over the aisle
   const VALS = [['TRUTH', 'אֱמֶת'], ['COURAGE', 'אֹמֶץ לֵב'], ['HOPE', 'תִּקְוָה'], ['HOSPITALITY', 'הַכְנָסַת אוֹרְחִים'], ['WONDER', 'בְּרָכוֹת'], ['WISE WRESTLING', 'מַחֲלֹקֶת לְשֵׁם שָׁמַיִם']];
