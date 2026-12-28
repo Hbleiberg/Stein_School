@@ -103,7 +103,7 @@ body.no3d #start-free{display:none}
 #count{display:grid;place-items:center;min-width:5.2em;padding:0 10px;text-transform:uppercase;white-space:nowrap;border-radius:4px;background:rgba(13,33,82,.84);font:600 clamp(13px,1vw,16px)/1 var(--label);letter-spacing:.1em;font-variant-numeric:tabular-nums}
 
 /* ---- the plan ---- */
-#map{position:fixed;left:var(--pad);top:var(--pad);width:min(23vw,340px);margin:0;padding:7px 9px 8px;background:rgba(15,38,96,.88);
+#map{position:fixed;left:var(--pad);top:var(--pad);width:min(23vw,340px);margin:0;padding:7px 9px 8px;background:rgba(15,38,96,.97);
   border:3px solid var(--frame);border-color:var(--frame-hi) var(--frame-lo) var(--frame-lo) var(--frame-hi);border-radius:5px;
   box-shadow:inset 0 0 0 1px rgba(8,18,50,.85),0 10px 26px rgba(8,16,44,.35)}
 #map.hidden{display:none}
@@ -115,7 +115,7 @@ body.no3d #start-free{display:none}
 .col{fill:#f8f5eb}
 .lift{fill:none;stroke:rgba(248,245,235,.78);stroke-width:2;stroke-dasharray:7 5}
 .wayout{fill:none;stroke:#f8f5eb;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.room{font:600 21px var(--label);letter-spacing:2px;fill:rgba(248,245,235,.74);text-anchor:middle}
+.room{font:600 30px var(--label);letter-spacing:1px;fill:#f8f5eb;text-anchor:middle;paint-order:stroke;stroke:#14285f;stroke-width:7px;stroke-linejoin:round;pointer-events:none}
 .route{fill:none;stroke:rgba(248,245,235,.6);stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round;stroke-linejoin:round}
 .stop{fill:var(--enamel-deep);stroke:#f8f5eb;stroke-width:3;cursor:pointer}
 .stop.seen{fill:#f8f5eb}
