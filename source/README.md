@@ -108,6 +108,9 @@ Thirteen dedication plates, each reading "In honor of" over a name.
 - **The playground** (`playground()` in `04-world.js`) is built from bent and sawn parts at the end of `03-fittings.js`:
   `rod`, `tube` and `curveOf` for bars, `bentBoard` for the slide, `cutout` for the duck and the whale. The hopscotch's
   numbers and Hebrew letters are `texHopscotch` in `02-art.js`.
+- **The library** (`heart()` and `bookcaseTrim()` in `04-world.js`): `SUBJECTS` are the signs on the cornice, `COVERS` in
+  `02-art.js` the books that stand face out. `book` in `03-fittings.js` draws every book in the building; its markings
+  have their own random numbers (`BOOKR`). `pad` is upholstery.
 - **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
 
 ## Build
