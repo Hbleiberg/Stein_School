@@ -358,3 +358,36 @@ function sailboatModel(b, hull, sailA, sailB) {
   tri([0.01, 0.6, 0], [0.01, 0.14, 0], [0.3, 0.14, 0.11], sailA);   // mainsail boomed out
   tri([-0.01, 0.5, -0.02], [-0.01, 0.14, -0.02], [-0.24, 0.14, 0.06], sailB); // jib on the other side
 }
+
+/* ---------- parts for bent and cut things: the playground's tubes, slide and spring riders ---------- */
+// a round bar from p to q
+function rod(p, q, r, color, b) {
+  const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], l = Math.hypot(dx, dy, dz);
+  cyl(p[0], p[1], p[2], r, l, color, { b, rot: [Math.acos(clamp(dy / l, -1, 1)), Math.atan2(dx, dz), 0] });
+}
+// a bar bent through the points of P, its corners closed by balls
+function tube(P, r, color, b) {
+  for (let i = 1; i < P.length; i++) { rod(P[i - 1], P[i], r, color, b); if (i < P.length - 1) ico(P[i][0], P[i][1], P[i][2], r, r, r, color, { b }); }
+}
+// n points on a smooth curve through P (round again to the first when closed)
+const curveOf = (P, n, closed) => new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(p[0], p[1], p[2] || 0)), !!closed).getPoints(n).map(v => [v.x, v.y, v.z]);
+// a board, w wide and th thick, whose top follows the profile P of [z, y]; it runs along z, centred on x
+function bentBoard(x, P, w, th, color) {
+  const a = x - w / 2, b = x + w / 2;
+  for (let i = 1; i < P.length; i++) {
+    const [z0, y0] = P[i - 1], [z1, y1] = P[i];
+    quad3([a, y0, z0], [a, y1, z1], [b, y1, z1], [b, y0, z0], color); quad3([a, y0 - th, z0], [b, y0 - th, z0], [b, y1 - th, z1], [a, y1 - th, z1], color);
+    quad3([b, y0, z0], [b, y1, z1], [b, y1 - th, z1], [b, y0 - th, z0], color); quad3([a, y0, z0], [a, y0 - th, z0], [a, y1 - th, z1], [a, y1, z1], color);
+  }
+  const [z0, y0] = P[0], [z1, y1] = P[P.length - 1];
+  quad3([a, y0, z0], [b, y0, z0], [b, y0 - th, z0], [a, y0 - th, z0], color); quad3([a, y1, z1], [a, y1 - th, z1], [b, y1 - th, z1], [b, y1, z1], color);
+}
+// a flat shape sawn from board: P is its outline as [forward, up], L the frame it stands in (at()), side how far it
+// lies to the side of that frame's middle, th its thickness
+function cutout(P, L, y, side, th, color) {
+  if (THREE.ShapeUtils.area(P.map(p => ({ x: p[0], y: p[1] }))) < 0) P = P.slice().reverse();
+  const pt = (p, d) => { const q = L(p[0], side + d * th / 2); return [q[0], y + p[1], q[1]]; }, out = [];
+  THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []).forEach(([i, j, k]) => out.push(...pt(P[i], 1), ...pt(P[j], 1), ...pt(P[k], 1), ...pt(P[i], -1), ...pt(P[k], -1), ...pt(P[j], -1)));
+  tris(out, null, color, S);
+  P.forEach((p, i) => { const q = P[(i + 1) % P.length]; quad3(pt(p, 1), pt(p, -1), pt(q, -1), pt(q, 1), color); });
+}
