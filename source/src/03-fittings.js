@@ -228,21 +228,26 @@ function pendant(x, z, o) {
 function plant(x, z, s) {
   s = s || 1;
   cyl(x, 0, z, 0.19 * s, 0.34 * s, C.terra, { seg: 8, top: 0.25 * s });
-  ico(x, 0.64 * s, z, 0.34 * s, 0.36 * s, 0.34 * s, C.leaf, { d: 1, rot: [0, rr(0, 3), 0] });
-  ico(x + 0.13 * s, 0.86 * s, z - 0.06 * s, 0.22 * s, 0.24 * s, 0.22 * s, 0x6aa35f);
+  cyl(x, 0.335 * s, z, 0.225 * s, 0.012, 0x4a3526);
+  rr(0, 3);   // (once the crown's turn; still drawn, so that everything built after it stays where it was)
+  foliage(x, 0.64 * s, z, 0.34 * s, 0.36 * s, 0.34 * s, C.leaf, 0.13 * s, 420);
+  foliage(x + 0.13 * s, 0.86 * s, z - 0.06 * s, 0.22 * s, 0.24 * s, 0.22 * s, 0x6aa35f, 0.12 * s, 200);
 }
-function tree(x, z, s) {
+// far: a tree only ever seen from a distance gets fewer, larger leaves
+function tree(x, z, s, far) {
   s = s || 1;
   const th = rr(2.3, 3.2) * s, cols = [0x5f9b58, 0x6aa862, 0x548c52, 0x78b06a];
   cyl(x, 0, z, 0.17 * s, th, 0x6b5137, { seg: 6, top: 0.1 * s });
-  for (let i = 0; i < 3; i++) { const r = rr(1.3, 1.9) * s; ico(x + rr(-0.7, 0.7) * s, th + rr(0.3, 1.5) * s, z + rr(-0.7, 0.7) * s, r, r * rr(0.75, 0.95), r, pick(cols), { d: 1, rot: [rr(0, 3), rr(0, 3), rr(0, 3)] }); }
+  for (let i = 0; i < 3; i++) { const r = rr(1.3, 1.9) * s; foliage(x + rr(-0.7, 0.7) * s, th + rr(0.3, 1.5) * s, z + rr(-0.7, 0.7) * s, r, r * rr(0.75, 0.95), r, pick(cols), far ? 0.6 : 0.25, far ? 190 : 1500); rr(0, 3); rr(0, 3); rr(0, 3); }
 }
 function orangeTree(x, z) {
   box(x, 0, z, 0.62, 0.56, 0.62, C.green);
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { box(x + sx * 0.3, 0, z + sz * 0.3, 0.07, 0.66, 0.07, C.greenD); ico(x + sx * 0.3, 0.7, z + sz * 0.3, 0.05, 0.05, 0.05, C.greenD); }
   cyl(x, 0.56, z, 0.045, 0.85, 0x6b5137, { seg: 6 });
-  ico(x, 1.72, z, 0.46, 0.44, 0.46, 0x3f7d46, { d: 1, rot: [0, rr(0, 3), 0] });
-  for (let i = 0; i < 7; i++) { const a = rr(0, TAU), e = rr(-0.5, 0.8); ico(x + Math.cos(a) * Math.cos(e) * 0.43, 1.72 + Math.sin(e) * 0.41, z + Math.sin(a) * Math.cos(e) * 0.43, 0.05, 0.05, 0.05, 0xf08a2c); }
+  rr(0, 3); foliage(x, 1.72, z, 0.46, 0.44, 0.46, 0x3f7d46, 0.12, 900);
+  // seven oranges, evenly spread: equal steps of height and the golden angle between neighbours, each tree turned its own way
+  const turn = rr(0, TAU); for (let i = 0; i < 13; i++) R();   // (each orange once drew two numbers: still drawn, so that everything built after stays where it was)
+  for (let i = 0; i < 7; i++) { const v = 0.72 - 1.3 * i / 6, a = turn + i * 2.39996, c = Math.sqrt(1 - v * v); ico(x + Math.cos(a) * c * 0.45, 1.72 + v * 0.43, z + Math.sin(a) * c * 0.45, 0.05, 0.05, 0.05, 0xf08a2c); }
 }
 function lampPost(x, z, o) {
   o = o || {};
@@ -333,7 +338,7 @@ function papers(x, y, z, n, ry, o) {
   const th = o.th || 0.004;
   for (let i = 0; i < n; i++) box(x + rr(-0.012, 0.012), y + i * th, z + rr(-0.012, 0.012), o.w || 0.22, th, o.d || 0.3, R() < 0.5 ? C.paper : 0xece5d3, (ry || 0) + rr(-0.09, 0.09));
 }
-function crumple(x, z) { ico(x, 0.045, z, 0.05, 0.045, 0.05, C.paper, { rot: [rr(0, 3), rr(0, 3), rr(0, 3)] }); }
+function crumple(x, z) { ico(x, 0.045, z, 0.05, 0.045, 0.05, C.paper, { facet: 1, d: 1, rot: [rr(0, 3), rr(0, 3), rr(0, 3)] }); }
 function pomegranate(x, y, z, s) { s = s || 1; ico(x, y + 0.065 * s, z, 0.068 * s, 0.065 * s, 0.068 * s, C.pom, { d: 1 }); cyl(x, y + 0.12 * s, z, 0.014 * s, 0.03 * s, 0x7d1a22, { seg: 5, top: 0.026 * s }); }
 function vaseWithRose(x, y, z) {
   cyl(x, y, z, 0.055, 0.2, 0x9fc3d6, { seg: 8, top: 0.04, b: GL });
@@ -347,7 +352,7 @@ function candle(x, y, z, b) {
   ico(x, y + 0.385, z, 0.016, 0.034, 0.016, 0xffd36a, { b: b === GA ? GAG : G });
 }
 function sailboatModel(b, hull, sailA, sailB) {
-  tris(uIco(0), MX(0, 0.035, 0, 0.085, 0.07, 0.3), hull, b);
+  { const u = uBall(5); tris(u, MX(0, 0.035, 0, 0.085, 0.07, 0.3), hull, b, UNIT_N.ball5); }
   box(0, 0.06, 0, 0.014, 0.56, 0.014, 0x5a4630, 0, b);
   const tri = (p, q, r2, col) => { tris([p[0], p[1], p[2], q[0], q[1], q[2], r2[0], r2[1], r2[2]], null, col, b); tris([p[0], p[1], p[2], r2[0], r2[1], r2[2], q[0], q[1], q[2]], null, col, b); };
   tri([0.01, 0.6, 0], [0.01, 0.14, 0], [0.3, 0.14, 0.11], sailA);   // mainsail boomed out

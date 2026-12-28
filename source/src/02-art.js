@@ -16,6 +16,12 @@ function fit(g, text, maxW, weight, size, fam) {
   g.font = weight + ' ' + s + 'px ' + fam;
   return s;
 }
+// a small figure for a poster: a head on round shoulders, feet at `foot`
+function figure(g, x, y, r, foot) {
+  const w = r * 1.18, top = y + r * 1.12;
+  g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(x - w, foot); g.lineTo(x - w, top + w * 0.8); g.quadraticCurveTo(x - w, top, x - w * 0.2, top); g.lineTo(x + w * 0.2, top); g.quadraticCurveTo(x + w, top, x + w, top + w * 0.8); g.lineTo(x + w, foot); g.closePath(); g.fill();
+}
 function textLines(g, r, x, y, w, n, lh, color, thick) {
   g.fillStyle = color;
   for (let i = 0; i < n; i++) g.fillRect(x, y + i * lh, w * (i === n - 1 ? 0.35 + r() * 0.4 : 0.82 + r() * 0.18), thick || 3);
@@ -38,7 +44,7 @@ function texPlaque(main, o) {
     g.fillText(main, w / 2, o.he ? h * 0.33 : h * 0.53);
     track(g, 0);
     if (o.he) { fit(g, o.he, w - 90, 500, h * 0.3, FH); g.fillText(o.he, w / 2, h * 0.69); }
-  });
+  }, { ss: 1.5 });
 }
 // A dedication plate: brushed brass, an engraved line round it, a screw in each corner, "In honor of" over the name.
 // Every plate is cut in one size of letter, the largest at which the longest of the names (HONORS, 05-stops.js) fits.
@@ -87,7 +93,7 @@ function texLetters(lines, o) {
       g.fillText(ln.t, w / 2, h * (i + 0.5) / n + (ln.dy || 0));
     });
     track(g, 0);
-  });
+  }, { ss: 2 });
 }
 // invented abstract compositions for the salon-style hang
 const PALS = [['#d9c9a3', '#c2452f', '#1f3f7a', '#e2a72e', '#2b2b2b'], ['#e8dcc0', '#2f6f6a', '#d9532c', '#27325e', '#efc04a'],
@@ -108,7 +114,7 @@ function texPainting(seed, w, h) {
       else { g.beginPath(); g.arc(0, 0, s / 2, 0, PI); g.fill(); }
       g.restore();
     }
-  }, { static: true });
+  }, { static: true, ss: 2 });
 }
 // children's paintings: sun, house, tree, people, in poster paint
 function texKidArt(seed, w, h) {
@@ -122,7 +128,7 @@ function texKidArt(seed, w, h) {
     else if (k === 1) { g.strokeStyle = '#8a5a2b'; g.lineWidth = w * 0.07; g.beginPath(); g.moveTo(w * 0.5, h * 0.82); g.lineTo(w * 0.5, h * 0.5); g.stroke(); g.fillStyle = '#2f8f57'; g.beginPath(); g.arc(w * 0.5, h * 0.42, w * 0.24, 0, TAU); g.fill(); }
     else if (k === 2) { for (let i = 0; i < 3; i++) { const x = w * (0.25 + i * 0.25); g.strokeStyle = col(); g.lineWidth = w * 0.035; g.beginPath(); g.arc(x, h * 0.5, w * 0.07, 0, TAU); g.moveTo(x, h * 0.57); g.lineTo(x, h * 0.74); g.moveTo(x - w * 0.07, h * 0.63); g.lineTo(x + w * 0.07, h * 0.63); g.stroke(); } }
     else { g.lineWidth = w * 0.06; for (let i = 0; i < 5; i++) { g.strokeStyle = col(); g.beginPath(); g.arc(w * 0.5, h * 0.8, w * (0.42 - i * 0.065), PI, TAU); g.stroke(); } }
-  }, { static: true });
+  }, { static: true, ss: 2.5 });
 }
 function drawFace(g, cx, cy, s, r) {
   const col = CRAYON[(r() * CRAYON.length) | 0], hair = CRAYON[(r() * CRAYON.length) | 0];
@@ -170,7 +176,7 @@ function texRose() {
     g.strokeStyle = '#cf2e3c'; g.lineWidth = 11; g.beginPath();
     for (let t = 0; t < 21; t += 0.2) { const rad = 4 + t * 2.9, x = 128 + Math.cos(t) * rad, y = 104 + Math.sin(t) * rad * 0.94; if (t === 0) g.moveTo(x, y); else g.lineTo(x, y); }
     g.stroke();
-  }, { static: true });
+  }, { static: true, ss: 2 });
 }
 function texLeaf() {
   return canvasTex(256, 320, (g, w, h) => {
@@ -180,7 +186,7 @@ function texLeaf() {
     g.strokeStyle = '#2c6b35'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 142); g.lineTo(0, -110); g.stroke();
     g.lineWidth = 3.5; for (let i = 0; i < 5; i++) { const y = 80 - i * 40; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, y); g.lineTo(s * (58 - i * 6), y - 34); g.stroke(); } }
     g.restore();
-  }, { static: true });
+  }, { static: true, ss: 2 });
 }
 function drawPage(g, x, y, w, h, stage, r) {
   g.fillStyle = 'rgba(60,40,10,.22)'; g.fillRect(x + 4, y + 5, w, h);
@@ -228,33 +234,33 @@ function texDoc(seed, heading) {
     for (let i = 0; i < 2; i++) {
       const x = 18 + i * 168, y = 64;
       g.fillStyle = ['#cfe1ef', '#f3dfc0', '#d6e8cf'][(r() * 3) | 0]; g.fillRect(x, y, 152, 112);
-      for (let k = 0; k < 2 + ((r() * 2) | 0); k++) { g.fillStyle = CRAYON[(r() * CRAYON.length) | 0]; const px = x + 30 + r() * 92; g.beginPath(); g.arc(px, y + 50, 13, 0, TAU); g.fill(); g.fillRect(px - 15, y + 64, 30, 48); }
+      for (let k = 0; k < 2 + ((r() * 2) | 0); k++) { g.fillStyle = CRAYON[(r() * CRAYON.length) | 0]; const px = x + 30 + r() * 92; figure(g, px, y + 50, 13, y + 112); }
     }
     textLines(g, r, 356, 70, 138, 8, 13, '#5b5f6b', 4);
     g.fillStyle = '#f4ecd6'; g.fillRect(18, 194, w - 36, 60);
     g.fillStyle = '#2f8f57'; g.fillRect(18, 194, 6, 60);
     textLines(g, r, 36, 208, w - 80, 3, 15, '#3a3d47', 4);
     textLines(g, r, 18, 274, w - 36, 5, 14, '#6a6e79', 4);
-  });
+  }, { ss: 2 });
 }
 // one-eighth above the waterline
 function texIceberg() {
   return canvasTex(640, 800, (g, w, h) => {
-    const wl = h * 0.24;
+    const wl = h * 0.24, D = d => wl + d * 0.8;   // the ice ends well above the words under it
     g.fillStyle = '#dcebf7'; g.fillRect(0, 0, w, wl);
     const gr = g.createLinearGradient(0, wl, 0, h); gr.addColorStop(0, '#3b7dba'); gr.addColorStop(1, '#0e2a5e');
     g.fillStyle = gr; g.fillRect(0, wl, w, h - wl);
     g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(250, wl); g.lineTo(290, wl - 70); g.lineTo(326, wl - 112); g.lineTo(352, wl - 60); g.lineTo(392, wl); g.closePath(); g.fill();
     g.fillStyle = '#c9dcee'; g.beginPath(); g.moveTo(326, wl - 112); g.lineTo(352, wl - 60); g.lineTo(392, wl); g.lineTo(330, wl); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(214,234,250,.86)'; g.beginPath(); g.moveTo(206, wl); g.lineTo(150, wl + 150); g.lineTo(196, wl + 330); g.lineTo(268, wl + 470); g.lineTo(336, wl + 540);
-    g.lineTo(420, wl + 430); g.lineTo(486, wl + 250); g.lineTo(470, wl + 110); g.lineTo(430, wl); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(170,205,235,.75)'; g.beginPath(); g.moveTo(336, wl); g.lineTo(336, wl + 540); g.lineTo(420, wl + 430); g.lineTo(486, wl + 250); g.lineTo(470, wl + 110); g.lineTo(430, wl); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(214,234,250,.86)'; g.beginPath(); g.moveTo(206, wl); g.lineTo(150, D(150)); g.lineTo(196, D(330)); g.lineTo(268, D(470)); g.lineTo(336, D(540));
+    g.lineTo(420, D(430)); g.lineTo(486, D(250)); g.lineTo(470, D(110)); g.lineTo(430, wl); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(170,205,235,.75)'; g.beginPath(); g.moveTo(336, wl); g.lineTo(336, D(540)); g.lineTo(420, D(430)); g.lineTo(486, D(250)); g.lineTo(470, D(110)); g.lineTo(430, wl); g.closePath(); g.fill();
     g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.setLineDash([16, 12]); g.beginPath(); g.moveTo(0, wl); g.lineTo(w, wl); g.stroke(); g.setLineDash([]);
     g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 5);
     g.fillStyle = '#17357f'; g.font = '600 34px ' + FL; g.fillText('WHAT A CHILD SHOWS', w / 2, 40);
     g.fillStyle = '#ffffff'; g.font = '600 40px ' + FL; g.fillText('WHAT A CHILD KNOWS', w / 2, h - 96); track(g, 0);
     g.font = 'italic 400 27px ' + FS; g.fillStyle = '#dbe8f7'; g.fillText('curiosity · intuition · questions not yet asked', w / 2, h - 46);
-  });
+  }, { ss: 2 });
 }
 function texAlefBet() {
   const letters = 'אבגדהוזחטיכלמנסעפצקרשת';
@@ -282,13 +288,12 @@ function texMiddot() {
       g.save(); g.translate(x + 70, y + 110); g.rotate((r() - 0.5) * 0.08);
       g.fillStyle = 'rgba(60,40,10,.2)'; g.fillRect(-66, -104, 140, 216);
       g.fillStyle = '#fffdf6'; g.fillRect(-70, -110, 140, 216);
-      g.fillStyle = CRAYON[i]; g.beginPath(); g.arc(-24, -62, 20, 0, TAU); g.arc(24, -62, 20, 0, TAU); g.fill();
-      g.fillRect(-46, -38, 26, 46); g.fillRect(20, -38, 26, 46);
+      g.fillStyle = CRAYON[i]; figure(g, -25, -60, 17, 10); g.fillStyle = CRAYON[(i + 3) % CRAYON.length]; figure(g, 25, -56, 16, 10);
       textLines(g, r, -54, 28, 108, 5, 15, '#5a5d68', 4);
       g.fillStyle = '#c2452f'; g.beginPath(); g.arc(0, -102, 6, 0, TAU); g.fill();
       g.restore();
     }
-  });
+  }, { ss: 2 });
 }
 function texSchedule() {
   return canvasTex(256, 340, (g, w, h) => {
@@ -296,7 +301,7 @@ function texSchedule() {
     g.fillStyle = '#efe4c8'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#3a342a'; g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 5); g.font = '600 30px ' + FL; g.fillText('SCHEDULE', w / 2, 40); track(g, 0);
     for (let i = 0; i < 8; i++) { const y = 82 + i * 30; g.fillStyle = '#4a4336'; g.fillRect(28, y, 112 + r() * 34, 4); g.fillRect(190, y, 38, 4); }
-  });
+  }, { ss: 2 });
 }
 function texChalk(text, w, h) {
   return canvasTex(w, h, g => {
@@ -305,7 +310,7 @@ function texChalk(text, w, h) {
     for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,.03)'; g.fillRect(r() * w, r() * h, 60 + r() * 160, 10 + r() * 22); }
     g.fillStyle = '#f3efe2'; g.textAlign = 'center'; g.textBaseline = 'middle';
     fit(g, text, w * 0.88, 'italic 500', h * 0.3, FS); g.fillText(text, w / 2, h / 2);
-  });
+  }, { ss: 2 });
 }
 // a page of text with commentary around it
 function texOpenBook() {
@@ -320,14 +325,14 @@ function texOpenBook() {
       textLines(g, r, ox + 90, 40, 22, 12, 9, '#6a5f50', 3);
       textLines(g, r, ox, 152, 110, 2, 9, '#6a5f50', 3);
     }
-  }, { static: true });
+  }, { static: true, ss: 2 });
 }
 function texChallahCover() {
   return canvasTex(256, 160, (g, w, h) => {
     g.fillStyle = '#fbf9f2'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#1f3f95'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20); g.lineWidth = 2; g.strokeRect(20, 20, w - 40, h - 40);
     g.fillStyle = '#1f3f95'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 74px ' + FH; g.fillText('שַׁבָּת', w / 2, h / 2 + 6);
-  });
+  }, { ss: 2 });
 }
 function texLibraryCard() {
   return canvasTex(256, 160, (g, w, h) => {
@@ -336,7 +341,7 @@ function texLibraryCard() {
     g.fillStyle = '#17357f'; g.fillRect(0, 0, w, 44);
     g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 5); g.font = '600 28px ' + FL; g.fillText('LIBRARY CARD', w / 2, 23); track(g, 0);
     textLines(g, r, 22, 70, w - 44, 5, 17, '#6a6252', 4);
-  });
+  }, { ss: 2 });
 }
 function texCorkboard() {
   return canvasTex(1024, 512, (g, w, h) => {
@@ -353,7 +358,7 @@ function texCorkboard() {
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; rrect(g, 770, 160, 208, 170, 3); g.stroke();
     g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 4); g.font = '600 40px ' + FL;
     g.fillText('ONE TRUE', 874, 218); g.fillText('QUESTION', 874, 270); track(g, 0);
-  });
+  }, { ss: 2 });
 }
 // free walk: the numbered circle that lies on the floor at a stop (a round street plaque), and the green ring
 // around the one the visitor is standing in
@@ -365,7 +370,7 @@ function texMark(n) {
     g.strokeStyle = '#fbf8ef'; g.lineWidth = 4; g.beginPath(); g.arc(64, 64, 49, 0, TAU); g.stroke();
     g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle';
     fit(g, String(n), 62, 600, 62, FL); g.fillText(String(n), 64, 68);
-  });
+  }, { ss: 2 });
 }
 function texRing() {
   return canvasTex(128, 128, (g, w, h) => {

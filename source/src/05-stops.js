@@ -2,8 +2,8 @@
 const HE = t => '<span class="he" lang="he" dir="rtl">' + t + '</span>';
 const SECTIONS = ['Arrival', 'Four teachers from Paris', "The school's philosophy", 'Pedagogy', 'Teachers', 'Telling the story', 'Conclusion'];
 const ROOMS = [ // map labels: [text, x, z]
-  ['Gallery', 0, 6], ['Library', -6.3, -10], ['Atelier', 6.3, -10], ['Early childhood', -16, -13], ['Writing workshop', 16, -13],
-  ['Courtyard', -4.9, -32.5], ['Faculty salon', -16, -38], ['Chavruta', 16, -38], ['The Salon', 0, -51]
+  ['Gallery', 3.2, 6], ['Library', -7.6, -10], ['Atelier', 7.4, -10], ['Early childhood', -17.3, -13], ['Writing workshop', 17.3, -13],
+  ['Courtyard', 0, -32.5], ['Faculty salon', -17.8, -38], ['Chavruta', 17.3, -38], ['The Salon', 0, -51.4]
 ];
 // The brass plates ("In honor of ..."), in the order 04-world.js hangs them. Trees: the six orange trees of the
 // courtyard, the west row from the hall end to the Salon end, then the east row. Rooms: early childhood, writing

@@ -110,7 +110,7 @@ function frontGarden() {
   floorMesh(-1.7, 12.15, 1.7, 48, TX.gravel, 3, { y: -0.015 });
   floorMesh(-6, 12.15, -1.7, 16, TX.gravel, 3, { y: -0.015 }); floorMesh(1.7, 12.15, 6, 16, TX.gravel, 3, { y: -0.015 });
   for (const s of [-1, 1]) {
-    box(s * 2.25, 0, 25.2, 0.6, 0.55, 16.4, C.hedge);
+    box(s * 2.25, 0, 25.2, 0.6, 0.55, 16.4, C.hedge); hedgeCoat(s * 2.25, 25.2, 0.6, 0.55, 16.4, C.hedge, 0.11, 3600);
     for (const z of [17.5, 23.5, 29.5, 37, 43]) tree(s * rr(6.4, 7.2), z + rr(-0.6, 0.6), 1.12);
     for (const z of [19.5, 30]) { lampPost(s * 2.95, z); DYN.halos.push({ p: [s * 2.95, 2.7, z], size: 2.6, kind: 'warm' }); }
     box(s * 2.3, 0, 34, 0.62, 2.2, 0.62, C.stone); box(s * 2.3, 2.2, 34, 0.76, 0.1, 0.76, C.base); ico(s * 2.3, 2.46, 34, 0.17, 0.17, 0.17, C.stone, { d: 1 });
@@ -143,7 +143,7 @@ function gallery() {
   framed(TX.iceberg, gx, 2.02, 6.3, 0.84, 1.05, -HP);
   cyl(4.45, 0, 7.4, 0.14, 0.3, 0x55606e, { seg: 8, top: 0.17 });
   for (const [x, z] of [[4.3, 7.72], [3.95, 7.25], [4.55, 5.25], [3.7, 5.55], [4.42, 7.42]]) crumple(x, z);
-  ico(4.45, 0.3, 7.4, 0.06, 0.05, 0.06, C.paper);
+  ico(4.45, 0.3, 7.4, 0.06, 0.05, 0.06, C.paper, { facet: 1, d: 1 });
   plaque('ERNEST HEMINGWAY', gx, 2.92, 6.3, 1.9, 0.42, -HP);
   // Fitzgerald: the green light, the boyhood schedule, a boat
   box(-4.45, 0, 3.9, 0.5, 1.05, 0.5, C.plaster); box(-4.45, 1.05, 3.9, 0.58, 0.05, 0.58, C.stone);
@@ -190,7 +190,7 @@ function heart() {
   box(-6.2, 0.99, -18.85, 0.3, 0.12, 0.2, C.woodL); for (let i = 0; i < 6; i++) box(-6.3 + i * 0.04, 1.02, -18.85, 0.012, 0.13, 0.17, C.paper);
   for (let i = 0; i < 4; i++) box(-7.9, 0.99 + i * 0.045, -18.9, 0.26, 0.04, 0.2, pick(BRIGHT), rr(-0.3, 0.3));
   cyl(-5.8, 0.99, -18.9, 0.06, 0.02, C.brass, { seg: 8 }); cyl(-5.8, 1.01, -18.9, 0.012, 0.24, C.brass, { seg: 6 }); cyl(-5.8, 1.25, -18.9, 0.11, 0.13, 0xfff0c4, { seg: 8, top: 0.06, b: G });
-  tq(texLetters([{ t: 'EVERY CHILD' }, { t: 'IS TREATED AS' }, { t: 'AN AUTHOR' }], { w: 1024, h: 512, track: 0.1 }), -7.0, 2.3, -19.838, 4.5, 2.25, 0);
+  tq(texLetters([{ t: 'EVERY CHILD' }, { t: 'IS AN AUTHOR' }], { w: 1024, h: 512, track: 0.1 }), -7.0, 2.3, -19.838, 4.5, 2.25, 0);
   tq(texLetters([{ t: 'NOT LOST BUT SEARCHING' }], { w: 2048, h: 128, track: 0.2 }), 0, 3.25, -19.838, 5.6, 0.35, 0);   // low on the lintel, clear of the raised garage door's edge from every standpoint
 
   // ----- epistemology: the drafting table (47 drafts, two chairs, an iceberg)
@@ -201,7 +201,7 @@ function heart() {
   p = LE(0.45, 0.02);
   box(p[0], 0.74, p[1], 0.54, 0.02, 0.34, C.white, er); box(p[0], 0.76, p[1], 0.5, 0.28, 0.3, 0xa8dcf7, er, G);
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q2 = at(p[0], p[1], er)(sx * 0.25, sz * 0.15); box(q2[0], 0.76, q2[1], 0.014, 0.36, 0.014, C.white, er); }
-  ico(p[0], 0.945, p[1], 0.11, 0.185, 0.09, 0xffffff, { rot: [0.15, er, 0.1], b: G }); box(p[0], 1.04, p[1], 0.5, 0.004, 0.3, 0x5fb3e6, er, G);
+  ico(p[0], 0.945, p[1], 0.11, 0.185, 0.09, 0xffffff, { facet: 1, rot: [0.15, er, 0.1], b: G }); box(p[0], 1.04, p[1], 0.5, 0.004, 0.3, 0x5fb3e6, er, G);
   p = LE(-0.03, -0.24);
   { const fr = faceTo(p[0], p[1], 0.9, -3.5); box(p[0], 0.74, p[1], 0.27, 0.36, 0.02, C.woodD, [-0.16, fr, 0]);
     const q2 = at(p[0], p[1], fr)(0, 0.012 - 0.18 * Math.sin(0.16)); tq(canvasTex(128, 176, g => drawPage(g, 6, 6, 116, 164, 2, rng(4)), { static: true }), q2[0], 0.74 + 0.18 * Math.cos(0.16) + 0.002, q2[1], 0.22, 0.31, fr, { rx: -0.16 }); }
@@ -465,11 +465,11 @@ function faculty() {
 function surroundings() {
   // trees around the school
   for (let i = 0; i < 16; i++) {
-    tree(rr(-38, -27), -66 + i * 6.2 + rr(-1.5, 1.5), rr(0.95, 1.35));
+    tree(rr(-38, -27), -66 + i * 6.2 + rr(-1.5, 1.5), rr(0.95, 1.35), true);
     const x = rr(27, 38), z = -66 + i * 6.2 + rr(-1.5, 1.5);
-    tree(z > PLAY[1] - 4 && z < PLAY[3] + 4 ? PLAY[2] + 3 + (x - 27) * 0.5 : x, z, rr(0.95, 1.35));   // beside the playground the east trees stand behind it
+    tree(z > PLAY[1] - 4 && z < PLAY[3] + 4 ? PLAY[2] + 3 + (x - 27) * 0.5 : x, z, rr(0.95, 1.35), true);   // beside the playground the east trees stand behind it
   }
-  for (let i = 0; i < 10; i++) tree(-26 + i * 5.8 + rr(-1.2, 1.2), rr(-72, -63), rr(0.95, 1.35));
+  for (let i = 0; i < 10; i++) tree(-26 + i * 5.8 + rr(-1.2, 1.2), rr(-72, -63), rr(0.95, 1.35), true);
   // the neighbourhood: cream stone, zinc roofs, a few lit windows
   const tones = [0xe3d8c2, 0xdccfb6, 0xe8dfcc, 0xd6c9b2];
   for (let i = 0; i < 38; i++) {
@@ -507,7 +507,7 @@ function playground() {
   cyl(hx + 0.34, 0, mz, 0.55, 0.028, 0xf7f3ea, { seg: 16 });
 
   // a fence of coloured pencils, open at the gate that faces the school
-  const pencil = (x, z, h, r, col) => { cyl(x, 0, z, r, h * 0.82, col, { seg: 6 }); cyl(x, h * 0.82, z, r, h * 0.14, 0xe8c9a4, { seg: 6, top: r * 0.36 }); cyl(x, h * 0.96, z, r * 0.36, h * 0.06, col, { seg: 6, top: 0.004 }); };
+  const pencil = (x, z, h, r, col) => { cyl(x, 0, z, r, h * 0.82, col, { seg: 6, facet: 1 }); cyl(x, h * 0.82, z, r, h * 0.14, 0xe8c9a4, { seg: 6, facet: 1, top: r * 0.36 }); cyl(x, h * 0.96, z, r * 0.36, h * 0.06, col, { seg: 6, facet: 1, top: 0.004 }); };
   let k = 0;
   for (let z = Z1; z <= Z2 + 0.01; z += 0.4) { if (Math.abs(z - mz) > 1.25) pencil(X1, z, 0.98, 0.055, BRIGHT[k++ % BRIGHT.length]); pencil(X2, z, 0.98, 0.055, BRIGHT[(k + 3) % BRIGHT.length]); }
   for (let x = X1 + 0.4; x < X2 - 0.01; x += 0.4) { pencil(x, Z1, 0.98, 0.055, BRIGHT[k++ % BRIGHT.length]); pencil(x, Z2, 0.98, 0.055, BRIGHT[(k + 5) % BRIGHT.length]); }
@@ -616,9 +616,9 @@ function gardenDoor() {
   DYN.halos.push({ p: [X + 0.35, 3.19, z0], size: 2.2, kind: 'warm' });
   plaque('PLAYGROUND', 22 - T / 2, 3.2, z0, 1.512, 0.36, -HP, { w: 672, h: 160 });
   // glass: faint enough to see the playground through, there enough to show that the doors are shut
-  const pane = new THREE.MeshPhongMaterial({ color: 0xdff1f8, transparent: true, opacity: 0.24, shininess: 90, specular: 0x777777, depthWrite: false, side: THREE.DoubleSide });
+  const pane = new THREE.MeshPhongMaterial({ color: 0xdff1f8, transparent: true, opacity: 0.24, shininess: 90, specular: 0x777777, depthWrite: false, side: THREE.DoubleSide }); pane.color.convertSRGBToLinear();
   const tp = new THREE.Mesh(new THREE.PlaneGeometry(w - 2 * t, top - t - bar - 0.06), pane);
-  tp.position.set(22, (bar + 0.06 + top - t) / 2, z0); tp.rotation.y = HP; tp.renderOrder = 2; world.add(tp);
+  tp.position.set(22, (bar + 0.06 + top - t) / 2, z0); tp.rotation.y = HP; tp.renderOrder = 2; tp.layers.set(1); world.add(tp);
   // the two leaves: each is built lying along its own +x from the hinge, then stood in the doorway
   const lw = (w - 2 * t) / 2, lh = bar - 0.012, gw = lw - 0.16, g0 = 0.42, g1 = lh - 0.09;
   DYN.door = { x: 22, z: z0, open: 0, parts: [] };
@@ -629,7 +629,7 @@ function gardenDoor() {
     for (const y of [0.98, 1.54]) box(lw / 2, y, 0, gw, 0.035, 0.03, C.blue, 0, b);
     for (const f of [-1, 1]) { box(lw - 0.04, 1.0, f * 0.03, 0.03, 0.03, 0.03, C.brass, 0, b); box(lw - 0.075, 1.004, f * 0.05, 0.11, 0.022, 0.018, C.brass, 0, b); }
     const g = new THREE.Group(), gl = new THREE.Mesh(new THREE.PlaneGeometry(gw, g1 - g0), pane);
-    gl.position.set(lw / 2, (g0 + g1) / 2, 0); gl.renderOrder = 2;
+    gl.position.set(lw / 2, (g0 + g1) / 2, 0); gl.renderOrder = 2; gl.layers.set(1);
     g.add(b.mesh(matSolid, false, true)); g.add(gl);
     g.position.set(22.02, 0.012, z0 + s * (w / 2 - t)); g.rotation.y = s * HP;
     world.add(g);

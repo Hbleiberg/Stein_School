@@ -97,6 +97,16 @@ Thirteen dedication plates, each reading "In honor of" over a name.
 - Beside the west office door the plate sits in the corner the paintings leave free. That is why both office
   plates hang a little above eye level, and why the small painting nearest that door hangs 8 cm lower than it did.
 
+## The look
+
+- **Round and faceted things** (`01-core.js`): `cyl` and `ico` are smooth, with detail by size. Pass `facet: 1` for
+  something that should show flat faces (pencils, the iceberg, crumpled paper). `foliage` and `hedgeCoat` add leaves;
+  they draw from their own random numbers (`LEAFR`), so they never move anything else in the building.
+- **Phones and tablets** (`COARSE`) get fewer leaves.
+- **Light** (`06-app.js`): soft shadow edges (`softShadows`) and a contact-shading pass (`AO`, on WebGL2 without a touch
+  screen). `adapt()` drops the contact shading when frames are slow. `window.__noContact` switches it off for a test.
+- **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
+
 ## Build
 
 1. `cd test && npm ci` (Node 20.9 or later; built with Node 22).
