@@ -29,7 +29,7 @@ function buildWorld(scene) {
   TX.chev = texChevron('#b98a55'); TX.chevD = texChevron('#a97c4b'); TX.plankL = texPlanks('#d9ba8b'); TX.plankM = texPlanks('#c09863');
   TX.gravel = texSpeckle('#d8ccb2', 2600); TX.pavers = texPavers();
   TX.iceberg = texIceberg(); TX.rose = texRose(); TX.leaf = texLeaf(); TX.book = texOpenBook(); TX.card = texLibraryCard();
-  shell(); frontGarden(); gallery(); heart(); westClass(); eastClass(); courtyard(); chavruta(); salon(); faculty(); surroundings(); playground(); playWalk(); courtyardTrim();
+  shell(); frontGarden(); gallery(); heart(); westClass(); eastClass(); courtyard(); chavruta(); salon(); faculty(); surroundings(); playground(); playWalk(); courtyardTrim(); facultyTrim();
 }
 
 function shell() {
@@ -733,16 +733,13 @@ function faculty() {
   roundTable(cx, cz, 1.15, { color: C.wood });
   for (let i = 0; i < 6; i++) {
     const a = i / 6 * TAU + 0.5, x = cx + Math.cos(a) * 1.68, z = cz + Math.sin(a) * 1.68;
-    chair(x, z, faceTo(x, z, cx, cz), { color: C.woodD });
-    box(cx + Math.cos(a) * 0.78, 0.74, cz + Math.sin(a) * 0.78, 0.17, 0.025, 0.23, BRIGHT[i], a);
-    cyl(cx + Math.cos(a + 0.35) * 0.62, 0.74, cz + Math.sin(a + 0.35) * 0.62, 0.035, 0.08, 0xf7f3ea, { seg: 8 });
+    chair(x, z, faceTo(x, z, cx, cz), { color: i === 5 ? C.green : C.woodD });   // the green one is the guest's
   }
-  papers(cx, 0.74, cz, 12, 0.4);
+  papers(cx + 0.02, 0.74, cz + 0.36, 12, 0.4);
   armchair(-20.5, -33.5, faceTo(-20.5, -33.5, -17, -37), 0x4a6b8a); armchair(-18.3, -33.1, faceTo(-18.3, -33.1, -17, -37), 0x4a6b8a);
   roundTable(-19.4, -34.3, 0.3, { h: 0.5, color: C.woodD }); floorLamp(-21.2, -32.75);
   DYN.halos.push({ p: [-21.2, 1.56, -32.75], size: 1.8, kind: 'warm' });
   shelf(-13.2, -32.33, 3.0, 1.3, PI, { rows: 3 });
-  cyl(-12.6, 1.3, -32.4, 0.08, 0.2, 0xd7dbe0, { seg: 8, top: 0.06 }); cyl(-13.0, 1.3, -32.4, 0.035, 0.08, 0xf7f3ea, { seg: 8 }); cyl(-13.2, 1.3, -32.45, 0.035, 0.08, 0xf7f3ea, { seg: 8 });
   framed(texCorkboard(), -17.4, 1.82, -43.85, 3.7, 1.85, 0, { frame: C.wood, t: 0.05 });
   plant(-11.0, -43.2, 1.3);
   pendant(cx, cz, { y: 2.3, color: C.green });
@@ -1065,4 +1062,64 @@ function courtyardTrim() {
   { const x = 5.3, z = -23.55; for (const p of [-1, 1]) for (const q of [-1, 1]) box(x + p * 0.44, 0, z + q * 0.2, 0.05, 0.6, 0.05, C.woodL); for (const h of [0.2, 0.6]) box(x, h, z, 0.98, 0.035, 0.48, C.woodL); box(x, 0.41, z + 0.21, 0.83, 0.19, 0.02, C.blue); tq(texLetters([{ t: 'BORROW A BOAT' }], { w: 512, h: 104, bg: '#17357f', color: '#fbf8ef' }), x, 0.505, z + 0.226, 0.78, 0.158, 0);
     [[-0.24, 0xc2452f, 0xf7f3ea, 0xf2b33d, 0.9], [0.24, 0x2f6f4f, 0xf2b33d, 0xf7f3ea, 1.15]].forEach(([d, h, a, c, t]) => { const m = new Batch(); sailboatModel(m, h, a, c); const o = m.mesh(matSolid, true, true); o.position.set(x + d, 0.672, z); o.rotation.y = t; world.add(o); for (const q of [-0.1, 0.1]) box(x + d + Math.sin(t) * q, 0.635, z + Math.cos(t) * q, 0.12, 0.03, 0.02, C.woodD, t); });
     box(x, 0.235, z, 0.5, 0.13, 0.3, 0xc99a5e); for (let k = 0; k < 4; k++) rod([x - 0.42 + k * 0.035, 0.24, z - 0.27], [x - 0.3 + k * 0.09, 1.25, z - 0.3], 0.011, [0xc2452f, 0x2f6fa8, 0x2f8f57, 0xd99a2b][k]); }
+}
+function mug(x, y, z, a, color, full) {
+  cyl(x, y, z, 0.034, 0.085, color, { seg: 16, top: 0.038 }); cyl(x, y + 0.083, z, 0.033, 0.004, full === false ? 0xe9dfc6 : 0x5a3a24, { seg: 14 });
+  const c = Math.cos(a), s = Math.sin(a), P = [[0.034, 0.068], [0.06, 0.066], [0.066, 0.044], [0.056, 0.022], [0.032, 0.018]]; tube(P.map(p => [x + c * p[0], y + p[1], z + s * p[0]]), 0.0055, color);
+}
+// the faculty salon's walls and table; built last, like the courtyard's trim
+function facultyTrim() {
+  const cx = -16.4, cz = -38, r = rng(3838);
+  // a rail along the top of the painted band
+  { const rail = (ax, c, a, b, sd, y) => alongWall(ax, c)((a + b) / 2, y, b - a, 0.035, sd * (T / 2 + 0.021), 0.042, C.woodL); rail('x', -44, -21.8, -10.2, 1, 1.15); rail('x', -32, -21.8, -10.2, -1, 1.15); rail('z', -10, -43.8, -38.8, -1, 1.15); rail('z', -10, -37.2, -32.2, -1, 1.15); }
+  // the round rug, and the table laid for a conversation: a notebook and a mug at every place
+  [[2.35, 0x7d2f3a], [2.24, 0xe3c48f], [2.16, 0x2f4f7f], [1.5, 0xe3c48f], [1.44, 0x7d2f3a]].forEach(([q, c], k) => cyl(cx, 0.002, cz, q, 0.008 + k * 0.004, c, { seg: 64 }));
+  cyl(cx, 0.63, cz, 0.98, 0.055, C.woodD, { seg: 48 }); cyl(cx, 0.035, cz, 0.3, 0.05, C.woodD, { seg: 32, top: 0.09 }); cyl(cx, 0.5, cz, 0.06, 0.13, C.woodD, { seg: 24, top: 0.2 });
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * TAU + 0.5, x = cx + Math.cos(a) * 0.85, z = cz + Math.sin(a) * 0.85, ry = HP - a, L = at(x, z, ry), col = [0x2f6fa8, 0xc2452f, 0x2f8f57, 0xd99a2b, 0x7a4f9c, 0x17357f][i];
+    if (i % 2) { box(x, 0.74, z, 0.17, 0.018, 0.23, col, ry); box(x, 0.744, z, 0.162, 0.01, 0.234, 0xf6f0e0, ry); const p = L(0.055, 0); box(p[0], 0.758, p[1], 0.008, 0.002, 0.23, 0x23232b, ry); }
+    else { box(x, 0.74, z, 0.33, 0.006, 0.23, col, ry); for (const q of [-1, 1]) { const p = L(q * 0.08, 0); box(p[0], 0.746, p[1], 0.154, 0.008, 0.216, 0xfbf7ea, ry); for (let k = 0; k < 6; k++) { const l = L(q * 0.08 - (k % 3) * 0.006, -0.075 + k * 0.026); box(l[0], 0.754, l[1], 0.118 - (k % 3) * 0.012, 0.0012, 0.002, 0xa9b1c4, ry); } } }
+    { const p = L(0.02, 0.0), q = L(0.13, 0.05), u = i % 2 ? 0.764 : 0.76; rod([p[0], u + 0.002, p[1]], [q[0], u + 0.002, q[1]], 0.004, 0xe0a52c); }
+    { const p = L(-0.25, -0.06); mug(p[0], 0.74, p[1], a + 2.2 + i, [0xf4efe2, 0x8fb6cf, 0xc7673f, 0xf4efe2, 0x7fa37a, 0xe0b04a][i], i !== 5); }
+  }
+  // in the middle: a teapot, a plate of rugelach, a jar of flowers; and the student's page everyone has read
+  { const x = cx - 0.3, z = cz - 0.12, c = 0x2f6f8f; cyl(x, 0.74, z, 0.12, 0.012, C.woodL, { seg: 28 }); ico(x, 0.83, z, 0.098, 0.082, 0.098, c, { d: 3 }); cyl(x, 0.9, z, 0.045, 0.014, 0xf4efe2, { seg: 20 }); ico(x, 0.926, z, 0.014, 0.014, 0.014, c, { d: 1 }); tube(curveOf([[x + 0.08, 0.81, z], [x + 0.13, 0.83, z], [x + 0.15, 0.885, z]], 8), 0.013, c); tube(curveOf([[x - 0.08, 0.88, z], [x - 0.15, 0.89, z], [x - 0.155, 0.82, z], [x - 0.085, 0.79, z]], 12), 0.008, c); }
+  { const x = cx + 0.33, z = cz + 0.02; cyl(x, 0.74, z, 0.1, 0.012, 0xf4efe2, { seg: 28, top: 0.14 }); for (let k = 0; k < 9; k++) { const a = k < 6 ? k * TAU / 6 : k * 2.1, d = k < 6 ? 0.075 : 0.03, y = k < 6 ? 0.77 : 0.798; const u = -a + 0.7, L = at(x + Math.cos(a) * d, z + Math.sin(a) * d, u); for (const [q, w, h, c] of [[-0.021, 0.014, 0.0115, 0xc98a43], [0, 0.017, 0.0165, 0xb87a34], [0.021, 0.014, 0.0115, 0xc98a43], [-0.0115, 0.0035, 0.0155, 0x4a2a1c], [0.0115, 0.0035, 0.0155, 0x4a2a1c]]) { const p = L(q, 0); ico(p[0], y, p[1], w, h, h * 1.15, c, { d: 2, rot: [0, u, 0] }); } } }
+  { const x = cx + 0.04, z = cz - 0.3; cyl(x, 0.74, z, 0.048, 0.14, 0x9fc3d6, { seg: 18, b: GL }); cyl(x, 0.744, z, 0.043, 0.08, 0x7fb4cf, { seg: 14, b: GL }); for (let k = 0; k < 8; k++) { const a = k * 2.4, d = 0.03 + (k % 3) * 0.032, p = [x + Math.cos(a) * d, 1.06 - d * 0.8 + (k % 2) * 0.03, z + Math.sin(a) * d]; rod([x + Math.cos(a) * 0.015, 0.75, z + Math.sin(a) * 0.015], p, 0.0035, 0x2f7d46); for (let q = 0; q < 6; q++) ico(p[0] + Math.cos(q * 1.047) * 0.021, p[1], p[2] + Math.sin(q * 1.047) * 0.021, 0.015, 0.007, 0.015, [0xfbf6ea, 0xf2b33d, 0xe2574c][k % 3], { d: 1 }); ico(p[0], p[1] + 0.005, p[2], 0.012, 0.009, 0.012, k % 3 === 1 ? 0x7a4a24 : 0xf2c14e, { d: 1 }); } }
+  tq(canvasTex(220, 300, (g, w, h) => { g.fillStyle = '#fffdf6'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(70,120,190,.35)'; for (let q = 42; q < h; q += 26) g.fillRect(8, q, w - 16, 1); g.fillStyle = '#3a3a44'; g.textBaseline = 'alphabetic'; g.font = 'italic 500 22px ' + FS; ['My dog is old.', 'He sleeps by the', 'door in case I', 'come home.'].forEach((t, k) => g.fillText(t, 20, 66 + k * 26)); g.fillStyle = '#1c7a4f'; g.font = 'italic 600 20px ' + FS; g.fillText('“in case”! Tell me', 20, 222); g.fillText('about those words.', 20, 248); }, { ss: 1.6 }), cx + 0.02, 0.795, cz + 0.36, 0.215, 0.293, 0.4, { rx: -HP });
+  // the guest's card, at the green chair
+  { const a = 5 / 6 * TAU + 0.5, L = at(cx + Math.cos(a) * 0.62, cz + Math.sin(a) * 0.62, HP - a), p = L(0, 0), f = L(0, 0.0125); box(p[0], 0.74, p[1], 0.17, 0.075, 0.018, 0xfdf9ee, HP - a); tq(texLetters([{ t: 'OUR GUEST' }], { w: 340, h: 150, bg: '#fdf9ee' }), f[0], 0.7775, f[1], 0.165, 0.07, HP - a); }
+  // five things to look for, over the shelf and the armchairs
+  tq(texLetters([{ t: 'FIVE THINGS WE LOOK FOR' }], { w: 1100, h: 110 }), -16.4, 3.02, -32.156, 3.3, 0.33, PI);
+  for (let i = 0; i < 5; i++) framed(texQuality(i), -12.9 - i * 1.75, 2.12, -32.15, 0.96, 1.28, PI, { frame: C.woodL, t: 0.035 });
+  // between the windows: the teachers, drawn by their students
+  [-33.35, -36.5, -39.5, -42.75].forEach((z, i) => framed(texMyTeacher(i), -21.85, 1.86, z, 0.78, 1.016, HP, { frame: BRIGHT[[2, 1, 3, 4][i]], t: 0.03 }));
+  framed(texMostOfAll(), -20.62, 1.98, -43.85, 1.72, 1.448, 0, { frame: C.woodD });
+  // the armchairs' corner: a rug, two cups, a book left open
+  box(-19.45, 0.002, -33.55, 3.3, 0.01, 2.2, 0x2f5a4a); box(-19.45, 0.002, -33.55, 3.1, 0.014, 2.0, 0xe3c48f); box(-19.45, 0.002, -33.55, 2.98, 0.018, 1.88, 0x3f7a62);
+  mug(-19.52, 0.5, -34.42, 2, 0x8fb6cf); { const x = -19.33, z = -34.24, ry = 0.5, L = at(x, z, ry); box(x, 0.5, z, 0.27, 0.008, 0.19, 0x8c2f39, ry); for (const q of [-1, 1]) { const p = L(q * 0.065, 0); box(p[0], 0.508, p[1], 0.125, 0.012, 0.176, 0xfbf7ea, [0, ry, 0]); for (let k = 0; k < 6; k++) { const l = L(q * 0.065, -0.062 + k * 0.024); box(l[0], 0.52, l[1], 0.1, 0.0012, 0.003, 0x8a8478, ry); } } }
+  pad(-20.44, 0.4, -33.56, 0.36, 0.3, 0.12, 0xe0b04a, [-0.35, faceTo(-20.5, -33.5, -17, -37), 0]);
+  // along the top of the shelf: coffee, mugs, and what the books are for
+  { const y = 1.318, z = -32.34; box(-12.35, y, z, 0.24, 0.02, 0.24, 0x2b2b30); box(-12.35, y + 0.02, z + 0.085, 0.22, 0.2, 0.07, 0x2b2b30); box(-12.35, y + 0.19, z, 0.24, 0.07, 0.24, 0x2b2b30); cyl(-12.35, y + 0.02, z - 0.03, 0.068, 0.12, 0xbcd0da, { seg: 20, top: 0.05, b: GL }); cyl(-12.35, y + 0.024, z - 0.03, 0.062, 0.07, 0x3a2417, { seg: 18, top: 0.056 }); box(-12.35, y + 0.222, z - 0.1215, 0.05, 0.012, 0.004, 0x58d69b);
+    box(-13.0, y, z, 0.6, 0.014, 0.26, C.woodL); [0xf4efe2, 0xc7673f, 0x8fb6cf, 0xe0b04a, 0x7fa37a].forEach((c, k) => mug(-13.22 + k * 0.11, y + 0.014, z + (k % 2 ? 0.05 : -0.05), -HP + (k - 2) * 0.3, c, false));
+    cyl(-13.6, y, z, 0.075, 0.13, 0x2f6fa8, { seg: 24 }); cyl(-13.6, y + 0.13, z, 0.079, 0.022, 0xd9b44a, { seg: 24 });
+    box(-14.2, y, z - 0.08, 0.66, 0.15, 0.02, 0x17357f); tq(texLetters([{ t: 'BOOKS WE ARGUE ABOUT' }], { w: 620, h: 130, bg: '#17357f', color: '#fbf8ef' }), -14.2, y + 0.075, z - 0.0935, 0.63, 0.13, PI); }
+  // what the teachers make: a quilt, a print, pots, a guitar
+  tq(texLetters([{ t: 'TEACHERS MAKE THINGS, TOO' }], { w: 1100, h: 110 }), -12.85, 2.86, -43.844, 3.0, 0.3, 0);
+  framed(texQuilt(), -13.6, 1.98, -43.85, 1.2, 1.2, 0, { frame: C.woodL, t: 0.03 }); framed(texModern(7, 128, 160), -12.35, 2.1, -43.85, 0.72, 0.9, 0, { frame: C.woodD, t: 0.03 }); framed(texModern(6, 160, 128), -11.3, 2.1, -43.85, 0.85, 0.68, 0, { frame: C.brass, t: 0.03 });
+  { const X = -13.1, z = -43.6; box(X, 0.1, z, 2.2, 0.66, 0.42, C.wood); box(X, 0.76, z, 2.28, 0.035, 0.47, C.woodD); for (const q of [-1, 1]) { box(X + q * 1.0, 0, z, 0.07, 0.1, 0.36, C.woodD); box(X + q * 0.54, 0.16, z + 0.215, 1.02, 0.54, 0.018, C.woodL); cyl(X + q * 0.1, 0.43, z + 0.224, 0.016, 0.03, C.brass, { seg: 12, rot: [HP, 0, 0] }); }
+    const y = 0.795; [[-0.85, 0.07, 0.24, 0x3f6f8f, 0.045], [-0.6, 0.055, 0.15, 0xc7673f, 0.075], [0.02, 0.07, 0.09, 0x7fa37a, 0.15]].forEach(([d, a, h, c, t]) => { cyl(X + d, y, z, a, h, c, { seg: 24, top: t }); cyl(X + d, y + h, z, t * 0.86, 0.003, 0x3a2a20, { seg: 20 }); cyl(X + d, y + h * 0.55, z, lerp(a, t, 0.55) + 0.003, 0.014, 0xf1e4cb, { seg: 24 }); }); for (let k = 0; k < 3; k++) rod([X - 0.85, y + 0.2, z], [X - 0.92 + k * 0.07, y + 0.52 - (k % 2) * 0.06, z + 0.02], 0.004, 0x8a6a3a);
+    cyl(X + 0.68, y, z, 0.13, 0.13, 0xb98f5e, { seg: 24, top: 0.17 }); for (const [a, b, c, q] of [[-0.06, 0.02, 0xc2334a, 0.075], [0.06, -0.03, 0xe0b04a, 0.07], [0.02, 0.08, 0x2f8f9f, 0.065]]) { ico(X + 0.68 + a, y + 0.15, z + b, q, q, q, c, { d: 2 }); } rod([X + 0.6, y + 0.13, z], [X + 0.52, y + 0.37, z + 0.04], 0.005, C.woodL); rod([X + 0.74, y + 0.13, z], [X + 0.86, y + 0.35, z + 0.02], 0.005, C.woodL); }
+  { const x = -14.95, l = 0.16, P = (s, o) => [x, 0.12 + s * Math.cos(l) + o * Math.sin(l), -43.52 - s * Math.sin(l) + o * Math.cos(l)], disc = (s, o, q, d, c) => { const p = P(s, o); cyl(p[0], p[1], p[2], q, d, c, { seg: 40, rot: [HP - l, 0, 0] }); };
+    disc(0.2, 0, 0.2, 0.09, 0x8a4f26); disc(0.47, 0.004, 0.15, 0.082, 0x8a4f26); disc(0.2, 0.09, 0.193, 0.005, 0xd9a35c); disc(0.47, 0.086, 0.143, 0.0078, 0xd9a35c); disc(0.4, 0.093, 0.05, 0.005, 0x2b1c12); { const p = P(0.33, 0.04); box(p[0], p[1], p[2], 0.2, 0.12, 0.074, 0x8a4f26, [-l, 0, 0]); }
+    { const p = P(0.45, 0.094); box(p[0], p[1], p[2], 0.05, 0.6, 0.02, 0x3a2417, [-l, 0, 0]); const q = P(1.05, 0.09); box(q[0], q[1], q[2], 0.075, 0.16, 0.018, 0x8a4f26, [-l, 0, 0]); const b = P(0.14, 0.095); box(b[0], b[1], b[2], 0.13, 0.022, 0.012, 0x3a2417, [-l, 0, 0]); } for (let k = 0; k < 6; k++) { const d = (k - 2.5) * 0.0075, a = P(0.15, 0.112), b = P(1.06, 0.112); rod([x + d, a[1], a[2]], [x + d, b[1], b[2]], 0.0011, 0xe8e2d2); } for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const p = P(1.08 + k * 0.045, 0.1); box(p[0] + s * 0.046, p[1], p[2], 0.022, 0.014, 0.012, C.brass, [-l, 0, 0]); }
+    for (const s of [-1, 1]) { rod([x + s * 0.13, 0, -43.36], [x + s * 0.1, 0.13, -43.52], 0.01, 0x23232b); rod([x + s * 0.13, 0, -43.36], [x + s * 0.11, 0.42, -43.68], 0.01, 0x23232b); } rod([x - 0.13, 0.03, -43.37], [x + 0.13, 0.03, -43.37], 0.01, 0x23232b); }
+  // by the door: the mail
+  { const X = -10.33, z = -41.2, y0 = 0.75, W = 2.0, N = 5, M = 3, gh = 0.3; box(-10.19, y0 + 0.008, z, 0.04, M * gh + 0.012, W, C.wood); for (let k = 0; k <= M; k++) box(X, y0 + k * gh, z, 0.32, 0.028, W + 0.03, C.woodD); for (let k = 0; k <= N; k++) box(X + 0.004, y0, z - W / 2 + k * W / N, 0.3, M * gh + 0.02, 0.026, C.woodD);
+    box(X + 0.02, 0, z, 0.26, y0, W - 0.1, C.wood); for (let a = 0; a < N; a++) for (let b = 0; b < M; b++) { const c = z - W / 2 + (a + 0.5) * W / N, n = (r() * 5) | 0; let y = y0 + b * gh + 0.028; for (let k = 0; k < n; k++) { const t = 0.006 + r() * 0.022; box(X + 0.03 - r() * 0.03, y, c, 0.22, t, 0.24 + r() * 0.06, r() < 0.3 ? BRIGHT[(r() * 8) | 0] : 0xf4eedd, (r() - 0.5) * 0.12); y += t + 0.001; } }
+    tq(texLetters([{ t: 'MAIL, NOTES, AND DRAWINGS OF DRAGONS' }], { w: 1000, h: 90 }), -10.156, 1.87, z, 1.95, 0.175, -HP); }
+  // and on the door's other side, two ideas to hold at once
+  [['LOVE', 'THIS DRAFT.', '#1c7a4f'], ['ASK FOR', 'THE NEXT ONE.', '#17357f']].forEach(([a, b, c], k) => framed(texLetters([{ t: a, size: 120 }, { t: b, size: 92 }], { w: 560, h: 420, bg: c, color: '#fdf9ee' }), -10.15, 1.98, -35.35 + k * 1.3, 1.08, 0.81, -HP, { frame: C.woodL, t: 0.03 }));
+  // herbs on the windowsills
+  for (const [z, s] of [[-34.6, 1], [-38.45, 0.85], [-40.6, 1.1]]) { cyl(-21.72, 0.875, z, 0.05 * s, 0.1 * s, C.terra, { seg: 20, top: 0.066 * s }); foliage(-21.72, 0.875 + 0.17 * s, z, 0.085 * s, 0.1 * s, 0.085 * s, 0x5f9a55, 0.05, 90); }
 }

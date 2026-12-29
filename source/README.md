@@ -129,6 +129,9 @@ Thirteen dedication plates, each reading "In honor of" over a name.
   `texDoc` is the documentation wall (one question followed for a day), `texMiddot` the moments of courage, `texLights` the
   children's Green Lights, `texVine` the verse from Micah, `texRing` Stein's ring of roses. All the children's words are invented.
   `sailboatModel`, `bench` and `lampPost` (`03-fittings.js`) are shared with the gallery, the front walk and the playground.
+- **The faculty salon** (`faculty()`, and `facultyTrim()`, which is built last so that nothing else in the school shifts):
+  `texCorkboard` is the hiring process in the four steps of the stop's card, `texQuality` the five qualities, `texMyTeacher` the
+  teachers as their students draw them, `texMostOfAll` Rabbi Hanina's saying (Ta'anit 7a). The children's words are invented.
 - **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
 
 ## Build
