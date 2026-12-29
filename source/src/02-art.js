@@ -1015,3 +1015,92 @@ function texQuilt() {
     g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.5; g.setLineDash([5, 5]); for (let k = 0; k <= 9; k++) { g.beginPath(); g.moveTo(24 + k * 48, 24); g.lineTo(24 + k * 48, 456); g.moveTo(24, 24 + k * 48); g.lineTo(456, 24 + k * 48); g.stroke(); } g.setLineDash([]);
   }, { ss: 1.3 });
 }
+// the chavruta room: four things to wrestle with, as the stop's card names them
+const ASK = [['A Torah story', 'Who wrestled with Jacob?', '#2f6fa8', '#dbe8f4'], ['A book', 'Is the giant mean, or lonely?', '#c2452f', '#f8dfd6'], ['A person from history', 'Can a hero be wrong?', '#b57d1c', '#faeac6'], ['A science question', 'Why does ice float?', '#2f8f57', '#dff0d8']];
+function wrapText(g, t, x, y, w, lh) { const L = []; let l = ''; t.split(' ').forEach(q => { const a = l ? l + ' ' + q : q; if (l && g.measureText(a).width > w) { L.push(l); l = q; } else l = a; }); L.push(l); L.forEach((a, k) => g.fillText(a, x, y + (k - (L.length - 1) / 2) * lh)); }
+function texAsk(i) {
+  return canvasTex(510, 210, (g, w, h) => { g.fillStyle = '#fdf9ee'; g.fillRect(0, 0, w, h); g.fillStyle = ASK[i][2]; g.fillRect(0, 0, w, 62); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; track(g, 2); g.font = '600 38px ' + FL; g.fillText(ASK[i][0].toUpperCase(), w / 2, 33); track(g, 0); g.fillStyle = '#23232b'; g.font = 'italic 500 48px ' + FS; wrapText(g, ASK[i][1], w / 2, 137, 470, 50); }, { ss: 1.5 });
+}
+function giant(g, x, y, k) { // sitting behind a hill, chin on hand
+  g.save(); g.translate(x, y); g.scale(k, k); g.fillStyle = '#7a4f9c'; g.beginPath(); g.moveTo(-58, 60); g.quadraticCurveTo(-60, -6, -18, -12); g.lineTo(18, -12); g.quadraticCurveTo(60, -6, 58, 60); g.fill(); g.fillStyle = '#5a3a22'; g.beginPath(); g.arc(0, -44, 35, 0, TAU); g.fill(); g.fillStyle = '#d9a27a'; g.beginPath(); g.ellipse(0, -36, 28, 29, 0, 0, TAU); g.fill(); g.fillStyle = '#23232b'; for (const q of [-10, 10]) { g.beginPath(); g.arc(q, -40, 3.4, 0, TAU); g.fill(); } g.lineCap = 'round'; g.strokeStyle = '#23232b'; g.lineWidth = 3; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(q * 5, -52); g.lineTo(q * 16, -48); g.stroke(); } g.strokeStyle = '#8f4535'; g.beginPath(); g.arc(0, -13, 9, PI + 0.5, TAU - 0.5); g.stroke(); g.fillStyle = '#8fc0de'; g.beginPath(); g.ellipse(13, -28, 3, 5, 0, 0, TAU); g.fill(); g.restore();
+}
+function hero(g, i, x, y, k) { // one figure and one thing to know it by
+  const line = (P, f, t) => { g.strokeStyle = f; g.lineWidth = t; g.beginPath(); P.forEach((p, n) => n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+  g.save(); g.translate(x, y); g.scale(k, k); g.lineCap = g.lineJoin = 'round';
+  kid(g, 0, 0, 1, ['#2f6fa8', '#c2452f', '#7a4f9c', '#3f5a4a'][i], ['#b97f5c', '#a8714b', '#c98f63', '#f0c9a4'][i], ['#4a3a30', '#23170f', '#8a4a22', '#b9b2a6'][i], [[[-22, -24], [22, -40]], [[-20, -24], [21, -62]], [[-16, -30], [17, -32]], [[-19, -26], [21, -34]]][i]);
+  if (i === 0) { g.fillStyle = '#4a3a30'; g.beginPath(); g.moveTo(-9, -52); g.quadraticCurveTo(0, -30, 9, -52); g.quadraticCurveTo(0, -46, -9, -52); g.fill(); line([[24, 0], [24, -66]], '#7a4a24', 3.6); g.strokeStyle = '#7a4a24'; g.beginPath(); g.arc(20, -66, 4, PI, TAU); g.stroke(); }
+  if (i === 1) { g.fillStyle = '#e0b04a'; g.beginPath(); g.arc(25, -71, 11, 0, TAU); g.fill(); g.fillStyle = '#fbf1d8'; g.beginPath(); g.arc(25, -71, 8, 0, TAU); g.fill(); g.fillStyle = '#b9bec6'; for (let q = 0; q < 6; q++) { g.beginPath(); g.arc(25 + Math.cos(q * 1.047) * 9.6, -71 + Math.sin(q * 1.047) * 9.6, 1.7, 0, TAU); g.fill(); } }
+  if (i === 2) { g.fillStyle = '#e0a52c'; g.beginPath(); g.moveTo(-12, -70); [[-12, -80], [-6, -74], [0, -83], [6, -74], [12, -80], [12, -70]].forEach(p => g.lineTo(...p)); g.fill(); g.strokeStyle = '#b57d1c'; g.lineWidth = 3; g.beginPath(); g.moveTo(-9, -40); g.bezierCurveTo(-13, -22, 13, -22, 10, -42); g.stroke(); line([[-11, -40], [12, -42]], '#b57d1c', 2.6); for (let q = 0; q < 5; q++) line([[-7 + q * 3.6, -40], [-5 + q * 2.6, -28]], '#fff6da', 0.9); }
+  if (i === 3) { g.fillStyle = '#fbf6e6'; g.beginPath(); g.moveTo(-5, -46); g.lineTo(5, -46); g.lineTo(0, -32); g.fill(); g.fillStyle = '#fffdf6'; g.fillRect(17, -46, 20, 25); for (let q = 0; q < 5; q++) line([[20, -42 + q * 4], [34 - (q % 2) * 4, -42 + q * 4]], '#7a705c', 1); line([[23, -35], [37, -61]], '#17357f', 2); g.fillStyle = '#17357f'; g.beginPath(); g.moveTo(29, -46); g.quadraticCurveTo(29, -62, 41, -70); g.quadraticCurveTo(42, -56, 29, -46); g.fill(); }
+  g.restore();
+}
+function texPair(i) {
+  return canvasTex(400, 520, (g, w, h) => {
+    const [t, q, c, bg] = ASK[i]; g.fillStyle = '#fdfbf4'; g.fillRect(0, 0, w, h); g.fillStyle = bg; g.fillRect(16, 16, w - 32, 316); g.lineCap = g.lineJoin = 'round'; g.fillStyle = '#b98f5e'; g.fillRect(16, 292, w - 32, 40);
+    const bub = (x, y, s, d) => { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y, 34, 28, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(x - 10, y + 20); g.lineTo(x + d * 14, y + 46); g.lineTo(x + 12, y + 20); g.fill(); g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 42px ' + FS; g.fillText(s, x, y + 2); }; bub(74, 74, '?', -0.4); bub(w - 74, 62, '!', 0.4);
+    kid(g, 78, 312, 2.35, ...KIDS[[1, 0, 3, 4][i]], [[-17, -24], [23, -34]]); kid(g, w - 78, 312, 2.35, ...KIDS[[2, 5, 4, 3][i]], [[-23, -34], [17, -24]]); g.save(); g.translate(200, 0);
+    if (i === 0) { for (const s of [-1, 1]) { g.fillStyle = '#7a4a24'; g.fillRect(s * 44 - 6, 150, 12, 140); g.beginPath(); g.arc(s * 44, 146, 10, 0, TAU); g.arc(s * 44, 294, 10, 0, TAU); g.fill(); } g.fillStyle = '#fbf1d8'; g.fillRect(-42, 164, 84, 112); g.strokeStyle = '#4a4136'; g.lineWidth = 4; for (let k = 0; k < 7; k++) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 5, 178 + k * 14); g.lineTo(s * (34 - (k * 5 % 9)), 178 + k * 14); g.stroke(); } }
+    if (i === 1) { g.fillStyle = '#17357f'; g.fillRect(-60, 166, 120, 104); g.fillStyle = '#cfe3ee'; g.fillRect(-54, 160, 52, 102); g.fillRect(2, 160, 52, 102); g.save(); g.beginPath(); g.rect(-54, 160, 108, 102); g.clip(); giant(g, 0, 224, 0.95); g.fillStyle = '#7dbb63'; g.beginPath(); g.ellipse(-10, 270, 90, 26, 0, 0, TAU); g.fill(); g.restore(); g.fillStyle = 'rgba(40,40,60,.35)'; g.fillRect(-1.5, 160, 3, 102); }
+    if (i === 2) { g.fillStyle = '#7a4a24'; g.fillRect(-52, 148, 104, 132); g.fillStyle = '#fbf1d8'; g.fillRect(-43, 157, 86, 114); g.save(); g.beginPath(); g.rect(-43, 157, 86, 114); g.clip(); hero(g, 3, -6, 290, 1.55); g.restore(); }
+    if (i === 3) { g.fillStyle = 'rgba(255,255,255,.65)'; g.fillRect(-44, 160, 88, 126); g.fillStyle = '#7fb9da'; g.fillRect(-40, 196, 80, 86); g.fillStyle = '#fff'; for (const [x, y, a] of [[-16, 194, 0.2], [18, 190, -0.3]]) { g.save(); g.translate(x, y); g.rotate(a); g.fillRect(-14, -14, 28, 28); g.restore(); } g.strokeStyle = '#5a7f95'; g.lineWidth = 5; g.beginPath(); g.moveTo(-46, 156); g.lineTo(-42, 286); g.lineTo(42, 286); g.lineTo(46, 156); g.stroke(); }
+    g.restore(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; track(g, 1); fit(g, t.toUpperCase(), 360, 600, 42, FL); g.fillText(t.toUpperCase(), w / 2, 372); track(g, 0); g.fillStyle = '#23232b'; g.font = 'italic 500 40px ' + FS; wrapText(g, q, w / 2, 448, 350, 44);
+  }, { ss: 1.4 });
+}
+// Genesis 32:25, with partners' notes in the margin
+function texWrestle() {
+  return canvasTex(780, 540, (g, w, h) => {
+    g.fillStyle = '#f8f1de'; g.fillRect(0, 0, w, h); const s = g.createLinearGradient(w / 2 - 40, 0, w / 2 + 40, 0); s.addColorStop(0, 'rgba(80,60,30,0)'); s.addColorStop(0.5, 'rgba(80,60,30,.35)'); s.addColorStop(1, 'rgba(80,60,30,0)'); g.fillStyle = s; g.fillRect(w / 2 - 40, 0, 80, h);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#17357f'; g.direction = 'rtl'; g.font = '700 30px ' + FH; g.fillText('בְּרֵאשִׁית ל״ב', 585, 44); g.fillStyle = '#23232b'; g.font = '700 47px ' + FH; ['וַיִּוָּתֵר יַעֲקֹב', 'לְבַדּוֹ, וַיֵּאָבֵק', 'אִישׁ עִמּוֹ עַד', 'עֲלוֹת הַשָּׁחַר.'].forEach((t, k) => g.fillText(t, 585, 116 + k * 72)); g.direction = 'ltr';
+    g.fillStyle = '#17357f'; g.font = '600 26px ' + FS; g.fillText('Genesis 32:25', 195, 44); g.fillStyle = '#23232b'; g.font = '500 34px ' + FS; ['Jacob was left alone,', 'and a man wrestled', 'with him until', 'the break of dawn.'].forEach((t, k) => g.fillText(t, 195, 106 + k * 45));
+    g.save(); g.translate(195, 390); g.rotate(-0.04); g.fillStyle = '#f7e27a'; g.fillRect(-140, -74, 280, 148); g.fillStyle = '#2f5a40'; g.font = 'italic 500 29px ' + FS; ['If he was alone,', 'who was the man?', 'Maybe himself!'].forEach((t, k) => g.fillText(t, 0, -42 + k * 42)); g.restore(); g.strokeStyle = '#c2334a'; g.lineWidth = 5; g.beginPath(); g.ellipse(600, 262, 62, 32, 0, 0, TAU); g.stroke(); g.save(); g.translate(585, 458); g.rotate(0.03); g.fillStyle = '#cfe6f5'; g.fillRect(-140, -46, 280, 92); g.fillStyle = '#17357f'; g.font = 'italic 500 29px ' + FS; g.fillText('Did he win?', 0, -18); g.fillText('He left with a limp.', 0, 20); g.restore();
+  }, { ss: 1.4 });
+}
+function texGiant() {
+  return canvasTex(780, 495, (g, w, h) => {
+    g.fillStyle = '#cfe3ee'; g.fillRect(0, 0, w, h); g.fillStyle = '#f7d98a'; g.beginPath(); g.arc(664, 86, 40, 0, TAU); g.fill(); giant(g, 230, 262, 2.1); g.fillStyle = '#7dbb63'; g.beginPath(); g.moveTo(0, 350); g.quadraticCurveTo(230, 290, 470, 360); g.quadraticCurveTo(640, 400, 780, 340); g.lineTo(780, 495); g.lineTo(0, 495); g.fill(); [['#c2452f', 520], ['#e0a52c', 590], ['#2f6fa8', 662]].forEach(([c, x], k) => { const y = 368 - (k % 2) * 8; g.fillStyle = '#fbf6e6'; g.fillRect(x, y - 46, 52, 46); g.fillStyle = c; g.beginPath(); g.moveTo(x - 7, y - 46); g.lineTo(x + 26, y - 78); g.lineTo(x + 59, y - 46); g.fill(); g.fillStyle = '#4a5663'; g.fillRect(x + 20, y - 26, 13, 26); }); kid(g, 470, 384, 0.7, ...KIDS[0], [[-20, -62], [19, -26]]);
+    g.fillStyle = '#23232b'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '500 33px ' + FS; g.fillText('Nobody in the village', 28, 412); g.fillText('ever waved back.', 28, 452); g.fillText('Until Tuesday.', 508, 446); const s = g.createLinearGradient(w / 2 - 34, 0, w / 2 + 34, 0); s.addColorStop(0, 'rgba(40,40,60,0)'); s.addColorStop(0.5, 'rgba(40,40,60,.35)'); s.addColorStop(1, 'rgba(40,40,60,0)'); g.fillStyle = s; g.fillRect(w / 2 - 34, 0, 68, h);
+  }, { ss: 1.3 });
+}
+function texColumns() {
+  return canvasTex(600, 440, (g, w, h) => {
+    g.fillStyle = '#fffdf6'; g.fillRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#23232b'; g.font = '600 36px ' + FS; g.fillText('My hero, both sides', w / 2, 40); g.fillStyle = '#1c7a4f'; g.fillRect(24, 74, 268, 48); g.fillStyle = '#b23e38'; g.fillRect(308, 74, 268, 48); g.fillStyle = '#fff'; track(g, 3); g.font = '600 32px ' + FL; g.fillText('GIFTS', 158, 99); g.fillText('FLAWS', 442, 99); track(g, 0); g.strokeStyle = '#c9d8ea'; g.lineWidth = 2; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(24, 176 + k * 46); g.lineTo(576, 176 + k * 46); g.stroke(); } g.fillStyle = '#2a3a6e'; g.textAlign = 'left'; g.font = 'italic 500 30px ' + FS; ['She was brave.', 'She never quit.', 'She told the truth.'].forEach((t, k) => g.fillText(t, 34, 158 + k * 46)); ['She did not listen', 'to her friends.', 'Do I still like her?', 'Yes. And also no.'].forEach((t, k) => g.fillText(t, 318, 158 + k * 46)); g.strokeStyle = '#8a93a8'; g.beginPath(); g.moveTo(300, 74); g.lineTo(300, 420); g.stroke();
+  }, { ss: 1.4 });
+}
+// "These and these" (Eruvin 13b), and what partners say
+function texDisagree() {
+  return canvasTex(800, 640, (g, w, h) => {
+    g.fillStyle = '#fdf9ee'; g.fillRect(0, 0, w, h); g.fillStyle = '#17357f'; g.fillRect(0, 0, w, 178); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fbf8ef'; g.direction = 'rtl'; g.font = '700 84px ' + FH; g.fillText('אֵלּוּ וָאֵלּוּ', w / 2, 72); g.direction = 'ltr'; track(g, 4); g.font = '600 38px ' + FL; g.fillText('THESE AND THESE: HOW WE DISAGREE', w / 2, 144); track(g, 0);
+    [['Show me where you see that.', '#dbe8f4', 0], ['I see it another way.', '#f8dfd6', 1], ['Say more about that.', '#faeac6', 0], ['You changed my mind!', '#dff0d8', 1]].forEach(([t, c, r], k) => { const y = 206 + k * 106, x = r ? 176 : 120; kid(g, r ? 736 : 64, y + 88, 1.12, ...KIDS[k + 1]); g.fillStyle = c; rrect(g, x, y, 504, 82, 24); g.fill(); g.beginPath(); if (r) { g.moveTo(676, y + 26); g.lineTo(704, y + 42); g.lineTo(676, y + 56); } else { g.moveTo(124, y + 26); g.lineTo(96, y + 42); g.lineTo(124, y + 56); } g.fill(); g.fillStyle = '#23232b'; g.font = 'italic 500 40px ' + FS; g.fillText(t, x + 252, y + 43); });
+  }, { ss: 1.3 });
+}
+// what Rabbi Meir did, as a thing to do
+function texKeep() {
+  return canvasTex(800, 640, (g, w, h) => {
+    const oval = (x, y, a, b, f, t) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, t || 0, 0, TAU); g.fill(); }; g.fillStyle = '#fdf9ee'; g.fillRect(0, 0, w, h); g.fillStyle = '#dff0d8'; g.fillRect(24, 150, 368, 466); g.fillStyle = '#f8dfd6'; g.fillRect(408, 150, 368, 466); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#17357f'; g.font = '600 56px ' + FS; g.fillText('Read like Rabbi Meir', w / 2, 54); g.fillStyle = '#7a705c'; g.font = 'italic 500 31px ' + FS; g.fillText('He ate the fruit and threw away the peel.', w / 2, 110);
+    oval(208, 318, 108, 102, '#a3223f'); oval(208, 318, 96, 90, '#f6dfb4'); for (let c = 0; c < 6; c++) { const a = c / 6 * TAU + 0.3; for (let k = 0; k < 9; k++) { const d = 24 + (k % 3) * 23, b = a + ((k * 5) % 9 - 4) * 0.09; oval(208 + Math.cos(b) * d, 318 + Math.sin(b) * d * 0.94, 9.6, 7.6, k % 2 ? '#c2334a' : '#d9485a', b); } }
+    for (const [x, y, r] of [[530, 330, -0.5], [646, 300, 0.5], [600, 392, 0.1]]) { g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = '#a3223f'; g.beginPath(); g.moveTo(-62, -18); g.quadraticCurveTo(0, 74, 62, -18); g.quadraticCurveTo(0, 24, -62, -18); g.fill(); g.strokeStyle = '#f0cf9c'; g.lineWidth = 7; g.beginPath(); g.moveTo(-56, -16); g.quadraticCurveTo(0, 26, 56, -16); g.stroke(); g.restore(); }
+    track(g, 3); g.font = '600 46px ' + FL; g.fillStyle = '#1c7a4f'; g.fillText('THE FRUIT', 208, 188); g.fillStyle = '#b23e38'; g.fillText('THE PEEL', 592, 188); track(g, 0); g.fillStyle = '#23232b'; g.font = 'italic 500 40px ' + FS; g.fillText('What is worth', 208, 486); g.fillText('keeping?', 208, 532); g.fillText('What will you', 592, 486); g.fillText('leave behind?', 592, 532); g.fillStyle = '#7a705c'; g.font = '500 23px ' + FS; g.fillText('Hagigah 15b', 592, 588);
+  }, { ss: 1.3 });
+}
+// Avot 1:6
+function texFriend() {
+  return canvasTex(800, 640, (g, w, h) => {
+    g.fillStyle = '#fdf9ee'; g.fillRect(0, 0, w, h); g.strokeStyle = '#17357f'; g.lineWidth = 6; g.strokeRect(20, 20, w - 40, h - 40); g.lineWidth = 2; g.strokeRect(32, 32, w - 64, h - 64); g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+    [['עֲשֵׂה לְךָ רַב,', '#17357f'], ['וּקְנֵה לְךָ חָבֵר,', '#c2452f'], ['וֶהֱוֵי דָן אֶת כָּל הָאָדָם לְכַף זְכוּת', '#17357f']].forEach(([t, c], k) => { g.fillStyle = c; fit(g, t, 690, 700, k < 2 ? 78 : 60, FH); g.fillText(t, w / 2, 104 + k * 94); }); g.direction = 'ltr'; g.fillStyle = '#c99a3c'; g.fillRect(w / 2 - 60, 364, 120, 4); g.fillStyle = '#23232b'; g.font = 'italic 500 41px ' + FS; ['Find yourself a teacher,', 'get yourself a friend,', 'and give everyone the benefit of the doubt.'].forEach((t, k) => { fit(g, t, 700, 'italic 500', 41, FS); g.fillText(t, w / 2, 412 + k * 50); }); g.fillStyle = '#7a705c'; g.font = '500 27px ' + FS; g.fillText('Pirkei Avot 1:6', w / 2, 574);
+  }, { ss: 1.4 });
+}
+function texPairs() {
+  return canvasTex(800, 640, (g, w, h) => {
+    g.fillStyle = '#f3ead2'; g.fillRect(0, 0, w, h); g.fillStyle = '#1c7a4f'; g.fillRect(0, 0, w, 92); g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 5); g.font = '600 58px ' + FL; g.fillText('TODAY’S PARTNERS', w / 2, 49); track(g, 0);
+    for (let k = 0; k < 6; k++) { const x = 34 + (k % 3) * 248, y = 116 + Math.floor(k / 3) * 226; g.fillStyle = ['#dbe8f4', '#f8dfd6', '#faeac6', '#dff0d8', '#e9ddf2', '#d8eeee'][k]; rrect(g, x, y, 236, 206, 14); g.fill(); kid(g, x + 74, y + 184, 2.1, ...KIDS[k], [[-18, -24], [20, -32]]); kid(g, x + 162, y + 184, 2.1, ...KIDS[(k + 1 + (k > 2 ? 1 : 0)) % 6], [[-20, -32], [18, -24]]); }
+    g.fillStyle = '#23232b'; g.font = 'italic 500 38px ' + FS; g.fillText('Somebody new every Monday', w / 2, 594);
+  }, { ss: 1.3 });
+}
+// the fifth grade's heroes: a figure's gifts and flaws, both told honestly
+function texHero(i) {
+  return canvasTex(480, 640, (g, w, h) => {
+    const [n, a, b, bg] = [['Moses', 'He stood up to Pharaoh for people who could not.', 'He lost his temper and struck the rock.', '#cfe3ee'], ['Miriam', 'She watched over her brother, and led the singing at the sea.', 'She spoke against her brother and his wife.', '#f8dfd6'], ['King David', 'He was brave, and he wrote songs we still sing.', 'He used his power to take what was not his.', '#e9ddf2'], ['Thomas Jefferson', 'He wrote that all men are created equal.', 'He enslaved hundreds of people.', '#e4e8d2']][i];
+    g.fillStyle = '#fdfbf4'; g.fillRect(0, 0, w, h); g.fillStyle = bg; g.fillRect(16, 16, w - 32, 226); g.save(); g.beginPath(); g.rect(16, 16, w - 32, 226); g.clip(); if (i < 2) { g.fillStyle = '#6fa9cc'; g.fillRect(16, 178, w - 32, 70); g.strokeStyle = '#fff'; g.lineWidth = 3; for (let k = 0; k < 3; k++) { g.beginPath(); for (let x = 16; x <= w - 16; x += 8) g.lineTo(x, 190 + k * 18 + Math.sin(x * 0.07 + k) * 4); g.stroke(); } g.fillStyle = '#e3cf9f'; g.beginPath(); g.ellipse(w / 2, 246, 120, 26, 0, 0, TAU); g.fill(); } else { g.fillStyle = i === 2 ? '#c9b3dc' : '#b9c69a'; g.beginPath(); g.ellipse(w / 2, 256, 260, 52, 0, 0, TAU); g.fill(); } hero(g, i, w / 2, 236, 2.35); g.restore();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#17357f'; fit(g, n, 440, 600, 50, FS); g.fillText(n, w / 2, 278); [['WE ADMIRE', a, '#1c7a4f', '#e6f3e0'], ['WE REJECT', b, '#b23e38', '#fbe6e0']].forEach(([t, s, c, f], k) => { const y = 314 + k * 158; g.fillStyle = f; g.fillRect(16, y, w - 32, 148); g.fillStyle = c; g.fillRect(16, y, 8, 148); track(g, 2); g.font = '600 30px ' + FL; g.fillText(t, w / 2, y + 24); track(g, 0); g.fillStyle = '#23232b'; g.font = '500 31px ' + FS; wrapText(g, s, w / 2, y + 90, 410, 35); });
+  }, { ss: 1.4 });
+}

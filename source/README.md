@@ -132,6 +132,9 @@ Thirteen dedication plates, each reading "In honor of" over a name.
 - **The faculty salon** (`faculty()`, and `facultyTrim()`, which is built last so that nothing else in the school shifts):
   `texCorkboard` is the hiring process in the four steps of the stop's card, `texQuality` the five qualities, `texMyTeacher` the
   teachers as their students draw them, `texMostOfAll` Rabbi Hanina's saying (Ta'anit 7a). The children's words are invented.
+- **The chavruta room** (`chavruta()`, and `chavrutaTrim()`, which is built last): a table for each of the four things the stop's card
+  names (`ASK` holds their titles and questions), and `texHero` for the fifth-grade unit: what we admire, what we reject.
+  Hebrew: `texWrestle` is Genesis 32:25, `texFriend` Avot 1:6, the heading of `texDisagree` Eruvin 13b. The children's words are invented.
 - **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
 
 ## Build

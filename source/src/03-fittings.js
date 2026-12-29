@@ -350,8 +350,9 @@ function shelf(x, z, w, h, ry, o) {
         const t = uni ? 0.07 : rr(0.03, 0.07), hh = Math.min(mh, uni ? mh * 0.92 : rr(0.17, 0.31)), dd = uni ? 0.22 : rr(0.14, 0.21);
         if (lx + t > x1) break;
         p = L(lx + t / 2, d / 2 - 0.03 - dd / 2);
-        if (uni) box(p[0], y, p[1], t - 0.004, hh, dd, pick(pal), ry, b); else book(p[0], y, p[1], t - 0.004, hh, dd, ry, pick(pal), b, L, lx + t / 2, d / 2 - 0.03);
-        if (uni) { const q2 = L(lx + t / 2, d / 2 - 0.028); box(q2[0], y + hh * 0.72, q2[1], t - 0.004, 0.025, 0.006, C.brass, ry, b); }
+        if (uni) { pick(pal); box(p[0], y, p[1], t - 0.004, hh, dd, pal[(r * 5 + Math.floor((lx + w / 2) / (0.56 + (r % 3) * 0.14))) % pal.length], ry, b); }   // sets, a dozen volumes to a color (the draw is kept, so that what follows stays put)
+        else book(p[0], y, p[1], t - 0.004, hh, dd, ry, pick(pal), b, L, lx + t / 2, d / 2 - 0.03);
+        if (uni) { const q2 = L(lx + t / 2, d / 2 - 0.028); box(q2[0], y + hh * 0.72, q2[1], t - 0.004, 0.025, 0.006, C.brass, ry, b); box(q2[0], y + hh * 0.2, q2[1], t - 0.004, 0.01, 0.006, C.brass, ry, b); box(q2[0], y + hh * 0.52, q2[1], t * 0.42, 0.018, 0.005, 0xc9ad6a, ry, b); }
         lx += t;
       }
     }

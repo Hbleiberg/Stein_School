@@ -29,7 +29,7 @@ function buildWorld(scene) {
   TX.chev = texChevron('#b98a55'); TX.chevD = texChevron('#a97c4b'); TX.plankL = texPlanks('#d9ba8b'); TX.plankM = texPlanks('#c09863');
   TX.gravel = texSpeckle('#d8ccb2', 2600); TX.pavers = texPavers();
   TX.iceberg = texIceberg(); TX.rose = texRose(); TX.leaf = texLeaf(); TX.book = texOpenBook(); TX.card = texLibraryCard();
-  shell(); frontGarden(); gallery(); heart(); westClass(); eastClass(); courtyard(); chavruta(); salon(); faculty(); surroundings(); playground(); playWalk(); courtyardTrim(); facultyTrim();
+  shell(); frontGarden(); gallery(); heart(); westClass(); eastClass(); courtyard(); chavruta(); salon(); faculty(); surroundings(); playground(); playWalk(); courtyardTrim(); facultyTrim(); chavrutaTrim();
 }
 
 function shell() {
@@ -653,13 +653,12 @@ function chavruta() {
   dado('x', -44, 10, 22, 1, col); dado('z', 22, -44, -32, -1, col, 0.8); dado('z', 10, -44, -38.75, 1, col); dado('z', 10, -37.25, -32, 1, col);
   for (const [x, z] of [[14.2, -36.3], [17.9, -36.3], [14.2, -40.0], [17.9, -40.0]]) {
     table(x, z, 1.3, 0.74, { color: C.wood });
-    chair(x, z - 0.74, 0, { color: C.woodD }); chair(x, z + 0.74, PI, { color: C.woodD });
-    box(x, 0.74, z, 0.52, 0.03, 0.36, 0x6e2430, 0.06); tq(TX.book, x, 0.772, z, 0.5, 0.34, 0.06, { rx: -HP });
+    chair(x, z - 0.74, 0, { color: C.woodD }); chair(x, z + 0.74, PI, { color: C.woodD });   // what is on the tables: chavrutaTrim()
   }
   shelf(16.0, -32.33, 4.6, 2.5, PI, { uniform: true, pal: TOMES, rows: 6 });
   plaque('CHAVRUTA', 16, 3.06, -32.15, 2.0, 0.66, PI, { he: 'חַבְרוּתָא', w: 720, h: 256 });
   roundTable(20.2, -33.1, 0.36, { color: C.woodD, h: 0.7 });
-  cyl(20.2, 0.7, -33.1, 0.17, 0.06, 0xdcd0ba, { seg: 12, top: 0.25 });
+  cyl(20.2, 0.7, -33.1, 0.1, 0.05, 0xdcd0ba, { seg: 12, top: 0.17 });
   pomegranate(20.14, 0.73, -33.14); pomegranate(20.28, 0.73, -33.08); pomegranate(20.2, 0.8, -33.1, 0.9);
   plant(11.0, -32.9, 1.2);
   pendant(14.2, -38, { y: 2.4, color: C.blue }); pendant(17.9, -38, { y: 2.4, color: C.blue });
@@ -1122,4 +1121,41 @@ function facultyTrim() {
   [['LOVE', 'THIS DRAFT.', '#1c7a4f'], ['ASK FOR', 'THE NEXT ONE.', '#17357f']].forEach(([a, b, c], k) => framed(texLetters([{ t: a, size: 120 }, { t: b, size: 92 }], { w: 560, h: 420, bg: c, color: '#fdf9ee' }), -10.15, 1.98, -35.35 + k * 1.3, 1.08, 0.81, -HP, { frame: C.woodL, t: 0.03 }));
   // herbs on the windowsills
   for (const [z, s] of [[-34.6, 1], [-38.45, 0.85], [-40.6, 1.1]]) { cyl(-21.72, 0.875, z, 0.05 * s, 0.1 * s, C.terra, { seg: 20, top: 0.066 * s }); foliage(-21.72, 0.875 + 0.17 * s, z, 0.085 * s, 0.1 * s, 0.085 * s, 0x5f9a55, 0.05, 90); }
+}
+// the chavruta room's tables and walls; built last, like the faculty salon's
+function chavrutaTrim() {
+  { const rail = (ax, c, a, b, sd, y) => alongWall(ax, c)((a + b) / 2, y, b - a, 0.035, sd * (T / 2 + 0.021), 0.042, C.woodL); rail('x', -44, 10.2, 21.8, 1, 1.15); rail('z', 10, -43.8, -38.8, 1, 1.15); rail('z', 10, -37.2, -32.2, 1, 1.15); }
+  const TINT = [0x2f6fa8, 0xc2452f, 0xc9902a, 0x2f8f57], RUG = [0x3b6390, 0xa5493c, 0xb08838, 0x417a5a], SPOT = [[14.2, -40.0], [17.9, -40.0], [14.2, -36.3], [17.9, -36.3]];
+  SPOT.forEach(([x, z], i) => {
+    const c = TINT[i], dark = new THREE.Color(RUG[i]).multiplyScalar(0.62).getHex(), top = 0.74;
+    box(x, 0.002, z, 2.1, 0.008, 2.5, dark); box(x, 0.002, z, 1.96, 0.012, 2.36, 0xe3c48f); box(x, 0.002, z, 1.88, 0.016, 2.28, RUG[i]);
+    for (const s of [-1, 1]) { pad(x, 0.452, z + s * 0.74, 0.35, 0.045, 0.35, c);   // a cushion on each chair, a notebook and a pencil for each partner
+      const nx = x + 0.1, nz = z + s * 0.23; box(nx, top, nz, 0.16, 0.014, 0.21, s > 0 ? c : 0x17357f, s * 0.08); box(nx, top + 0.014, nz, 0.148, 0.004, 0.198, 0xfbf7ea, s * 0.08); for (let k = 0; k < 5; k++) box(nx, top + 0.018, nz - 0.07 + k * 0.032, 0.11 - (k % 3) * 0.02, 0.0022, 0.002, 0x8f9ab5, s * 0.08); rod([nx + 0.03, top + 0.023, nz - 0.05], [nx + 0.09, top + 0.023, nz + 0.07], 0.004, 0xe0a52c); }
+    const t = texAsk(i); box(x + 0.43, top, z, 0.35, 0.15, 0.022, 0xfdf9ee); tq(t, x + 0.43, top + 0.075, z + 0.0165, 0.34, 0.14, 0); tq(t, x + 0.43, top + 0.075, z - 0.0165, 0.34, 0.14, PI);
+    framed(texPair(i), 21.85, 1.86, [-42.75, -39.5, -36.5, -33.35][i], 0.86, 1.12, -HP, { frame: c, t: 0.03 });
+  });
+  const spread = (tex, x, z, w, d, ry, c) => { box(x, 0.74, z, w + 0.03, 0.012, d + 0.03, c, ry); box(x, 0.752, z, w, 0.018, d, 0xf0e6cd, ry); tq(tex, x, 0.774, z, w, d, ry, { rx: -HP }); };
+  spread(texWrestle(), 13.85, -40.0, 0.52, 0.36, PI + 0.05, 0x243a6e);
+  spread(texGiant(), 17.55, -40.0, 0.52, 0.33, PI - 0.06, 0x8c2f39);
+  // history: two columns on one page, and the books it came from
+  box(13.86, 0.74, -36.3, 0.46, 0.004, 0.34, 0xfdf9ee, PI + 0.05); tq(texColumns(), 13.86, 0.7485, -36.3, 0.45, 0.33, PI + 0.05, { rx: -HP });
+  [[0x35468a, 0.1], [0x8c2f3b, -0.12], [0x2f5a40, 0.3]].forEach(([c, a], k) => { box(13.86, 0.74 + k * 0.03, -36.02, 0.2, 0.028, 0.13, c, a); box(13.86, 0.744 + k * 0.03, -36.02, 0.192, 0.02, 0.134, 0xf0e6cd, a); });
+  // science: ice in a bowl of water, and a magnifying glass
+  { const x = 17.52, z = -36.3, y = 0.74; box(x, y, z, 0.5, 0.012, 0.36, 0xdfe6ea); cyl(x - 0.06, y + 0.012, z, 0.08, 0.13, 0xcfe4ee, { seg: 32, top: 0.13, b: GL }); cyl(x - 0.06, y + 0.018, z, 0.076, 0.085, 0x7fb9da, { seg: 32, top: 0.112, b: GL });
+    [[-0.045, 0.02, 0.3], [0.03, -0.045, 0.9], [0.045, 0.04, 0.1]].forEach(([a, b, q]) => box(x - 0.06 + a, y + 0.078, z + b, 0.045, 0.045, 0.045, 0xf4fbff, [0.12, q, 0.1]));
+    cyl(x + 0.15, y + 0.014, z - 0.05, 0.046, 0.01, 0x23232b, { seg: 28 }); cyl(x + 0.15, y + 0.0165, z - 0.05, 0.039, 0.011, 0xd6e8f0, { seg: 28 }); rod([x + 0.15, y + 0.02, z - 0.005], [x + 0.15, y + 0.02, z + 0.11], 0.009, C.wood); }
+  // what each shelf holds
+  ['מִדְרָשׁ', 'תַּלְמוּד', 'מִשְׁנָה', 'כְּתוּבִים', 'נְבִיאִים', 'תּוֹרָה'].forEach((t, k) => { const y = k * (2.44 / 6) + 0.0175 + (k ? 0 : 0.024); box(16, y - 0.04, -32.516, 0.52, 0.08, 0.012, C.brass); tq(texLetters([{ t, he: 1, weight: 700, size: 62 }], { w: 420, h: 60 * 1.05, bg: '#fdf9ee' }), 16, y, -32.5255, 0.5, 0.0715, PI); });
+  // north wall: how to disagree, and what to do with a pomegranate
+  framed(texDisagree(), 12.15, 2.02, -32.15, 1.8, 1.44, PI, { frame: C.woodL }); framed(texKeep(), 20.2, 2.02, -32.15, 1.8, 1.44, PI, { frame: C.woodL });
+  { const x = 20.0, z = -33.27, y = 0.7, h = (a, b, t) => { cyl(a, y, b, 0.036, 0.04, C.pom, { seg: 28, top: 0.064 }); cyl(a, y + 0.036, b, 0.058, 0.007, 0xf3dcae, { seg: 28 }); for (let k = 0; k < 19; k++) { const q = k * 2.4 + t, d = 0.012 * Math.sqrt(k); ico(a + Math.cos(q) * d, y + 0.044, b + Math.sin(q) * d, 0.0062, 0.005, 0.0062, k % 3 ? 0xc2334a : 0xe0526a, { d: 1 }); } }; h(20.03, -33.31, 0); h(20.37, -33.31, 1); for (let k = 0; k < 7; k++) ico(x + 0.15 + (k * 7 % 5) * 0.026, y + 0.006, z - 0.1 + (k % 3) * 0.02, 0.0065, 0.0055, 0.0065, 0xc2334a, { d: 1 }); }
+  // west wall, either side of the door: a mishna for partners, and today's pairs
+  framed(texFriend(), 10.15, 1.98, -41.35, 1.9, 1.52, HP, { frame: C.woodD }); framed(texPairs(), 10.15, 1.98, -34.75, 1.9, 1.52, HP, { frame: C.woodL });
+  // south wall: the fifth grade's heroes, both sides of each
+  tq(texLetters([{ t: 'HEROES: WHAT WE ADMIRE, AND WHAT WE REJECT' }], { w: 1900, h: 120 }), 16, 3.05, -43.844, 5.7, 0.36, 0);
+  for (let i = 0; i < 4; i++) framed(texHero(i), 12.4 + i * 2.4, 2.0, -43.85, 1.26, 1.68, 0, { frame: C.woodL, t: 0.035 });
+  bench(13.6, -43.4, 0, C.woodL); bench(18.4, -43.4, 0, C.woodL);
+  // two reading stands face to face, for partners who think better standing up
+  for (const s of [-1, 1]) { const x = 20.6 + s * 0.36, z = -42.0, ry = -s * HP, L = at(x, z, ry), q = L(0, 0), e = [-0.35, ry, 0]; box(x, 0.002, z, 0.42, 0.04, 0.42, C.woodD, ry); box(x, 0.042, z, 0.07, 0.96, 0.07, C.wood, ry); box(q[0], 1.0, q[1], 0.5, 0.028, 0.38, C.wood, [0.35, ry, 0]); const f = L(0, 0.185); box(f[0], 0.945, f[1], 0.5, 0.04, 0.02, C.woodD, [0.35, ry, 0]);
+    const b = L(0, 0.0); box(b[0], 1.0295, b[1], 0.34, 0.016, 0.24, s > 0 ? 0x35468a : 0x8c2f3b, [0.35, ry, 0]); const m = L(0, 0.0063); tq(TX.book, m[0], 1.0505, m[1], 0.32, 0.22, ry, { rx: -HP + 0.35 }); }
 }
