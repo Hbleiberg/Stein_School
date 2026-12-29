@@ -29,7 +29,7 @@ function buildWorld(scene) {
   TX.chev = texChevron('#b98a55'); TX.chevD = texChevron('#a97c4b'); TX.plankL = texPlanks('#d9ba8b'); TX.plankM = texPlanks('#c09863');
   TX.gravel = texSpeckle('#d8ccb2', 2600); TX.pavers = texPavers();
   TX.iceberg = texIceberg(); TX.rose = texRose(); TX.leaf = texLeaf(); TX.book = texOpenBook(); TX.card = texLibraryCard();
-  shell(); frontGarden(); gallery(); heart(); westClass(); eastClass(); courtyard(); chavruta(); salon(); faculty(); surroundings(); playground(); playWalk();
+  shell(); frontGarden(); gallery(); heart(); westClass(); eastClass(); courtyard(); chavruta(); salon(); faculty(); surroundings(); playground(); playWalk(); courtyardTrim();
 }
 
 function shell() {
@@ -601,7 +601,7 @@ function courtyard() {
   const rw = 0.36, rh = 0.42;
   box(0, 0, -24 + rw / 2, 6 + 2 * rw, rh, rw, C.stone); box(0, 0, -41 - rw / 2, 6 + 2 * rw, rh, rw, C.stone);
   box(-3 - rw / 2, 0, -32.5, rw, rh - 0.01, 17, C.stone); box(3 + rw / 2, 0, -32.5, rw, rh - 0.01, 17, C.stone);
-  for (const [x, z] of [[-2.4, -25.2], [-2.1, -26.0], [2.5, -29.5], [2.2, -30.3], [-2.5, -36.4], [2.4, -38.8], [2.0, -39.4]]) { cyl(x, 0.3, z, rr(0.16, 0.24), 0.01, 0x4f9a5c, { seg: 9, rot: rr(0, 3) }); if (R() < 0.5) ico(x + 0.05, 0.33, z, 0.05, 0.035, 0.05, 0xf4c6d0); }
+  for (const [x, z] of [[-2.4, -25.2], [-2.1, -26.0], [2.5, -29.5], [2.2, -30.3], [-2.5, -36.4], [2.4, -38.8], [2.0, -39.4]]) { lily(x, z, rr(0.16, 0.24), rr(0, 3), R() < 0.5); }
   // the green light, across the water
   lampPost(0, -41.8, { h: 2.4, glass: 0x58f0a6, big: true });
   DYN.halos.push({ p: [0, 2.63, -41.8], size: 4.4, kind: 'green', k: 1, main: true });
@@ -613,23 +613,25 @@ function courtyard() {
       const u = i / 16, x = -7 + 14 * u, y = 3.4 - 0.5 * (1 - (2 * u - 1) * (2 * u - 1));
       const len = Math.hypot(x - px, y - py);
       box((x + px) / 2, (y + py) / 2, z, len, 0.012, 0.012, C.ink, [0, 0, Math.atan2(y - py, x - px)]);
-      if (i < 16) ico(x, y - 0.07, z, 0.05, 0.065, 0.05, i % 3 ? 0xffe9a8 : 0xffd27a, { b: G });
+      if (i < 16) { box(x, y - 0.03, z, 0.026, 0.035, 0.026, C.ink); ico(x, y - 0.075, z, 0.05, 0.062, 0.05, i % 3 ? 0xffe9a8 : 0xffd27a, { b: G }); }
       px = x; py = y;
     }
   }
   // documentation wall (west): what lies beneath the surface
   const wx = -9.85;
-  [['PHOTOGRAPHS', -22.2], ['TRANSCRIBED CONVERSATIONS', -24.3], ['TEACHER OBSERVATIONS', -26.4]].forEach((d, i) => framed(texDoc(50 + i, d[0]), wx, 1.98, d[1], 1.78, 1.22, HP, { frame: C.white, t: 0.03 }));
+  [['PHOTOGRAPHS', -22.2], ['TRANSCRIBED CONVERSATIONS', -24.3], ['TEACHER OBSERVATIONS', -26.4]].forEach((d, i) => framed(texDoc(i, d[0]), wx, 1.98, d[1], 1.78, 1.22, HP, { frame: C.white, t: 0.03 }));
   shelf(-9.67, -24.3, 6.0, 0.95, HP, { rows: 2, pal: BRIGHT });
-  framed(TX.iceberg, wx, 1.85, -29.7, 2.56, 3.2, HP, { frame: C.white, t: 0.04 });
+  framed(TX.iceberg, wx, 1.68, -29.7, 2.32, 2.9, HP, { frame: C.white, t: 0.04 });
   // middot wall (east)
   framed(texMiddot(), 9.85, 2.0, -26.6, 4.6, 2.3, -HP, { frame: C.wood, t: 0.05 });
   bench(9.38, -26.6, -HP, C.woodL); plant(9.3, -23.3, 1.3); plant(9.3, -29.9, 1.3);
   // welcome table
   table(-9.35, -33.4, 1.5, 0.7, { ry: HP, color: C.wood });
-  tq(TX.card, -9.3, 0.746, -33.05, 0.26, 0.17, HP + 0.2, { rx: -HP }); tq(TX.card, -9.22, 0.748, -33.3, 0.26, 0.17, HP - 0.25, { rx: -HP });
-  box(-9.4, 0.74, -33.75, 0.2, 0.1, 0.13, C.woodL); for (let i = 0; i < 5; i++) box(-9.46 + i * 0.03, 0.76, -33.75, 0.01, 0.11, 0.11, C.paper);
-  vaseWithRose(-9.45, 0.74, -32.9);
+  box(-9.35, 0.741, -33.4, 0.74, 0.008, 1.54, 0xf7f3ea); box(-8.977, 0.55, -33.4, 0.008, 0.199, 1.54, 0xf7f3ea); box(-8.971, 0.575, -33.4, 0.005, 0.025, 1.54, 0x2f6fa8); box(-8.971, 0.61, -33.4, 0.005, 0.012, 1.54, 0x2f6fa8);
+  for (let i = 0; i < 4; i++) tq(TX.card, -9.2, 0.753 + i * 0.002, -33.34 + i * 0.07, 0.24, 0.155, HP + 0.3 - i * 0.2, { rx: -HP });
+  box(-9.42, 0.749, -33.98, 0.2, 0.1, 0.13, C.woodL); for (let i = 0; i < 5; i++) box(-9.48 + i * 0.03, 0.76, -33.98, 0.01, 0.12, 0.11, i === 2 ? 0x7dcf9f : C.paper);
+  vaseWithRose(-9.52, 0.749, -32.78); cyl(-9.38, 0.749, -33.62, 0.09, 0.07, 0x2f6fa8, { seg: 22, top: 0.15 }); for (const [a, q, y] of [[0, 0.075, 0.83], [2.1, 0.075, 0.83], [4.2, 0.075, 0.83], [1, 0, 0.9]]) ico(-9.38 + Math.cos(a) * q, y, -33.62 + Math.sin(a) * q, 0.052, 0.05, 0.052, 0xf08a2c, { d: 2 });
+  box(-9.14, 0.749, -33.98, 0.22, 0.02, 0.3, 0x8c2f39); box(-9.14, 0.769, -33.98, 0.2, 0.012, 0.28, C.paper); rod([-9.1, 0.79, -34.06], [-9.2, 0.79, -33.93], 0.006, 0x17357f);
   plaque('WELCOME', wx, 1.78, -33.4, 1.3, 0.4, HP, { w: 640, h: 200 });
   plaque('FACULTY SALON', wx, 2.8, -38, 1.5, 0.36, HP, { w: 720, h: 160 });
   plaque('CHAVRUTA', 9.85, 2.84, -38, 1.3, 0.56, -HP, { he: 'חַבְרוּתָא', w: 600, h: 256 });
@@ -1014,4 +1016,53 @@ function playWalk() {
     if (mx < A[0] + 0.2 || mx > PLAY[0] - 0.45) continue;   // none on the doorstep or on the playground's own ground
     box(mx, -0.03, (a[1] + b[1]) / 2, 0.1, 0.06, Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.02, C.stone, Math.atan2(b[0] - a[0], b[1] - a[1]));
   }
+}
+
+/* ---------- the courtyard's finishing: built last, so that nothing else in the school shifts ---------- */
+// a lily pad with its notch, floating a hair above the water, and a pointed flower
+function lily(x, z, r, a, flower) {
+  const P = [], n = 16; for (let i = 0; i < n; i++) { const u = a + 0.22 + i / n * (TAU - 0.44), v = a + 0.22 + (i + 1) / n * (TAU - 0.44); P.push(x, 0.312, z, x + Math.cos(v) * r, 0.316, z + Math.sin(v) * r, x + Math.cos(u) * r, 0.316, z + Math.sin(u) * r); }
+  tris(P, null, 0x4f9a5c, S); tris(P.map((v, i) => i % 3 === 0 ? x + (v - x) * 0.5 : i % 3 === 1 ? 0.3185 : z + (v - z) * 0.5), null, 0x68ad69, S);
+  if (!flower) return;
+  const fx = x + Math.cos(a + PI) * r * 0.4, fz = z + Math.sin(a + PI) * r * 0.4;
+  for (const [m, l, h, c] of [[8, 0.085, 0.045, 0xf2b8c6], [6, 0.055, 0.07, 0xfadbe2]]) for (let i = 0; i < m; i++) { const t = i / m * TAU + m, C1 = Math.cos(t), S1 = Math.sin(t), y = 0.324, p = [fx, y, fz], q = [fx + C1 * l * 0.6 - S1 * 0.02, y + h * 0.45, fz + S1 * l * 0.6 + C1 * 0.02], w = [fx + C1 * l * 0.6 + S1 * 0.02, y + h * 0.45, fz + S1 * l * 0.6 - C1 * 0.02], e = [fx + C1 * l, y + h, fz + S1 * l]; for (const T of [[p, q, w], [p, w, q], [q, e, w], [q, w, e]]) tris(T.flat(), null, c, S); }
+  ico(fx, 0.345, fz, 0.016, 0.014, 0.016, 0xf2b33d);
+}
+function courtyardTrim() {
+  const r = rng(4144);
+  const leaf = (x, y, z, nx, ny, nz, size, c) => { const l = Math.hypot(nx, ny, nz); leafCard(x, y, z, nx / l, ny / l, nz / l, size * (0.75 + r() * 0.5), c || (r() < 0.3 ? 0x7bab52 : 0x5b9a4a), 0.72 + r() * 0.42); };
+  // the coping: pale slabs, over the water's edge and flush outside (the walks pass close to the corners), and the last stop's title cut in the face towards the hall
+  const slab = (x, z, w, d) => box(x, 0.42, z, w, 0.045, d, 0xe6dcc6);
+  for (const z of [-23.835, -41.165]) for (let i = 0; i < 6; i++) slab(-2.8 + i * 1.12, z, 1.112, 0.39); for (const x of [-3.165, 3.165]) for (let i = 0; i < 15; i++) slab(x, -24.6 - i * 1.128, 0.39, 1.12);
+  tq(texLetters([{ t: 'BOATS WITH THE CURRENT' }], { w: 1024, h: 100, bg: '#' + new THREE.Color(C.stone).getHexString() }), 0, 0.215, -23.633, 3.1, 0.303, 0);
+  // the arbor: more rafters, two rails along them, and a grapevine over the top
+  for (const s of [-1, 1]) {
+    for (const z of [-26, -32, -38]) box(s * 8.5, 3.12, z, 3.0, 0.16, 0.12, C.beam); for (const x of [8.0, 9.1]) box(s * x, 3.345, -32, 0.07, 0.05, 18.8, C.beam);
+    // the vine itself: a thick stem along the beam, leaves heaped over and hanging from it, and runners out along the rafters
+    const run = (P, n, wide, size) => { tube(P, 0.016, 0x6b4a2b); for (let k = 0; k < n; k++) { const u = r() * (P.length - 1), q = Math.floor(u), t = u - q, a = P[q], c = P[q + 1], y = r(); leaf(a[0] + (c[0] - a[0]) * t + (r() - 0.5) * wide, a[1] + (c[1] - a[1]) * t + 0.02 + (y - 0.35) * wide * 0.4, a[2] + (c[2] - a[2]) * t + (r() - 0.5) * wide, (r() - 0.5) * 1.3, 0.75, (r() - 0.5) * 1.3, size); } };
+    run(Array.from({ length: 19 }, (_, i) => [s * (7 + 0.1 * Math.sin(i * 1.7)), 3.4, -22.8 - i * 1.02]), COARSE ? 420 : 1150, 0.66, 0.19);
+    for (const [z, l] of [[-23, 2.3], [-26, 1.2], [-29, 1.9], [-32, 1.0], [-35, 2.4], [-38, 1.3], [-41, 1.8]]) run(Array.from({ length: 6 }, (_, i) => [s * (7.1 + l * i / 5), 3.41 + 0.02 * Math.sin(i * 2), z + 0.07 * Math.sin(i * 2.2 + z)]), Math.round(l * (COARSE ? 30 : 74)), 0.27, 0.15);
+    for (let i = 0; i < 9; i++) { const x = s * (6.78 + r() * 0.05), z = -24.2 - i * 1.97 + r() * 0.5; rod([x, 3.36, z], [x, 3.13, z], 0.006, 0x6b4a2b); for (let k = 0; k < 13; k++) { const row = k < 5 ? 0 : k < 9 ? 1 : k < 12 ? 2 : 3, a = k * 2.4; ico(x + Math.cos(a) * (0.05 - row * 0.014), 3.12 - row * 0.042, z + Math.sin(a) * (0.05 - row * 0.014), 0.027, 0.03, 0.027, i % 4 === 3 ? (k % 2 ? 0x9cbf5a : 0xaccb6c) : k % 2 ? 0x5f3580 : 0x74479a, { d: 0 }); } }
+    for (const z of [-23, -35]) { const c = s * 7, P = []; for (let k = 0; k <= 32; k++) { const a = k * 0.275 + z; const m = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); P.push([c + Math.cos(a) / m * 0.24, 0.22 + k * 0.095, z + Math.sin(a) / m * 0.24]); } tube(P, 0.02, 0x6b4a2b); for (let k = 0; k < 90; k++) { const u = 2 + r() * 30, q = P[Math.floor(u)], n = [q[0] - c, q[2] - z], l = Math.hypot(...n); leaf(q[0] + n[0] / l * 0.03 + (r() - 0.5) * 0.12, q[1] + r() * 0.18, q[2] + n[1] / l * 0.03 + (r() - 0.5) * 0.12, n[0] / l + (r() - 0.5) * 0.5, 0.45, n[1] / l + (r() - 0.5) * 0.5, 0.12); } }
+  }
+  // the long shelf under the documentation: what the wall is made from
+  [['DRAFTS', -22.1, 0x2f6fa8], ['STUDIO WORK', -23.5, 0xc2452f], ['NOTEBOOKS', -24.9, 0x2f8f57], ['LETTERS HOME', -26.3, 0xd99a2b]].forEach(([t, z, c]) => { box(-9.66, 0.9685, z, 0.28, 0.2, 0.62, c); box(-9.66, 1.1685, z, 0.3, 0.03, 0.64, 0xf3ead2); tq(texLetters([{ t }], { w: 360, h: 90, bg: '#fdf9ee' }), -9.514, 1.065, z, 0.44, 0.11, HP); });
+  // this year's Green Lights, on the wall across from the welcome table
+  framed(texLights(), 9.85, 1.85, -33.4, 3.56, 2.0, -HP, { frame: C.greenD, t: 0.05 });
+  // beside the welcome: the same leaf, first try and fourth
+  framed(texTry(0), -9.85, 1.62, -32.15, 0.6, 0.76, HP, { frame: C.woodL, t: 0.03 }); framed(texTry(1), -9.85, 1.62, -34.75, 0.6, 0.76, HP, { frame: C.woodL, t: 0.03 });
+  // the corner by the faculty salon: the verse, over a trough of herbs for Havdalah
+  framed(texVine(), -9.85, 1.88, -42.0, 1.9, 1.16, HP, { frame: C.woodD });
+  { const x = -9.6, z = -42.0; box(x, 0.06, z, 0.4, 0.4, 2.3, C.wood); for (const q of [-1, 1]) { box(x, 0, z + q * 0.9, 0.36, 0.06, 0.1, C.woodD); box(x + q * 0.2, 0.42, z, 0.04, 0.06, 2.36, C.woodD); box(x, 0.42, z + q * 1.16, 0.36, 0.06, 0.04, C.woodD); } box(x, 0.45, z, 0.36, 0.012, 2.28, 0x4a3526);
+    tq(texLetters([{ t: 'בְּשָׂמִים', he: 1, size: 60 }, { t: 'SPICES FOR HAVDALAH: SMELL GENTLY', size: 34 }], { w: 640, h: 150, bg: '#fdf9ee' }), x + 0.206, 0.25, z, 1.15, 0.27, HP);
+    for (let i = 0; i < 26; i++) { const px = x + (r() - 0.5) * 0.26, pz = z - 0.76 + (r() - 0.5) * 0.66, t = [px + (r() - 0.5) * 0.12, 0.74 + r() * 0.16, pz + (r() - 0.5) * 0.12]; rod([px, 0.45, pz], t, 0.005, 0x7f9a72); for (let k = 0; k < 3; k++) ico(t[0], t[1] + k * 0.026, t[2], 0.014 - k * 0.003, 0.017, 0.014 - k * 0.003, k % 2 ? 0x8f74c2 : 0x7a5cb0, { d: 0 }); }
+    for (const q of [-0.18, 0.02, 0.2]) foliage(x, 0.62, z + q, 0.13, 0.17, 0.12, 0x5f8468, 0.055, 150); for (const q of [0.52, 0.72, 0.92]) foliage(x, 0.55, z + q, 0.15, 0.11, 0.13, 0x7fbf5f, 0.085, 90); }
+  // the other corner: roses, and Stein's ring
+  framed(texRing(), 9.85, 1.88, -42.0, 1.16, 1.16, -HP, { frame: C.woodD });
+  for (const z of [-40.95, -43.05]) { const x = 9.79; for (let k = 0; k < 4; k++) box(x, 0.3, z - 0.3 + k * 0.2, 0.02, 2.3, 0.025, C.white); for (let k = 0; k < 8; k++) box(x - 0.022, 0.5 + k * 0.28, z, 0.02, 0.025, 0.68, C.white); box(9.62, 0, z, 0.34, 0.34, 0.74, C.green); box(9.62, 0.34, z, 0.3, 0.012, 0.7, 0x4a3526);
+    for (const p of [-0.2, 0, 0.2]) tube(Array.from({ length: 9 }, (_, k) => [x - 0.05, 0.35 + k * 0.26, z + p + 0.07 * Math.sin(k * 1.5 + p * 9)]), 0.01, 0x5a6b3a); for (let k = 0; k < (COARSE ? 90 : 230); k++) leaf(x - 0.05 - r() * 0.1, 0.42 + r() * 2.1, z + (r() - 0.5) * 0.72, -1, 0.3 * r(), (r() - 0.5) * 1.1, 0.12, 0x4a8a48); for (let k = 0; k < 13; k++) { const y = 0.6 + k * 0.155, w = z + Math.sin(k * 2.4) * 0.27, q = x - 0.18, c = [0xc2334a, 0xe0707f, 0xf0b4ba][k % 3]; ico(q, y, w, 0.045, 0.05, 0.05, c); ico(q - 0.02, y + 0.008, w, 0.033, 0.035, 0.034, 0xffffff & (c + 0x0c0c0c)); } }
+  // boats to borrow, and the sticks that send them off
+  { const x = 5.3, z = -23.55; for (const p of [-1, 1]) for (const q of [-1, 1]) box(x + p * 0.44, 0, z + q * 0.2, 0.05, 0.6, 0.05, C.woodL); for (const h of [0.2, 0.6]) box(x, h, z, 0.98, 0.035, 0.48, C.woodL); box(x, 0.41, z + 0.21, 0.83, 0.19, 0.02, C.blue); tq(texLetters([{ t: 'BORROW A BOAT' }], { w: 512, h: 104, bg: '#17357f', color: '#fbf8ef' }), x, 0.505, z + 0.226, 0.78, 0.158, 0);
+    [[-0.24, 0xc2452f, 0xf7f3ea, 0xf2b33d, 0.9], [0.24, 0x2f6f4f, 0xf2b33d, 0xf7f3ea, 1.15]].forEach(([d, h, a, c, t]) => { const m = new Batch(); sailboatModel(m, h, a, c); const o = m.mesh(matSolid, true, true); o.position.set(x + d, 0.672, z); o.rotation.y = t; world.add(o); for (const q of [-0.1, 0.1]) box(x + d + Math.sin(t) * q, 0.635, z + Math.cos(t) * q, 0.12, 0.03, 0.02, C.woodD, t); });
+    box(x, 0.235, z, 0.5, 0.13, 0.3, 0xc99a5e); for (let k = 0; k < 4; k++) rod([x - 0.42 + k * 0.035, 0.24, z - 0.27], [x - 0.3 + k * 0.09, 1.25, z - 0.3], 0.011, [0xc2452f, 0x2f6fa8, 0x2f8f57, 0xd99a2b][k]); }
 }
