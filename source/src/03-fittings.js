@@ -410,7 +410,7 @@ function papers(x, y, z, n, ry, o) {
   for (let i = 0; i < n; i++) box(x + rr(-0.012, 0.012), y + i * th, z + rr(-0.012, 0.012), o.w || 0.22, th, o.d || 0.3, R() < 0.5 ? C.paper : 0xece5d3, (ry || 0) + rr(-0.09, 0.09));
 }
 function crumple(x, z) { ico(x, 0.045, z, 0.05, 0.045, 0.05, C.paper, { facet: 1, d: 1, rot: [rr(0, 3), rr(0, 3), rr(0, 3)] }); }
-function pomegranate(x, y, z, s) { s = s || 1; ico(x, y + 0.065 * s, z, 0.068 * s, 0.065 * s, 0.068 * s, C.pom, { d: 1 }); cyl(x, y + 0.12 * s, z, 0.014 * s, 0.03 * s, 0x7d1a22, { seg: 5, top: 0.026 * s }); }
+function pomegranate(x, y, z, s) { s = s || 1; ico(x, y + 0.065 * s, z, 0.068 * s, 0.065 * s, 0.068 * s, C.pom, { d: 2 }); cyl(x, y + 0.12 * s, z, 0.014 * s, 0.03 * s, 0x7d1a22, { seg: 5, top: 0.026 * s }); }
 function vaseWithRose(x, y, z) {
   cyl(x, y, z, 0.055, 0.2, 0x9fc3d6, { seg: 8, top: 0.04, b: GL });
   cyl(x, y + 0.02, z, 0.008, 0.42, 0x2f7d46, { seg: 5 });

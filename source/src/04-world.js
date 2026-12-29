@@ -125,11 +125,25 @@ function frontGarden() {
 function gallery() {
   const gx = 4.826;
   for (const s of [-1, 1]) { box(s * 4.838, 0.12, 6, 0.024, 3.3, 11.7, C.sage); box(s * 4.83, 0, 6, 0.04, 0.12, 11.7, C.white); }
-  box(0, 0.002, 6, 2.3, 0.012, 9.6, 0x8e2f33); box(0, 0.002, 6, 1.9, 0.02, 9.2, 0xa83c3d);
+  // paneling below, from the office doors to the end wall
+  for (const s of [-1, 1]) { const f = s * (gx - 0.006), z0 = 0.17, z1 = 10.4, n = 9, w = (z1 - z0) / n; box(f, 0.12, (z0 + z1) / 2, 0.012, 0.59, z1 - z0, 0x8ea48b); box(s * (gx - 0.02), 0.71, (z0 + z1) / 2, 0.04, 0.035, z1 - z0, C.white); for (let k = 0; k <= n; k++) box(s * (gx - 0.0155), 0.12, z0 + 0.03 + k * (z1 - z0 - 0.06) / n, 0.007, 0.59, 0.05, 0xa3b79f); }
+  // the carpet: an edge, and a top in short lengths (one long face can lose its depth when the eye stands level with its end)
+  for (const q of [-1, 1]) { box(q * 1.128, 0.002, 6, 0.012, 0.022, 9.6, 0x6d2028); box(0, 0.002, 6 + q * 4.795, 2.244, 0.022, 0.012, 0x6d2028); }
+  { const m = tq(texRunner(), 0, 0.018, 6, 2.244, 9.58, 0, { rx: -HP }); m.geometry.dispose(); m.geometry = new THREE.PlaneGeometry(2.244, 9.58, 2, 20); }
+  const label = (s, z, y, t) => framed(texLabel(...t), s * gx, y, z, 0.36, 0.233, -s * HP, { frame: C.white, t: 0.008 });
+  // over the way in to the school, and on the bare walls beside it
+  tq(texLetters([{ t: 'A SEARCHING GENERATION' }], { w: 1024, h: 110 }), 0, 3.27, 0.162, 3.7, 0.397, 0);
+  framed(texPeel(), -3.5, 2.02, 0.15, 1.5, 1.5, 0, { frame: C.woodD }); framed(texParis(), 3.2, 1.98, 0.15, 1.75, 1.54, 0, { frame: C.woodD });
+  // a bench under each front window, and somewhere to leave an umbrella
+  for (const s of [-1, 1]) { const x = s * 3.45, z = 11.665; box(x, 0.4, z, 1.36, 0.045, 0.34, C.wood); for (const q of [-1, 1]) box(x + q * 0.58, 0, z, 0.05, 0.4, 0.3, C.wood); box(x, 0.12, z, 1.11, 0.03, 0.24, C.wood); pad(x, 0.44, z, 1.28, 0.07, 0.32, s < 0 ? 0x2f6f6a : 0xb23e38); for (const q of [-1, 0, 1]) { const c = [0x25406e, 0xd99a2b, 0x8c2f39][q + 1]; if (s < 0 || q) { box(x + q * 0.34, 0.15, z, 0.22, 0.06, 0.18, c); } } }
+  { const x = 2.42, z = 11.62; cyl(x, 0, z, 0.12, 0.46, 0x2f6f8f, { seg: 20, top: 0.135 }); for (const [a, c] of [[0.4, 0xe2574c], [2.5, 0x25406e], [4.6, 0xf2b33d]]) { const p = [x + Math.cos(a) * 0.05, 0.2, z + Math.sin(a) * 0.05], q = [x + Math.cos(a) * 0.1, 0.72, z + Math.sin(a) * 0.1]; rod(p, q, 0.026, c); tube([q, [q[0], 0.82, q[2]], [q[0] + 0.03, 0.86, q[2]], [q[0] + 0.06, 0.82, q[2]]], 0.009, 0x6b4226); } }
   // Stein: a wall crowded with paintings, and a rose
   const frames = [[6.8, 2.22, 0.7, 0.9], [7.75, 2.38, 0.95, 0.66], [8.75, 2.2, 0.8, 1.0], [9.65, 2.28, 0.6, 0.8], [6.75, 1.2, 0.8, 0.62], [9.1, 1.12, 0.72, 0.6], [9.9, 1.18, 0.5, 0.7], [7.85, 1.6, 0.62, 0.5]];
-  frames.forEach((f, i) => framed(texPainting(100 + i, Math.round(f[2] * 200), Math.round(f[3] * 200)), -gx, f[1], f[0], f[2], f[3], HP, { frame: i % 3 ? C.woodD : C.brass }));
-  roundTable(-4.25, 7.95, 0.3, { h: 0.8, color: C.woodD }); vaseWithRose(-4.25, 0.8, 7.95);
+  frames.forEach((f, i) => framed(texModern([0, 1, 5, 4, 3, 2, 7, 6][i], Math.round(f[2] * 200), Math.round(f[3] * 200)), -gx, f[1], f[0], f[2], f[3], HP, { frame: i % 3 ? C.woodD : C.brass }));
+  roundTable(-4.3, 7.42, 0.3, { h: 0.8, color: C.woodD }); vaseWithRose(-4.42, 0.8, 7.5);
+  // her chair, turned to whoever comes in; the notebook she wrote in at night
+  armchair(-4.2, 8.22, HP - 0.12, 0x7a4a2c); box(-4.2, 0.8, 7.36, 0.15, 0.022, 0.2, 0x25406e, 0.5); box(-4.2, 0.822, 7.36, 0.08, 0.003, 0.05, 0xfbf6e6, 0.5);
+  label(-1, 6.08, 1.5, ['Gertrude Stein', '1874–1946', 'She taught people to see again.']);
   plaque('GERTRUDE STEIN', -gx, 3.02, 8.3, 1.75, 0.42, HP);
   // the front offices, in the wings either side: the first doors inside the entrance (closed; the wings are not built inside)
   for (const s of [-1, 1]) closedDoor('z', s * 5, 11.03, -s, { sign: 'OFFICE', sw: 0.96, sh: 0.32, tex: { w: 480, h: 160 }, skin: 0.024 });
@@ -144,27 +158,40 @@ function gallery() {
   cyl(4.45, 0, 7.4, 0.14, 0.3, 0x55606e, { seg: 8, top: 0.17 });
   for (const [x, z] of [[4.3, 7.72], [3.95, 7.25], [4.55, 5.25], [3.7, 5.55], [4.42, 7.42]]) crumple(x, z);
   ico(4.45, 0.3, 7.4, 0.06, 0.05, 0.06, C.paper, { facet: 1, d: 1 });
+  framed(texEndings(), gx, 1.9, 8.55, 2.2, 1.2, -HP, { frame: C.wood });
+  label(1, 7.07, 1.62, ['Ernest Hemingway', '1899–1961', 'Write one true sentence. Then the next.']);
+  { const x = 4.6, z = 6.86, y = 0.74; for (let k = 0; k < 3; k++) box(x - 0.29, y + k * 0.017, 6.02 - 0.3 + k * 0.004, 0.13, 0.016, 0.19, [0x1d1d20, 0x25406e, 0x1d1d20][k], 0.2 - k * 0.12); }   // his notebooks
   plaque('ERNEST HEMINGWAY', gx, 2.92, 6.3, 1.9, 0.42, -HP);
   // Fitzgerald: the green light, the boyhood schedule, a boat
-  box(-4.45, 0, 3.9, 0.5, 1.05, 0.5, C.plaster); box(-4.45, 1.05, 3.9, 0.58, 0.05, 0.58, C.stone);
-  box(-4.45, 1.1, 3.9, 0.2, 0.03, 0.2, C.greenD); box(-4.45, 1.13, 3.9, 0.15, 0.2, 0.15, 0x58f0a6, 0, G);
-  cyl(-4.45, 1.33, 3.9, 0.13, 0.09, C.greenD, { seg: 4, top: 0.02, rot: PI / 4 });
+  box(-4.45, 0, 3.9, 0.56, 0.1, 0.56, C.stone); box(-4.45, 0.1, 3.9, 0.46, 0.93, 0.46, C.plaster); box(-4.45, 1.03, 3.9, 0.52, 0.025, 0.52, C.stone); box(-4.45, 1.055, 3.9, 0.58, 0.045, 0.58, C.stone);
+  // the lantern: posts, a light inside, a peaked cap and a ring to carry it by
+  box(-4.45, 1.1, 3.9, 0.22, 0.03, 0.22, C.greenD); box(-4.45, 1.13, 3.9, 0.14, 0.2, 0.14, 0x58f0a6, 0, G); for (const p of [-1, 1]) for (const q of [-1, 1]) box(-4.45 + p * 0.088, 1.13, 3.9 + q * 0.088, 0.018, 0.2, 0.018, C.greenD);
+  box(-4.45, 1.33, 3.9, 0.22, 0.02, 0.22, C.greenD); cyl(-4.45, 1.35, 3.9, 0.14, 0.085, C.greenD, { seg: 4, top: 0.03, rot: PI / 4, facet: 1 }); tube(Array.from({ length: 11 }, (_, i) => [-4.45, 1.475 + Math.sin(i / 10 * TAU) * 0.04, 3.9 + Math.cos(i / 10 * TAU) * 0.04]), 0.006, C.greenD);
+  framed(texBay(), -gx, 2.1, 3.9, 0.96, 0.64, HP, { frame: C.woodD });
+  label(-1, 2.24, 1.72, ['F. Scott Fitzgerald', '1896–1940', 'Hold two opposed ideas, and keep going.']);
   DYN.halos.push({ p: [-4.45, 1.23, 3.9], size: 0.9, kind: 'green', k: 0.6 });
-  framed(texSchedule(), -gx, 1.95, 2.9, 0.56, 0.74, HP);
-  box(-4.64, 1.55, 5.0, 0.34, 0.035, 0.8, C.woodD);
+  framed(texSchedule(), -gx, 1.88, 2.88, 0.72, 0.96, HP);
+  box(-4.64, 1.55, 5.0, 0.34, 0.035, 0.8, C.woodD); for (const q of [-0.28, 0.28]) { box(-4.8, 1.38, 5.0 + q, 0.03, 0.17, 0.03, C.woodD); rod([-4.79, 1.4, 5.0 + q], [-4.56, 1.548, 5.0 + q], 0.011, C.woodD); }
   { const b = new Batch(); sailboatModel(b, 0x25406e, 0xf7f3ea, 0xe2574c); const m = b.mesh(matSolid, true, true); m.position.set(-4.64, 1.6, 5.0); m.scale.setScalar(1.15); world.add(m); }
   plaque('F. SCOTT FITZGERALD', -gx, 2.8, 3.9, 2.0, 0.42, HP);
   // Beach: books to lend
   shelf(4.67, 1.95, 2.0, 2.3, -HP, {});
   table(3.72, 3.5, 0.7, 0.5, { ry: -HP, color: C.wood });
-  box(3.72, 0.74, 3.5, 0.3, 0.03, 0.22, 0x25406e, 0.3); box(3.76, 0.74, 3.78, 0.16, 0.09, 0.11, C.woodL); tq(TX.card, 3.72, 0.772, 3.5, 0.26, 0.17, 0.3 - HP, { rx: -HP });
+  // the lending desk: a blue book, the card that goes with it, the box of borrowers, a lamp and a bundle going out
+  box(3.62, 0.74, 3.42, 0.24, 0.05, 0.17, 0x2f6fa8, 0.3 - HP); box(3.62, 0.746, 3.42, 0.225, 0.038, 0.176, C.paper, 0.3 - HP); tq(TX.card, 3.6, 0.744, 3.66, 0.2, 0.13, 0.12 - HP, { rx: -HP });
+  box(3.84, 0.74, 3.74, 0.12, 0.012, 0.18, C.woodL); for (const q of [-1, 1]) { box(3.84 + q * 0.055, 0.752, 3.74, 0.01, 0.07, 0.18, C.woodL); box(3.84, 0.752, 3.74 + q * 0.085, 0.1, 0.07, 0.01, C.woodL); } for (let k = 0; k < 9; k++) box(3.84, 0.752, 3.676 + k * 0.016, 0.092, k % 4 ? 0.085 : 0.1, 0.004, k % 4 ? C.paper : [0xe2574c, 0x3d8fd1, 0x56b36a][k / 4]);
+  for (let k = 0; k < 4; k++) box(3.85, 0.74 + k * 0.032, 3.28, 0.15, 0.031, 0.21, [0x8c2f39, 0x2f6f4f, 0xd99a2b, 0x25406e][k], (k * 3 % 4 - 1.5) * 0.02); box(3.85, 0.7385, 3.28, 0.162, 0.1325, 0.006, 0xe9dfc4); box(3.85, 0.7375, 3.28, 0.006, 0.1335, 0.222, 0xe9dfc4);
+  framed(texShop(), gx, 1.98, 4.5, 1.4, 1.1, -HP, { frame: C.woodD });
+  label(1, 3.4, 1.62, ['Sylvia Beach', '1887–1962', 'Open the door. Lend the book.']);
   plaque('SYLVIA BEACH', gx, 2.74, 1.95, 1.6, 0.42, -HP);
   // the fruit and the peel
   roundTable(-3.5, 1.15, 0.42, { color: C.woodD });
   cyl(-3.5, 0.74, 1.15, 0.2, 0.07, 0xdcd0ba, { seg: 12, top: 0.3 });
   pomegranate(-3.58, 0.77, 1.1); pomegranate(-3.42, 0.77, 1.08); pomegranate(-3.5, 0.78, 1.26); pomegranate(-3.5, 0.86, 1.14, 0.9);
+  // one of them cut open
+  cyl(-3.3, 0.74, 1.44, 0.042, 0.022, C.pom, { seg: 20, top: 0.066 }); cyl(-3.3, 0.762, 1.44, 0.066, 0.028, C.pom, { seg: 20, top: 0.074 }); cyl(-3.3, 0.785, 1.44, 0.066, 0.01, 0xf6dfb4, { seg: 20 }); for (let k = 0; k < 14; k++) { const a = k * 2.4, d = 0.012 + (k % 4) * 0.014; ico(-3.3 + Math.cos(a) * d, 0.797, 1.44 + Math.sin(a) * d, 0.009, 0.008, 0.007, k % 2 ? 0xc2334a : 0xd9485a, { d: 1 }); }
   ico(-3.18, 0.762, 0.95, 0.066, 0.03, 0.066, 0xd9485a, { d: 1 }); ico(-3.18, 0.75, 0.95, 0.07, 0.03, 0.07, C.pom, { d: 1 });
-  for (const [x, z, r] of [[-3.3, 1.42, 0.4], [-3.12, 1.3, 1.6], [-3.24, 1.2, 2.5]]) ico(x, 0.75, z, 0.05, 0.012, 0.028, 0x8e1e27, { rot: [0.2, r, 0.3] });
+  for (const [x, z, r] of [[-3.45, 1.5, 0.4], [-3.16, 1.32, 1.6], [-3.24, 1.2, 2.5]]) ico(x, 0.75, z, 0.05, 0.012, 0.028, 0x8e1e27, { rot: [0.2, r, 0.3] });
 }
 
 // What makes one library of nine bookcases: posts over the joints, a post in the corner, a cornice with the subjects
