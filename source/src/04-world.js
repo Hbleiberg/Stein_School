@@ -452,20 +452,58 @@ function eastClass() {
   // two surfaces sharing a plane tear into each other on a real graphics card (test/coplanar.js looks for that)
   tq(texDraftWall(), 16, 1.7, -6.166, 9.4, 2.35, PI);
   tq(texAlefBet(), 16, 3.235, -6.166, 10.4, 0.65, PI);
+  let nt = 0; const TP = [texTablePages(0), texTablePages(1)];
   for (const [cx, cz] of [[14.7, -11.0], [19.0, -11.0], [14.7, -15.2], [19.0, -15.2]]) {
     table(cx, cz - 0.31, 1.25, 0.6, { h: 0.62, color: C.woodL }); table(cx, cz + 0.31, 1.25, 0.6, { h: 0.62, color: C.woodL });
     for (const s of [-1, 1]) {
       chair(cx + s * 0.3, cz - 0.9, 0, { s: 0.8, color: C.wood }); chair(cx + s * 0.3, cz + 0.9, PI, { s: 0.8, color: C.wood });
-      box(cx + s * 0.3, 0.62, cz - 0.32, 0.2, 0.004, 0.27, C.paper, rr(-0.15, 0.15)); box(cx + s * 0.3, 0.62, cz + 0.32, 0.2, 0.004, 0.27, C.paper, rr(-0.15, 0.15));
-      box(cx + s * 0.3 + 0.14, 0.62, cz - 0.3, 0.012, 0.012, 0.16, 0xe0a52a, 0.4); box(cx + s * 0.3 + 0.14, 0.62, cz + 0.34, 0.012, 0.012, 0.16, 0xe0a52a, -0.3);
+      for (let k = 0; k < 2; k++) rr(-0.15, 0.15);   // (two draws the old blank sheets made)
     }
+    // what the writers have in front of them: their pages, a pencil each, a caddy to share, their notebooks
+    tq(TP[nt % 2], cx, 0.6245, cz, 1.25, 1.2, 0, { rx: -HP, alpha: true });
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const x = cx + sx * 0.3 - sz * 0.155, z = cz + sz * 0.33, a = (sx + sz * nt) * 0.2, L = at(x, z, a), p = L(0, -0.07), q = L(0, 0.05), t = L(0, 0.075), c = [0xe0a52a, 0xc7463a, 0x3d8fd1, 0x56b36a][(nt + sx + sz + 4) % 4], f = sz < 0 ? 1 : 0; rod([p[0], 0.631, p[1]], [q[0], 0.631, q[1]], 0.006, c); rod(f ? [q[0], 0.631, q[1]] : [p[0], 0.631, p[1]], f ? [t[0], 0.631, t[1]] : L(0, -0.085).reduce((o, v, i) => { o[i * 2] = v; return o; }, [0, 0.631, 0]), 0.0045, 0xe4cda0); }
+    { const x = cx - 0.02, z = nt ? cz : cz - 0.02, bx = nt ? x : cx + 0.5; for (const s of [-1, 1]) { box(bx, 0.62, z + s * 0.055, 0.2, 0.075, 0.01, C.woodL); box(bx + s * 0.105, 0.62, z, 0.01, 0.075, 0.12, C.woodL); } box(bx, 0.62, z, 0.2, 0.012, 0.1, C.wood);
+      for (let k = 0; k < 9; k++) { const a = [bx - 0.08 + k * 0.02, 0.632, z + (k % 3 - 1) * 0.03], b = [a[0] + (k * 7 % 5 - 2) * 0.006, 0.745 + (k * 5 % 4) * 0.012, a[2] + (k * 3 % 5 - 2) * 0.006]; rod(a, b, 0.005, BRIGHT[(k + nt) % 8]); cyl(b[0], b[1], b[2], 0.005, 0.014, 0xe4cda0, { seg: 5, top: 0.001, facet: 1 }); } }
+    for (let k = 0; k < 3; k++) { const a = 0.2 + k * 0.16, x = cx - 0.5, c = [[0x23262d, 0x25406e, 0x8c2f39], [0x2f6f6a, 0x23262d, 0xd99a2b]][nt % 2][k]; box(x, 0.622 + k * 0.016, cz, 0.15, 0.015, 0.2, c, a); if (k === 2) box(x, 0.67, cz, 0.08, 0.005, 0.05, 0xfbf6e6, a); }
+    nt++;
   }
-  // letters built from clay on the nearest cluster
-  for (const [x, z, r] of [[14.7, -11.0, 0], [14.6, -11.06, 1.2], [14.82, -10.94, 2.1]]) box(x, 0.62, z, 0.03, 0.03, 0.2, 0xc7673f, r);
+  // alef, bet and gimel rolled in clay on the nearest table, the right way up for the stop
+  { const Q = at(14.7, -11.0, PI), A = [[[[-0.05, 0.07], [0.05, -0.07]], [[0.045, 0.07], [0.035, 0.02], [0.012, -0.012]], [[-0.045, -0.07], [-0.04, -0.02], [-0.012, 0.014]]], [[[-0.045, 0.065], [0.03, 0.065], [0.036, 0.05], [0.036, -0.065]], [[-0.055, -0.068], [0.055, -0.068]]], [[[-0.02, 0.068], [0.014, 0.068], [0.018, 0.02], [0.03, -0.07]], [[0.022, -0.02], [-0.03, -0.068]]]];
+    A.forEach((G2, i) => G2.forEach(P => tube(P.map(([a, b]) => { const p = Q(0.2 - i * 0.2 + a, -b); return [p[0], 0.636, p[1]]; }), 0.012, [0xc7673f, 0x3d8fd1, 0xd99a2b][i]))); }
+  // the board's frame, and under it a long bench with cubbies for the writers' folders
+  for (const s of [-1, 1]) box(16 + s * 4.72, 0.495, -6.175, 0.04, 2.41, 0.05, C.wood); box(16, 0.49, -6.175, 9.4, 0.035, 0.05, C.wood); box(16, 2.876, -6.175, 9.4, 0.03, 0.05, C.wood);
+  { const x0 = 12.7, n = 6, w = 1.02, z = -6.37; for (let i = 0; i <= n; i++) box(x0 + i * w, 0, z, 0.03, 0.38, 0.4, C.woodL); box(x0 + n * w / 2, 0.38, z, n * w + 0.08, 0.035, 0.44, C.wood); box(x0 + n * w / 2, 0.03, z, n * w - 0.03, 0.025, 0.39, C.woodL); box(x0 + n * w / 2, 0, z + 0.18, n * w, 0.38, 0.015, 0xc9a877);
+    for (let i = 0; i < n; i++) { const x = x0 + (i + 0.5) * w; if (i % 2) { for (const s of [-1, 1]) { box(x + s * 0.235, 0.056, z - 0.02, 0.4, 0.22, 0.3, [0x2f6f6a, 0xd99a2b, 0x25406e][(i >> 1) % 3]); box(x + s * 0.235, 0.14, z - 0.1735, 0.12, 0.05, 0.006, 0xfbf6e6); } } else { for (let k = 0; k < 13; k++) box(x - 0.42 + k * 0.068, 0.056, z - 0.03, 0.028, 0.24 + (k * 7 % 4) * 0.012, 0.28, BRIGHT[(k * 3 + i) % 8], [0, 0, k === 12 ? 0.18 : 0]); } }
+    for (const [i, c] of [[0.8, 0xb23e38], [2.6, 0x2f6f6a], [4.9, 0xd99a2b]]) pad(x0 + i * w, 0.413, z, 0.62, 0.07, 0.36, c); }
+  // the writing desk
   table(20.3, -7.9, 1.4, 0.7, { ry: -0.5, color: C.woodD }); typewriter(20.3, 0.74, -7.9, PI - 0.5); chair(19.9, -8.6, -0.5, { color: C.woodD });
-  cyl(20.75, 0.74, -8.0, 0.045, 0.1, C.shutter, { seg: 8 });
-  easel(11.5, -8.0, faceTo(11.5, -8.0, 14, -15), texChalk('One true sentence.', 384, 256), { w: 0.95, ch: 0.64, yb: 0.8 });
+  { const D = at(20.3, -7.9, PI - 0.5), ry = PI - 0.5, B = (lx, y, lz, w, h, d, c, r) => { const p = D(lx, lz); box(p[0], y, p[1], w, h, d, c, ry + (r || 0)); };
+    B(0, 0.6, 0.3, 1.2, 0.09, 0.03, 0x5f4230); B(0, 0.635, 0.322, 0.09, 0.016, 0.02, C.brass);
+    for (let k = 0; k < 14; k++) B(-0.42 + (k * 5 % 4 - 1.5) * 0.004, 0.74 + k * 0.005, 0.02, 0.21, 0.005, 0.28, k % 5 ? C.paper : 0xece5d3, 0.1 + (k * 3 % 5 - 2) * 0.03);
+    let p = D(0.42, -0.12); cyl(p[0], 0.74, p[1], 0.045, 0.1, C.shutter, { seg: 14, facet: 1 }); for (let k = 0; k < 5; k++) rod([p[0], 0.75, p[1]], [p[0] + Math.cos(k * 1.3) * 0.035, 0.9, p[1] + Math.sin(k * 1.3) * 0.035], 0.005, BRIGHT[k]);
+    p = D(-0.5, -0.2); const q = D(-0.42, -0.02), m = D(-0.56, -0.24); cyl(p[0], 0.74, p[1], 0.07, 0.02, C.brass); tube([[p[0], 0.76, p[1]], [m[0], 1.02, m[1]], [q[0], 1.16, q[1]]], 0.008, C.brass); cyl(q[0], 1.07, q[1], 0.095, 0.1, C.green, { top: 0.03, seg: 18 }); ico(q[0], 1.085, q[1], 0.035, 0.03, 0.035, 0xfff2c9, { b: G });
+    p = D(0.95, 0.12); cyl(p[0], 0, p[1], 0.12, 0.28, 0xb98a55, { top: 0.15, seg: 16, facet: 1 }); for (let k = 0; k < 7; k++) ico(p[0] + Math.cos(k * 2.4) * 0.07, 0.29 + (k % 3) * 0.025, p[1] + Math.sin(k * 2.4) * 0.07, 0.05, 0.045, 0.05, C.paper, { facet: 1, d: 1, rot: [k, k * 2, 0] }); p = D(1.18, 0.42); ico(p[0], 0.045, p[1], 0.05, 0.045, 0.05, C.paper, { facet: 1, d: 1 }); }   // the basket of false starts
+  { const x = 11.5, z = -8.0, ry = faceTo(x, z, 14, -15), L = at(x, z, ry); easel(x, z, ry, texChalk('One true sentence.', 384, 256), { w: 0.95, ch: 0.64, yb: 0.8 });
+    for (let k = 0; k < 4; k++) { const p = L(-0.3 + k * 0.09, 0.105), q = L(-0.24 + k * 0.09, 0.11); rod([p[0], 0.806, p[1]], [q[0], 0.806, q[1]], 0.006, [0xffffff, 0xf2b8c6, 0xf7e27a, 0xffffff][k]); } const p = L(0.25, 0.108); box(p[0], 0.8, p[1], 0.11, 0.035, 0.04, 0x5a5148, ry); }
+  // the west wall: what the class has noticed, and the chair where a finished piece is read aloud
+  framed(texNoticed(), 10.15, 1.98, -11.0, 4.52, 1.35, HP, { frame: C.wood });
+  { const cx = 10.98, cz = -11.3, red = 0xb23e38; cyl(11.55, 0.002, cz, 1.35, 0.01, 0x25406e, { seg: 28 }); cyl(11.55, 0.006, cz, 1.2, 0.012, 0xd99a2b, { seg: 28 }); cyl(11.55, 0.01, cz, 1.12, 0.014, 0x2f6f8f, { seg: 28 });
+    for (const s of [-1, 1]) { box(cx - 0.24, 0.024, cz + s * 0.29, 0.06, 1.2, 0.06, C.wood); box(cx + 0.24, 0.024, cz + s * 0.29, 0.06, 0.66, 0.06, C.wood); box(cx + 0.01, 0.684, cz + s * 0.29, 0.6, 0.035, 0.085, C.wood); ico(cx - 0.24, 1.262, cz + s * 0.29, 0.042, 0.042, 0.042, C.brass); }
+    box(cx, 0.38, cz, 0.5, 0.05, 0.52, C.wood); pad(cx + 0.02, 0.43, cz, 0.48, 0.09, 0.5, red); box(cx - 0.24, 0.62, cz, 0.03, 0.52, 0.52, 0x25406e); box(cx - 0.24, 1.14, cz, 0.045, 0.06, 0.52, C.wood);
+    plaque('AUTHOR’S CHAIR', cx - 0.222, 0.98, cz, 0.44, 0.12, HP, { w: 528, h: 144 });
+    for (const [x, z, c] of [[12.35, -10.75, 0xe2574c], [12.5, -11.5, 0x56b36a], [11.95, -12.15, 0xf2b33d], [11.9, -10.4, 0x9b6cc9]]) cushion(x, z, c); }
   shelf(16, -19.67, 5.0, 1.2, 0, { rows: 3, pal: BOOKS.concat(BRIGHT) });
+  // over the shelf: the books written, bound and published in this room, on two ledges
+  for (let n = 0; n < 2; n++) { const y = 2.12 - n * 0.5, z = -19.76; box(16, y - 0.03, z, 4.9, 0.03, 0.14, C.wood); box(16, y, z + 0.063, 4.9, 0.028, 0.014, C.wood); for (let i = 0; i < 6; i++) box(13.6 + (i + 0.5) * 0.8, y, z - 0.012, 0.25, 0.348, 0.024, 0xe9dfc6); const m = tq(texPublished(n), 16, y + 0.175, z + 0.005, 4.8, 0.35, 0), P = [], U = [], N = [];
+    for (let i = 0; i < 6; i++) { const u0 = (i * 240 + 82) / 1440, u1 = (i * 240 + 158) / 1440; for (const [u, v] of [[u0, 0], [u1, 0], [u1, 1], [u0, 0], [u1, 1], [u0, 1]]) { P.push((u - 0.5) * 4.8, (v - 0.5) * 0.348, 0); U.push(u, v); N.push(0, 0, 1); } }   // only the covers: a clear sheet between them would show against the wall
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); m.geometry = g; }
+  plaque('PUBLISHED IN THIS ROOM', 16, 2.8, -19.85, 2.5, 0.34, 0, { w: 1024, h: 140 });
+  ['DRAFT', 'REVISE', 'PUBLISH'].forEach((t, i) => { const x = 14.1 + i * 0.5, c = [0xd99a2b, 0xb23e38, 0x1c7a4f][i]; box(x, 1.2, -19.68, 0.36, 0.014, 0.27, c); for (const s of [-1, 1]) box(x + s * 0.173, 1.214, -19.68, 0.014, 0.08, 0.27, c); box(x, 1.214, -19.808, 0.332, 0.08, 0.014, c); box(x, 1.214, -19.552, 0.332, 0.05, 0.014, c); for (let k = 0; k < 6 - i; k++) box(x, 1.216 + k * 0.006, -19.68, 0.22, 0.005, 0.22, k % 2 ? 0xece5d3 : C.paper, (k * 3 % 5 - 2) * 0.03); });
+  for (let i = 0; i < 3; i++) pot(17.0 + i * 0.3, 1.2, -19.68, 0.14, [0x3d8fd1, 0xd9574a, 0x56b36a][i], S, 0.2);
+  // a rail along the top of the green, and the rose between the windows
+  box(10.18, 1.15, -18.65, 0.06, 0.035, 2.7, C.woodL); box(10.18, 1.15, -10.85, 0.06, 0.035, 9.7, C.woodL); box(11.02, 1.15, -19.82, 1.62, 0.035, 0.06, C.woodL); box(17.4, 1.15, -19.82, 9.1, 0.035, 0.06, C.woodL);
+  box(21.82, 0.8, (-20 + PDOOR - 0.85) / 2, 0.06, 0.035, 1.85, C.woodL); box(21.82, 0.8, (PDOOR + 0.85 - 6) / 2, 0.06, 0.035, 10.45, C.woodL);
+  framed(texRoseRing(), 21.85, 1.95, -10.85, 0.94, 1.2, -HP, { frame: C.wood });
   pendant(20.4, -14.2, { y: 2.6, color: C.green }); pendant(11.6, -11.3, { y: 2.6, color: C.blue });   // the first one hangs a beam south of the playground door, clear of the sign over it
   plant(21.2, -19.2, 1.2);
   closedDoor('x', -20, 12.3, 1, { sign: 'BATHROOM', sw: 1.15, sh: 0.32, tex: { w: 576, h: 160 }, hinge: -1 });
