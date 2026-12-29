@@ -350,22 +350,27 @@ function texLibraryCard() {
     textLines(g, r, 22, 70, w - 44, 5, 17, '#6a6252', 4);
   }, { ss: 2 });
 }
+// the faculty salon: how a teacher is hired, in the four steps of the stop's card
 function texCorkboard() {
-  return canvasTex(1024, 512, (g, w, h) => {
-    const r = rng(23);
-    g.fillStyle = '#c59f6f'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2200; i++) { g.fillStyle = r() < 0.5 ? 'rgba(110,70,30,.18)' : 'rgba(255,230,190,.15)'; g.fillRect(r() * w, r() * h, 3, 3); }
-    for (let i = 0; i < 4; i++) {
-      const x = 40 + i * 178, y = 60 + (i % 2) * 26;
-      drawPage(g, x, y, 150, 216, i % 2, r);
-      g.strokeStyle = '#1c7a4f'; g.lineWidth = 3;
-      for (let k = 0; k < 4; k++) { const yy = y + 250 + k * 22; g.beginPath(); g.moveTo(x + 4, yy); g.lineTo(x + 60 + r() * 86, yy + (r() - 0.5) * 6); g.stroke(); }
-    }
-    g.fillStyle = '#17357f'; rrect(g, 760, 150, 228, 190, 6); g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; rrect(g, 770, 160, 208, 170, 3); g.stroke();
-    g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 4); g.font = '600 40px ' + FL;
-    g.fillText('ONE TRUE', 874, 218); g.fillText('QUESTION', 874, 270); track(g, 0);
-  }, { ss: 2 });
+  return canvasTex(1480, 740, (g, w, h) => {
+    const r = rng(23); g.fillStyle = '#c59f6f'; g.fillRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round';
+    for (let i = 0; i < 4200; i++) { g.fillStyle = r() < 0.5 ? 'rgba(110,70,30,.18)' : 'rgba(255,230,190,.15)'; g.fillRect(r() * w, r() * h, 3, 3); }
+    const pin = (x, y) => { g.fillStyle = 'rgba(60,35,15,.3)'; g.beginPath(); g.arc(x + 3, y + 4, 9, 0, TAU); g.fill(); g.fillStyle = '#c2334a'; g.beginPath(); g.arc(x, y, 9, 0, TAU); g.fill(); };
+    const sheet = (x, y, a, b, t, f) => { g.save(); g.translate(x + a / 2, y + b / 2); g.rotate(t); g.fillStyle = 'rgba(60,35,15,.28)'; g.fillRect(-a / 2 + 5, -b / 2 + 7, a, b); g.fillStyle = f || '#fdfbf4'; g.fillRect(-a / 2, -b / 2, a, b); g.translate(-a / 2, -b / 2); };
+    g.fillStyle = '#17357f'; g.fillRect(40, 34, 860, 92); g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 6); g.font = '600 60px ' + FL; g.fillText('HOW WE MEET A TEACHER', 470, 83); track(g, 0);
+    [['Teach', 'a Morning Salon, with real children'], ['Share', 'something you made or studied out of love'], ['Respond', 'to a real piece of student writing']].forEach(([a, b], k) => {
+      sheet(40 + k * 292, 168 + (k % 2) * 14, 272, 520, [-0.012, 0.01, -0.008][k]);
+      g.fillStyle = ['#dcebd2', '#f7e2c4', '#d6e6f2'][k]; g.fillRect(14, 14, 244, 236);
+      if (k === 0) { g.fillStyle = '#b98f5e'; g.beginPath(); g.ellipse(136, 206, 104, 30, 0, 0, TAU); g.fill(); kid(g, 136, 176, 1.75, '#17357f', '#c98f63', '#2b1f1a', [[-24, -50], [24, -50]]); for (const [x, q] of [[48, 0], [224, 1], [94, 2], [180, 4]]) kid(g, x, q > 1 ? 244 : 226, 1.05, ...KIDS[q]); }
+      if (k === 1) { g.fillStyle = '#c7673f'; g.beginPath(); g.moveTo(52, 126); g.bezierCurveTo(56, 210, 86, 220, 108, 220); g.bezierCurveTo(134, 220, 158, 208, 162, 126); g.fill(); g.fillStyle = '#8f4527'; g.beginPath(); g.ellipse(107, 126, 55, 13, 0, 0, TAU); g.fill(); g.strokeStyle = '#f2d9b0'; g.lineWidth = 6; g.beginPath(); for (let x = 60; x <= 156; x += 4) g.lineTo(x, 164 + Math.sin(x * 0.2) * 7); g.stroke();
+        g.strokeStyle = '#17357f'; g.lineWidth = 7; g.fillStyle = '#17357f'; for (const [x, y] of [[182, 116], [224, 104]]) { g.beginPath(); g.ellipse(x, y, 14, 10, -0.4, 0, TAU); g.fill(); g.beginPath(); g.moveTo(x + 11, y - 3); g.lineTo(x + 11, y - 68); g.stroke(); } g.lineWidth = 12; g.beginPath(); g.moveTo(193, 48); g.lineTo(235, 36); g.stroke(); }
+      if (k === 2) { g.save(); g.translate(136, 134); g.rotate(-0.05); g.fillStyle = '#fffdf6'; g.fillRect(-92, -104, 184, 208); g.strokeStyle = '#c9d8ea'; g.lineWidth = 1.5; for (let q = 0; q < 6; q++) { g.beginPath(); g.moveTo(-84, -64 + q * 30); g.lineTo(84, -64 + q * 30); g.stroke(); } g.fillStyle = '#3a3a44'; g.textAlign = 'left'; g.font = 'italic 500 23px ' + FS; ['My dog is old.', 'He sleeps by the', 'door in case I', 'come home.'].forEach((t, q) => g.fillText(t, -80, -74 + q * 30)); g.fillStyle = '#1c7a4f'; g.font = 'italic 600 22px ' + FS; g.fillText('“in case”! Tell me', -80, 62); g.fillText('about those words.', -80, 87); g.restore(); }
+      g.textAlign = 'center'; g.fillStyle = '#c2452f'; g.beginPath(); g.arc(136, 286, 25, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.font = '600 35px ' + FL; g.fillText(k + 1, 136, 288); g.fillStyle = '#17357f'; g.font = '600 52px ' + FS; g.fillText(a, 136, 346);
+      g.fillStyle = '#23232b'; g.font = 'italic 500 31px ' + FS; const L = []; let l = ''; b.split(' ').forEach(q => { const t = l ? l + ' ' + q : q; if (g.measureText(t).width > 236) { L.push(l); l = q; } else l = t; }); L.push(l); L.forEach((t, q) => g.fillText(t, 136, 398 + q * 38)); g.restore(); pin(176 + k * 292, 178 + (k % 2) * 14);
+    });
+    sheet(934, 34, 506, 654, 0, '#17357f'); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; rrect(g, 14, 14, 478, 626, 6); g.stroke(); g.textAlign = 'center'; g.fillStyle = '#fbf8ef'; track(g, 6); g.font = '600 74px ' + FL; g.fillText('ONE TRUE', 253, 88); g.fillText('QUESTION', 253, 160); track(g, 0); g.fillStyle = '#58d69b'; g.fillRect(203, 212, 100, 5);
+    g.fillStyle = '#fbf8ef'; g.font = 'italic 500 44px ' + FS; ['“Tell me one true', 'sentence about a time', 'you failed a student,', 'and what you learned.”'].forEach((t, q) => g.fillText(t, 253, 282 + q * 60)); g.fillStyle = '#f7e27a'; g.font = '500 31px ' + FS; g.fillText('We answer it, too.', 253, 580); g.restore();
+  }, { ss: 1.4 });
 }
 // free walk: the numbered circle that lies on the floor at a stop (a round street plaque), and the green ring
 // around the one the visitor is standing in
@@ -967,4 +972,46 @@ function texTry(k) {
     if (!k) { g.strokeStyle = '#4f8f55'; g.lineWidth = 6; g.beginPath(); g.moveTo(4, -100); g.bezierCurveTo(86, -40, 52, 40, -2, 56); g.bezierCurveTo(-74, 34, -60, -52, 12, -96); g.stroke(); g.beginPath(); g.moveTo(8, -52); g.bezierCurveTo(-8, 0, 8, 50, -6, 108); g.stroke(); g.lineWidth = 4; for (const [p, q] of [[[2, 0], [34, -22]], [[2, 16], [-34, -8]]]) { g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); } }
     else { g.rotate(0.5); g.fillStyle = '#6aa35f'; g.beginPath(); g.moveTo(0, -112); g.bezierCurveTo(72, -56, 66, 44, 0, 92); g.bezierCurveTo(-66, 44, -72, -56, 0, -112); g.fill(); g.fillStyle = 'rgba(242,190,70,.45)'; g.beginPath(); g.moveTo(0, -112); g.bezierCurveTo(72, -56, 66, 44, 0, 92); g.fill(); g.strokeStyle = '#2f6a3c'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -104); g.lineTo(0, 118); g.stroke(); g.lineWidth = 2; for (let i = 0; i < 7; i++) for (const q of [-1, 1]) { const y = 66 - i * 23, l = 40 * Math.sin((i + 1.4) / 8.6 * PI) + 6; g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(q * l * 0.6, y - 9, q * l, y - 24); g.stroke(); } }
     g.restore(); g.fillStyle = '#17357f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 32px ' + FL; g.fillText(k ? 'FOURTH TRY' : 'FIRST TRY', w / 2, 296); }, { ss: 1.6 });
+}
+// the five qualities of the stop's card, one poster each
+function texQuality(i) {
+  return canvasTex(420, 560, (g, w, h) => {
+    const bg = ['#f3d9b1', '#f2c9b8', '#cfe3ee', '#d9e6c8', '#e3d8ec'][i]; g.fillStyle = '#fdfbf4'; g.fillRect(0, 0, w, h); g.fillStyle = bg; g.fillRect(18, 18, w - 36, 392); g.lineCap = g.lineJoin = 'round';
+    const poly = (P, f) => { g.fillStyle = f; g.beginPath(); P.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.fill(); }, line = (P, f, t) => { g.strokeStyle = f; g.lineWidth = t; g.beginPath(); P.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }, disc = (x, y, q, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill(); };
+    if (i === 0) { g.save(); g.translate(150, 262); g.rotate(-0.3); poly([[-9, 0], [-7, -150], [7, -150], [9, 0]], '#c2452f'); poly([[-9, -150], [9, -150], [10, -176], [-10, -176]], '#b9bec6'); g.fillStyle = '#17357f'; g.beginPath(); g.moveTo(-10, -176); g.bezierCurveTo(-20, -204, -4, -214, 2, -232); g.bezierCurveTo(12, -210, 18, -200, 10, -176); g.fill(); g.restore();
+      g.save(); g.translate(270, 262); g.rotate(0.3); poly([[-11, 0], [-11, -170], [11, -170], [11, 0]], '#e0a52c'); poly([[-11, -170], [11, -170], [0, -206]], '#f1dcb4'); poly([[-4, -194], [4, -194], [0, -206]], '#23232b'); g.restore();
+      for (const q of [-1, 1]) { g.fillStyle = '#17357f'; g.beginPath(); g.moveTo(210, 262); g.bezierCurveTo(210 + q * 50, 226, 210 + q * 110, 232, 210 + q * 158, 248); g.lineTo(210 + q * 158, 370); g.bezierCurveTo(210 + q * 110, 354, 210 + q * 50, 350, 210, 384); g.fill(); g.fillStyle = '#fffdf6'; g.beginPath(); g.moveTo(210, 254); g.bezierCurveTo(210 + q * 50, 218, 210 + q * 105, 224, 210 + q * 146, 238); g.lineTo(210 + q * 146, 352); g.bezierCurveTo(210 + q * 105, 338, 210 + q * 50, 334, 210, 368); g.fill(); for (let k = 0; k < 4; k++) line([[210 + q * 30, 262 + k * 22], [210 + q * (118 - k % 2 * 24), 258 + k * 22]], '#b9b2a2', 4); } line([[210, 254], [210, 368]], '#cfc8b6', 3); }
+    if (i === 1) { poly([[108, 214], [262, 214], [248, 348], [122, 348]], '#c2452f'); g.fillStyle = '#7d2a1c'; g.beginPath(); g.ellipse(185, 214, 77, 17, 0, 0, TAU); g.fill(); g.strokeStyle = '#c2452f'; g.lineWidth = 17; g.beginPath(); g.ellipse(268, 274, 32, 36, 0, -1.4, 1.5); g.stroke(); g.fillStyle = '#fbf6e6'; g.beginPath(); g.ellipse(185, 366, 112, 14, 0, 0, TAU); g.fill();
+      for (const x of [150, 184]) { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 9; g.beginPath(); g.moveTo(x, 186); g.bezierCurveTo(x - 24, 164, x + 20, 146, x - 4, 118); g.stroke(); } g.fillStyle = '#fffdf6'; rrect(g, 214, 56, 156, 104, 26); g.fill(); poly([[238, 150], [226, 192], [280, 154]], '#fffdf6'); g.fillStyle = '#c2334a'; g.beginPath(); g.moveTo(292, 138); g.bezierCurveTo(244, 108, 262, 72, 292, 92); g.bezierCurveTo(322, 72, 340, 108, 292, 138); g.fill(); }
+    if (i === 2) { g.fillStyle = '#2f6fa8'; g.fillRect(18, 168, w - 36, 242); poly([[158, 168], [196, 74], [226, 104], [254, 168]], '#ffffff'); poly([[196, 74], [206, 168], [158, 168]], '#dfeaf2'); poly([[100, 168], [312, 168], [336, 232], [272, 340], [222, 388], [160, 334], [88, 240]], '#9cc7e2'); poly([[100, 168], [190, 168], [214, 384], [160, 334], [88, 240]], '#7fb1d3'); line([[18, 168], [402, 168]], '#e9f4fa', 5);
+      line([[318, 336], [366, 386]], '#7a4a24', 20); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(274, 290, 58, 0, TAU); g.fill(); g.strokeStyle = '#17357f'; g.lineWidth = 12; g.stroke(); g.fillStyle = '#17357f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 78px ' + FS; g.fillText('?', 274, 294); }
+    if (i === 3) { poly([[118, 66], [302, 66], [302, 356], [118, 356]], '#fbf6e6'); poly([[134, 82], [286, 82], [286, 356], [134, 356]], '#f7d35c'); poly([[134, 356], [286, 356], [350, 410], [70, 410]], 'rgba(247,211,92,.6)'); poly([[286, 82], [366, 58], [366, 392], [286, 356]], '#17357f'); poly([[300, 104], [352, 90], [352, 204], [300, 206]], '#2a4d9f'); poly([[300, 226], [352, 226], [352, 358], [300, 338]], '#2a4d9f'); disc(302, 226, 0, bg); disc(298, 222, 6, '#d9b44a');
+      kid(g, 208, 352, 2.5, '#1c7a4f', '#c98f63', '#2b1f1a', [[-30, -40], [32, -60]]); }
+    if (i === 4) { disc(152, 214, 106, '#e8a92c'); disc(268, 214, 106, '#2f6fa8'); g.save(); g.beginPath(); g.arc(152, 214, 106, 0, TAU); g.clip(); disc(268, 214, 106, '#1c7a4f'); g.restore(); disc(106, 214, 25, '#fff3c4'); for (let k = 0; k < 10; k++) { const a = k * TAU / 10; line([[106 + Math.cos(a) * 34, 214 + Math.sin(a) * 34], [106 + Math.cos(a) * 45, 214 + Math.sin(a) * 45]], '#fff3c4', 6); } disc(316, 214, 31, '#fff3c4'); disc(330, 204, 27, '#2f6fa8'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 62px ' + FS; g.fillText('&', 210, 216); }
+    g.fillStyle = '#17357f'; g.textAlign = 'center'; g.textBaseline = 'middle'; const T = [['Makers', 'and learners'], ['Truth-tellers', 'with warmth'], ['Iceberg-', 'readers'], ['Hosts'], ['People who can', 'hold two ideas']][i]; T.forEach((t, k) => { fit(g, t, 372, 600, 54, FS); g.fillText(t, w / 2, 486 + (k - (T.length - 1) / 2) * 56); });
+  }, { ss: 1.4 });
+}
+// the teachers, drawn by their students
+function texMyTeacher(i) {
+  return canvasTex(330, 430, (g, w, h) => {
+    const [line, coat, skin, hair, sky] = [['She waits while I think.', '#7a4f9c', '#e3b08a', '#a8642c', '#dcebf5'], ['He asks good questions.', '#2f8f57', '#8d5a3b', '#1f1815', '#fbeec6'], ['She says sorry, too.', '#c2452f', '#c98f63', '#2b1f1a', '#e4f0da'], ['He sings when we clean up.', '#2f6fa8', '#f0c9a4', '#6d6a66', '#f8dfd6']][i], r = rng(700 + i);
+    g.fillStyle = '#fdfbf4'; g.fillRect(0, 0, w, h); g.lineCap = 'round'; g.strokeStyle = sky; g.lineWidth = 13; for (let k = 0; k < 24; k++) { g.beginPath(); g.moveTo(18 + r() * 14, 24 + k * 12); g.lineTo(w - 18 - r() * 14, 22 + k * 12 + r() * 6); g.stroke(); } g.strokeStyle = '#7dbb63'; g.lineWidth = 6; for (let k = 0; k < 44; k++) { const x = 16 + k * 6.9; g.beginPath(); g.moveTo(x, 324); g.lineTo(x + r() * 8 - 4, 296 + r() * 10); g.stroke(); }
+    const child = [[70, 1], [262, 0], [70, 4], [262, 2]][i]; kid(g, i % 2 ? 128 : 202, 318, 3.5, coat, skin, hair, [[[-22, -20], [21, -24]], [[-20, -24], [23, -62]], [[-26, -30], [18, -40]], [[-24, -62], [24, -62]]][i]); kid(g, child[0], 320, 1.75, ...KIDS[child[1]], i === 3 ? [[-20, -62], [20, -62]] : null);
+    if (i === 1) { g.fillStyle = '#17357f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 70px ' + FS; g.fillText('?', 238, 90); } if (i === 3) { g.strokeStyle = g.fillStyle = '#c2334a'; g.lineWidth = 5; for (const [x, y] of [[214, 74], [262, 116], [44, 80]]) { g.beginPath(); g.ellipse(x, y, 9, 7, -0.4, 0, TAU); g.fill(); g.beginPath(); g.moveTo(x + 8, y - 2); g.lineTo(x + 8, y - 36); g.lineTo(x + 20, y - 28); g.stroke(); } } if (i === 0) { g.fillStyle = '#fff'; for (const [x, y, q] of [[88, 170, 6], [82, 146, 10], [74, 98, 30]]) { g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill(); } g.fillStyle = '#8a93a8'; for (const q of [-12, 0, 12]) { g.beginPath(); g.arc(74 + q, 98, 3.6, 0, TAU); g.fill(); } } if (i === 2) { g.fillStyle = '#c2334a'; g.beginPath(); g.moveTo(90, 122); g.bezierCurveTo(46, 92, 62, 56, 90, 78); g.bezierCurveTo(118, 56, 134, 92, 90, 122); g.fill(); }
+    g.fillStyle = '#23232b'; g.textAlign = 'center'; g.textBaseline = 'middle'; fit(g, line, 300, 'italic 500', 34, FS); g.fillText(line, w / 2, 378);
+  }, { ss: 1.6 });
+}
+// Rabbi Hanina, Ta'anit 7a
+function texMostOfAll() {
+  return canvasTex(760, 640, (g, w, h) => {
+    g.fillStyle = '#fdf9ee'; g.fillRect(0, 0, w, h); g.strokeStyle = '#17357f'; g.lineWidth = 6; g.strokeRect(20, 20, w - 40, h - 40); g.lineWidth = 2; g.strokeRect(32, 32, w - 64, h - 64); g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; g.fillStyle = '#17357f';
+    ['הַרְבֵּה לָמַדְתִּי מֵרַבּוֹתַי,', 'וּמֵחֲבֵרַי יוֹתֵר מֵרַבּוֹתַי,'].forEach((t, k) => { fit(g, t, 640, 700, 60, FH); g.fillText(t, w / 2, 112 + k * 88); }); g.fillStyle = '#1c7a4f'; fit(g, 'וּמִתַּלְמִידַי יוֹתֵר מִכֻּלָּן', 660, 700, 72, FH); g.fillText('וּמִתַּלְמִידַי יוֹתֵר מִכֻּלָּן', w / 2, 294); g.direction = 'ltr';
+    g.fillStyle = '#c99a3c'; g.fillRect(w / 2 - 60, 362, 120, 4); g.fillStyle = '#23232b'; g.font = 'italic 500 37px ' + FS; ['I have learned much from my teachers,', 'more from my friends,', 'and most of all from my students.'].forEach((t, k) => g.fillText(t, w / 2, 412 + k * 47)); g.fillStyle = '#7a705c'; g.font = '500 27px ' + FS; g.fillText('Rabbi Hanina, Ta’anit 7a', w / 2, 566);
+  }, { ss: 1.5 });
+}
+function texQuilt() {
+  return canvasTex(480, 480, (g, w) => { const F = ['#17357f', '#c2452f', '#e0a52c', '#1c7a4f', '#7a4f9c', '#2f8f9f'], tri = (a, b, c, f) => { g.fillStyle = f; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.fill(); }; g.fillStyle = '#17357f'; g.fillRect(0, 0, w, w);
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const x = 24 + a * 144, y = 24 + b * 144, f = F[(a * 2 + b * 3 + 1) % 6], e = F[(a + b * 2 + 3) % 6], s = 48; g.fillStyle = '#f6ecd6'; g.fillRect(x + 2, y + 2, 140, 140); const X = k => x + k * s, Y = k => y + k * s; g.fillStyle = f; g.fillRect(X(1), Y(1), s, s); for (const [p, q, k] of [[1, 0, 0], [2, 1, 1], [1, 2, 2], [0, 1, 3]]) { const P = [[X(p), Y(q)], [X(p + 1), Y(q)], [X(p + 1), Y(q + 1)], [X(p), Y(q + 1)]], c = [X(p) + s / 2, Y(q) + s / 2]; tri(P[(k + 3) % 4], P[k], c, e); tri(P[(k + 1) % 4], P[(k + 2) % 4], c, e); } }
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.5; g.setLineDash([5, 5]); for (let k = 0; k <= 9; k++) { g.beginPath(); g.moveTo(24 + k * 48, 24); g.lineTo(24 + k * 48, 456); g.moveTo(24, 24 + k * 48); g.lineTo(456, 24 + k * 48); g.stroke(); } g.setLineDash([]);
+  }, { ss: 1.3 });
 }
