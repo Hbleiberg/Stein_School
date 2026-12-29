@@ -204,25 +204,58 @@ function drawPage(g, x, y, w, h, stage, r) {
   g.fillStyle = '#c2452f'; g.beginPath(); g.arc(x + w / 2, y + 7, 5, 0, TAU); g.fill();
 }
 // the drafts wall: each child's work from first draft to final piece
+// Eight pieces of writing on their way: [first draft, revision, final piece, the word struck from the first two, what is
+// drawn on the last, the reader's question in the margin]
+const DRAFTS = [
+  ['My dog is nice.', 'My dog is always waiting.', 'My dog waits by the door before the bus comes.', ['nice', 'always'], 'dog', 'nice how?'],
+  ['The rose is pretty.', 'The rose is very red inside.', 'The rose is darker where the petals hold on to each other.', ['pretty', 'very'], 'rose', 'look again'],
+  ['הַיָּם גָּדוֹל.', 'הַיָּם כָּחֹל וְגָדוֹל.', 'הַיָּם לוֹחֵשׁ לִי בַּלַּיְלָה.', ['גָּדוֹל', 'וְגָדוֹל'], 'sea', 'מָה הוּא אוֹמֵר?'],
+  ['It was raining a lot.', 'It rained and I got really wet.', 'The rain came sideways and my left sock knew first.', ['a lot', 'really'], 'rain', 'where were you?'],
+  ['I like Shabbat.', 'On Shabbat we sing nice songs.', 'On Shabbat my grandfather sings the wrong tune on purpose.', ['like', 'nice'], 'candles', 'who is singing?'],
+  ['I was scared.', 'I was so scared on the diving board.', 'I climbed back down the diving board and nobody laughed.', ['scared', 'so'], 'board', 'what happened?'],
+  ['סָבְתָא טוֹבָה.', 'סָבְתָא שֶׁלִּי טוֹבָה וְאוֹפָה.', 'סָבְתָא שָׁרָה כְּשֶׁהִיא אוֹפָה חַלָּה.', ['טוֹבָה', 'טוֹבָה'], 'challah', 'מָה הִיא עוֹשָׂה?'],
+  ['My brother is annoying.', 'My brother is loud all the time.', 'My brother hums when he thinks no one is home.', ['annoying', 'all the time'], 'notes', 'when?']];
+const isHe = t => /[א-ת]/.test(t);
+// words set line by line in a box w wide; a word (or run of words) in struck gets a red line through it. Returns the last baseline.
+function writeLines(g, text, x, y, w, px, struck, color, floor) {
+  const he = isHe(text); g.textAlign = he ? 'right' : 'left'; g.direction = he ? 'rtl' : 'ltr'; g.textBaseline = 'alphabetic';
+  let L; do { g.font = (he ? '500 ' : 'italic 500 ') + px + 'px ' + (he ? FH : FS); L = []; let l = ''; text.split(' ').forEach(q => { const t = l ? l + ' ' + q : q; if (l && g.measureText(t).width > w) { L.push(l); l = q; } else l = t; }); L.push(l); } while (floor && y + (L.length - 1) * px * 1.3 > floor && --px > 10);   // small enough to end above floor
+  L.forEach((t, i) => { const by = y + i * px * 1.3, x0 = he ? x + w : x; g.fillStyle = color || '#3a3a44'; g.fillText(t, x0, by);
+    const k = struck ? t.indexOf(struck) : -1; if (k >= 0) { const a = g.measureText(t.slice(0, k)).width, b = g.measureText(struck).width, s = he ? -1 : 1; g.strokeStyle = '#c23a33'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + s * (a - 2), by - px * 0.22); g.lineTo(x0 + s * (a + b + 2), by - px * 0.34); g.stroke(); } });
+  g.direction = 'ltr';
+  return y + (L.length - 1) * px * 1.3;
+}
+// the little picture on a final piece, centred on (x, y), about 60 across
+function drawVignette(g, kind, x, y) {
+  const dot = (a, b, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x + a, y + b, r, 0, TAU); g.fill(); }, line = (P, f, t) => { g.strokeStyle = f; g.lineWidth = t; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(x + p[0], y + p[1]) : g.moveTo(x + p[0], y + p[1])); g.stroke(); }, oval = (a, b, c, d, f, t) => { g.fillStyle = f; g.beginPath(); g.ellipse(x + a, y + b, c, d, t || 0, 0, TAU); g.fill(); };
+  g.lineCap = g.lineJoin = 'round';
+  if (kind === 'dog') { g.fillStyle = '#17357f'; g.fillRect(x + 14, y - 26, 24, 46); dot(33, -2, 2, '#f2b33d'); oval(-12, 8, 15, 10, '#9a6a3c'); dot(-26, -5, 8, '#9a6a3c'); oval(-31, -6, 3, 7, '#6b4226', 0.4); line([[-20, 14], [-20, 20]], '#9a6a3c', 4); line([[-5, 14], [-5, 20]], '#9a6a3c', 4); line([[3, 4], [9, -5]], '#9a6a3c', 4); }
+  else if (kind === 'rose') { line([[0, 24], [0, 0]], '#2f7a4d', 4); oval(8, 14, 9, 4, '#2f7a4d', -0.5); dot(0, -8, 17, '#c2334a'); dot(1, -9, 11, '#de5566'); dot(-1, -8, 6, '#8f1d33'); }
+  else if (kind === 'sea') { g.fillStyle = '#17357f'; g.fillRect(x - 38, y - 26, 76, 48); dot(18, -13, 7, '#f6e7b4'); for (let k = 0; k < 3; k++) line(Array.from({ length: 12 }, (_, i) => [-34 + i * 6.2, 4 + k * 7 + Math.sin(i * 1.6 + k) * 2.5]), '#8cc9ee', 2.5); }
+  else if (kind === 'rain') { for (let k = 0; k < 9; k++) line([[-36 + (k * 17) % 70, -24 + (k * 11) % 34], [-26 + (k * 17) % 70, -20 + (k * 11) % 34]], '#5aa6e0', 2.5); line([[2, -4], [2, 14], [18, 17]], '#d9574a', 10); line([[-2, 0], [6, 0]], '#fff', 2.5); }
+  else if (kind === 'candles') { for (const s of [-1, 1]) { g.fillStyle = '#e9e2cf'; g.fillRect(x + s * 14 - 4, y - 10, 8, 26); g.fillStyle = '#c9952c'; g.fillRect(x + s * 14 - 8, y + 16, 16, 6); oval(s * 14, -18, 4, 8, '#f2a53d'); } }
+  else if (kind === 'board') { g.fillStyle = '#7fb6de'; g.fillRect(x - 38, y + 10, 76, 13); line([[24, 20], [24, -20], [-12, -20]], '#5b5f6b', 5); dot(-6, -36, 4.5, '#c98f6b'); line([[-6, -31], [-6, -23]], '#d9574a', 5); }
+  else if (kind === 'challah') { oval(0, 14, 36, 6, '#d8cbb0'); for (let k = 0; k < 5; k++) oval(-24 + k * 12, 2 - (k % 2) * 3, 11, 13 - Math.abs(k - 2) * 2, k % 2 ? '#c98a43' : '#b5762f', k % 2 ? 0.6 : -0.6); }
+  else { for (const [a, b, f] of [[-22, 6, '#2f8f57'], [2, -4, '#d9574a'], [24, 8, '#17357f']]) { oval(a, b, 7, 5, f, -0.3); line([[a + 6, b - 2], [a + 6, b - 24], [a + 14, b - 19]], f, 3); } }
+}
 function texDraftWall() {
   return canvasTex(2048, 512, (g, w, h) => {
     const r = rng(41);
     g.fillStyle = '#c8a678'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 2600; i++) { g.fillStyle = r() < 0.5 ? 'rgba(120,80,40,.16)' : 'rgba(255,235,200,.14)'; g.fillRect(r() * w, r() * h, 3, 3); }
-    g.fillStyle = '#17357f'; g.fillRect(0, 0, w, 70);
-    g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 7); g.font = '600 40px ' + FL;
-    g.fillText('FIRST DRAFT   →   REVISION   →   FINAL PIECE', w / 2, 37); track(g, 0);
-    const groups = 5, gw = w / groups;
-    for (let k = 0; k < groups; k++) {
-      const gx = k * gw + 32, pw = 104, ph = 150;
-      for (let row = 0; row < 2; row++) for (let s = 0; s < 3; s++) {
-        const x = gx + s * (pw + 18), y = 96 + row * (ph + 38);
-        drawPage(g, x, y, pw, ph, s, r);
-        if (s < 2) { g.strokeStyle = '#3d3020'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + pw + 3, y + ph / 2); g.lineTo(x + pw + 15, y + ph / 2); g.stroke(); }
-      }
-      g.fillStyle = CRAYON[k % CRAYON.length]; g.fillRect(gx, 474, 3 * 104 + 36, 12);
-    }
-  });
+    g.fillStyle = '#17357f'; g.fillRect(0, 0, w, 62);
+    g.fillStyle = '#fbf8ef'; g.textAlign = 'center'; g.textBaseline = 'middle'; track(g, 7); g.font = '600 38px ' + FL;
+    g.fillText('FIRST DRAFT   →   REVISION   →   FINAL PIECE', w / 2, 33); track(g, 0);
+    const page = (x, y, pw, ph, a, f, draw) => { g.save(); g.translate(x + pw / 2, y + ph / 2); g.rotate(a); g.fillStyle = 'rgba(60,40,10,.25)'; g.fillRect(-pw / 2 + 4, -ph / 2 + 5, pw, ph); g.fillStyle = f; g.fillRect(-pw / 2, -ph / 2, pw, ph); g.translate(-pw / 2, -ph / 2); draw(); g.fillStyle = '#c2452f'; g.beginPath(); g.arc(pw / 2, 6, 4.5, 0, TAU); g.fill(); g.restore(); };
+    const rule = (pw, ph) => { g.fillStyle = 'rgba(70,120,190,.28)'; for (let q = 30; q < ph - 6; q += 18) g.fillRect(6, q, pw - 12, 1.2); };
+    DRAFTS.forEach((d, i) => {
+      const x = 22 + (i % 4) * 508, y = 74 + (i >> 2) * 218, col = CRAYON[(i * 3 + 1) % CRAYON.length], he = isHe(d[0]), tilt = () => (r() - 0.5) * 0.05;
+      page(x, y + 8, 134, 178, tilt(), '#f7f2e4', () => { rule(134, 178); const e = writeLines(g, d[0], 12, 45, 110, 22, d[3][0]); writeLines(g, d[5], 16, Math.min(e + 52, 152), 108, 17, null, '#2b62b8'); });
+      page(x + 152, y + 8, 134, 178, tilt(), '#faf6ea', () => { rule(134, 178); writeLines(g, d[1], 12, 45, 110, 21, d[3][1]); });
+      for (const q of [139, 291]) { g.strokeStyle = '#3d3020'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + q, y + 97); g.lineTo(x + q + 9, y + 97); g.stroke(); g.fillStyle = '#3d3020'; g.beginPath(); g.moveTo(x + q + 13, y + 97); g.lineTo(x + q + 6, y + 91); g.lineTo(x + q + 6, y + 103); g.fill(); }
+      page(x + 306, y, 180, 200, 0, col, () => { g.fillStyle = '#fffdf7'; g.fillRect(8, 8, 164, 184); drawVignette(g, d[4], 90, 52); writeLines(g, d[2], 18, 108, 146, he ? 26 : 23, null, '#23232b', 184); });
+    });
+  }, { ss: 1.75 });
 }
 // documentation panels: photographs, transcribed conversations, teacher observations
 function texDoc(seed, heading) {
@@ -262,18 +295,51 @@ function texIceberg() {
     g.font = 'italic 400 27px ' + FS; g.fillStyle = '#dbe8f7'; g.fillText('curiosity · intuition · questions not yet asked', w / 2, h - 46);
   }, { ss: 2 });
 }
+// each letter with a word that begins with it, and the thing itself; vav is for vered, the rose
+const ALEFBET = [['אוֹר', 'light'], ['בַּיִת', 'house'], ['גֶּשֶׁם', 'rain'], ['דָּג', 'fish'], ['הַר', 'hill'], ['וֶרֶד', 'rose'], ['זַיִת', 'olive'], ['חַלּוֹן', 'window'], ['טִפָּה', 'drop'], ['יָם', 'sea'], ['כּוֹכָב', 'star'],
+  ['לֵב', 'heart'], ['מַפְתֵּחַ', 'key'], ['נֵר', 'candle'], ['סֵפֶר', 'book'], ['עֵץ', 'tree'], ['פֶּרַח', 'flower'], ['צִפּוֹר', 'bird'], ['קֶשֶׁת', 'bow'], ['רִמּוֹן', 'pom'], ['שֶׁמֶשׁ', 'sun'], ['תַּפּוּחַ', 'apple']];
+function drawSmall(g, k, x, y) {   // about 34 across
+  const dot = (a, b, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x + a, y + b, r, 0, TAU); g.fill(); }, oval = (a, b, c, d, f, t) => { g.fillStyle = f; g.beginPath(); g.ellipse(x + a, y + b, c, d, t || 0, 0, TAU); g.fill(); }, rect = (a, b, c, d, f) => { g.fillStyle = f; g.fillRect(x + a, y + b, c, d); };
+  const poly = (P, f) => { g.fillStyle = f; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(x + p[0], y + p[1]) : g.moveTo(x + p[0], y + p[1])); g.fill(); }, line = (P, f, t) => { g.strokeStyle = f; g.lineWidth = t; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(x + p[0], y + p[1]) : g.moveTo(x + p[0], y + p[1])); g.stroke(); };
+  const rays = (n, a, b, f, t) => { for (let i = 0; i < n; i++) { const q = i / n * TAU; line([[Math.cos(q) * a, Math.sin(q) * a], [Math.cos(q) * b, Math.sin(q) * b]], f, t); } };
+  g.lineCap = g.lineJoin = 'round';
+  if (k === 'light') { dot(0, -3, 9, '#f2b33d'); rect(-4, 6, 8, 6, '#6e727c'); rays(8, 12, 16, '#f2b33d', 2); }
+  else if (k === 'house') { rect(-11, -3, 22, 16, '#c7673f'); poly([[-15, -3], [0, -16], [15, -3]], '#7a3b2a'); rect(-3, 4, 6, 9, '#fbf6e6'); }
+  else if (k === 'rain') { oval(-5, -6, 9, 6, '#9fb4c6'); oval(5, -7, 10, 7, '#9fb4c6'); for (const a of [-8, 0, 8]) line([[a, 3], [a - 3, 12]], '#3d8fd1', 2.5); }
+  else if (k === 'fish') { oval(-2, 0, 12, 7, '#ef8a3c'); poly([[8, 0], [17, -7], [17, 7]], '#ef8a3c'); dot(-8, -2, 1.6, '#23232b'); }
+  else if (k === 'hill') { poly([[-17, 12], [-4, -13], [9, 12]], '#6e8f5a'); poly([[-2, 12], [8, -4], [17, 12]], '#4c6b3a'); poly([[-8, -5], [-4, -13], [0, -5]], '#fff'); }
+  else if (k === 'rose') { line([[0, 15], [0, 0]], '#2f7a4d', 2.5); oval(5, 9, 5, 2.5, '#2f7a4d', -0.5); dot(0, -5, 10, '#c2334a'); dot(0, -5, 6, '#de5566'); dot(0, -5, 3, '#8f1d33'); }
+  else if (k === 'olive') { line([[-13, 10], [12, -10]], '#6b5137', 2); for (const [a, b] of [[-6, -2], [3, -9], [2, 8], [10, 1]]) oval(a, b, 6, 2.6, '#6a8f4f', 0.7); oval(-3, 9, 4, 5, '#5c6b2f'); }
+  else if (k === 'window') { rect(-11, -14, 22, 27, '#7a5134'); for (const a of [-8, 1]) for (const b of [-11, 1]) rect(a, b, 7, 9, '#a9d5ee'); }
+  else if (k === 'drop') { poly([[0, -15], [9, 3], [-9, 3]], '#3d8fd1'); dot(0, 4, 9.2, '#3d8fd1'); dot(-3, 4, 2.4, '#cfe6f4'); }
+  else if (k === 'sea') { for (const b of [-7, 1, 9]) line(Array.from({ length: 12 }, (_, i) => [-16 + i * 2.9, b + Math.sin(i * 1.3) * 2.6]), '#1f6fb5', 3); }
+  else if (k === 'star') poly(Array.from({ length: 10 }, (_, i) => { const a = i / 10 * TAU - HP, q = i % 2 ? 6 : 15; return [Math.cos(a) * q, Math.sin(a) * q]; }), '#e0a52a');
+  else if (k === 'heart') { dot(-6, -4, 7, '#d9412f'); dot(6, -4, 7, '#d9412f'); poly([[-12.5, -1], [12.5, -1], [0, 14]], '#d9412f'); }
+  else if (k === 'key') { g.strokeStyle = '#c9952c'; g.lineWidth = 3.5; g.beginPath(); g.arc(x - 9, y, 6, 0, TAU); g.stroke(); line([[-3, 0], [15, 0], [15, 6]], '#c9952c', 3.5); line([[9, 0], [9, 5]], '#c9952c', 3.5); }
+  else if (k === 'candle') { rect(-4, -3, 8, 15, '#e9e2cf'); oval(0, -9, 3.5, 6, '#f2a53d'); rect(-8, 12, 16, 3, '#c9952c'); }
+  else if (k === 'book') { poly([[0, -8], [-16, -11], [-16, 9], [0, 12]], '#fbf6e6'); poly([[0, -8], [16, -11], [16, 9], [0, 12]], '#efe6cf'); line([[-16, -11], [0, -8], [16, -11], [16, 9], [0, 12], [-16, 9], [-16, -11]], '#17357f', 2); line([[0, -8], [0, 12]], '#17357f', 2); }
+  else if (k === 'tree') { rect(-2.5, 3, 5, 12, '#7a5134'); dot(0, -5, 11, '#3f7d46'); }
+  else if (k === 'flower') { for (let i = 0; i < 6; i++) dot(Math.cos(i / 6 * TAU) * 8, Math.sin(i / 6 * TAU) * 8, 5, '#9b6cc9'); dot(0, 0, 4.5, '#f2b33d'); }
+  else if (k === 'bird') { oval(0, 1, 11, 7, '#3d8fd1'); dot(-9, -5, 5, '#3d8fd1'); poly([[-13, -6], [-19, -4], [-13, -3]], '#f2b33d'); poly([[9, 0], [18, -6], [16, 4]], '#25406e'); oval(2, 0, 6, 3.5, '#25406e', 0.3); }
+  else if (k === 'bow') { ['#d9412f', '#f2b33d', '#2f8f57', '#1f6fb5'].forEach((f, i) => { g.strokeStyle = f; g.lineWidth = 3; g.beginPath(); g.arc(x, y + 9, 16 - i * 3.2, PI, TAU); g.stroke(); }); }
+  else if (k === 'pom') { dot(0, 2, 11, '#b5284a'); poly([[-4, -8], [-5, -15], [0, -11], [5, -15], [4, -8]], '#b5284a'); for (const [a, b] of [[-3, 1], [2, 4], [3, -1]]) dot(a, b, 1.6, '#f3a5b5'); }
+  else if (k === 'sun') { dot(0, 0, 8.5, '#f2b33d'); rays(10, 11, 16, '#ef8a3c', 2.6); }
+  else { dot(-4, 2, 9, '#d9412f'); dot(4, 2, 9, '#d9412f'); line([[0, -6], [2, -14]], '#6b5137', 2.4); oval(7, -11, 5, 2.4, '#2f8f57', -0.4); }
+}
 function texAlefBet() {
   const letters = 'אבגדהוזחטיכלמנסעפצקרשת';
   return canvasTex(2048, 128, (g, w, h) => {
     g.fillStyle = WALLCSS; g.fillRect(0, 0, w, h);
     const n = letters.length, cw = w / n;
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 82px ' + FH;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let i = 0; i < n; i++) {
-      const x = w - (i + 0.5) * cw; // right to left
-      g.fillStyle = ['#17357f', '#1c7a4f', '#b23e38', '#c9902a'][i % 4]; rrect(g, x - cw * 0.43, 10, cw * 0.86, h - 20, 8); g.fill();
-      g.fillStyle = '#fbf8ef'; g.fillText(letters[i], x, h / 2 + 6);
+      const x = w - (i + 0.5) * cw, col = ['#17357f', '#1c7a4f', '#b23e38', '#a9741a'][i % 4]; // right to left
+      g.fillStyle = col; rrect(g, x - cw * 0.45, 3, cw * 0.9, h - 6, 8); g.fill();
+      g.fillStyle = '#fbf6e6'; rrect(g, x - cw * 0.45 + 4, 70, cw * 0.9 - 8, h - 77, 5); g.fill();
+      g.fillStyle = '#fbf8ef'; g.font = '700 66px ' + FH; g.fillText(letters[i], x, 41);
+      drawSmall(g, ALEFBET[i][1], x + 21, 96); g.textAlign = 'center'; g.fillStyle = col; fit(g, ALEFBET[i][0], 35, 700, 22, FH); g.fillText(ALEFBET[i][0], x - 18, 97);
     }
-  });
+  }, { ss: 1.75 });
 }
 function texMiddot() {
   return canvasTex(1024, 512, (g, w, h) => {
@@ -602,4 +668,50 @@ function texWeaving() {
       if (y < top + 26 && x > w * 0.62 - (top + 26 - y) * 5) continue; g.fillStyle = K[c]; g.fillRect(x, y - 6, 9.4, 5.4); if (r() < 0.3) { g.fillStyle = 'rgba(0,0,0,.09)'; g.fillRect(x, y - 6, 9.4, 5.4); }
     }
   }, { ss: 1.3 });
+}
+
+// what the class has noticed, on cards under three headings (the stop's own words: saw, felt, knows; in Hebrew the past tense is the same for every child)
+function texNoticed() {
+  const COL = [['I SAW', 'רָאִיתִי', '#1f5fa8', ['frost on the gate', 'a bee inside the bell', 'two shoes, one lace', 'the moon at lunch', 'her hands, shaking']], ['I FELT', 'הִרְגַּשְׁתִּי', '#b23e38', ['my tooth move', 'left out, then not', 'the drum in my ribs', 'cold soup', 'brave for a minute']], ['I KNEW', 'יָדַעְתִּי', '#1c7a4f', ['which stair creaks', 'how Bubbe says my name', 'the smell before rain', 'when he is pretending', 'where the cat hides']]];
+  return canvasTex(1104, 330, (g, w, h) => {
+    const r = rng(33), P = ['#fdf3c4', '#dcebf5', '#f9dcd4', '#dff0d8']; g.fillStyle = '#f4ecd8'; g.fillRect(0, 0, w, h);
+    COL.forEach(([en, he, f, C2], i) => {
+      const x = 10 + i * 365, cw = 354; g.fillStyle = f; rrect(g, x, 10, cw, 58, 6); g.fill(); g.fillStyle = '#fffaf0'; g.textBaseline = 'middle'; g.textAlign = 'left'; track(g, 3); g.font = '600 38px ' + FL; g.fillText(en, x + 18, 41); track(g, 0); g.textAlign = 'right'; g.font = '700 34px ' + FH; g.fillText(he, x + cw - 16, 39);
+      C2.forEach((t, k) => { g.save(); g.translate(x + (k < 4 ? 90 + (k % 2) * 176 : cw / 2), 112 + (k >> 1) * 82); g.rotate((r() - 0.5) * 0.06); g.fillStyle = 'rgba(60,40,10,.2)'; g.fillRect(-79, -29, 164, 66); g.fillStyle = P[(k + i) % 4]; g.fillRect(-82, -33, 164, 66); g.fillStyle = '#2b2b33'; g.textAlign = 'center'; g.font = 'italic 500 25px ' + FS;
+        const W = t.split(' '); let a = '', n = 0; while (n < W.length && g.measureText(a + W[n]).width < 140) a += W[n++] + ' '; const b = W.slice(n).join(' '); if (b) { g.fillText(a.trim(), 0, -13); g.fillText(b, 0, 15); } else g.fillText(a.trim(), 0, 1); g.restore(); });
+    });
+  }, { ss: 1.6 });
+}
+// Stein's sentence, set in a ring as she had it printed, round the flower itself
+function texRoseRing() {
+  return canvasTex(360, 460, (g, w, h) => {
+    g.fillStyle = '#fbf5e8'; g.fillRect(0, 0, w, h); g.save(); g.translate(w / 2, 196); g.fillStyle = '#8c2f39'; g.font = '600 31px ' + FL; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const t = 'ROSE IS A ROSE IS A ROSE IS A ROSE · ', W = [...t].map(c => g.measureText(c).width + 2.2), sum = W.reduce((a, b) => a + b); let q = 0;
+    [...t].forEach((c, i) => { g.save(); g.rotate((q + W[i] / 2) / sum * TAU); g.fillText(c, 0, -138); g.restore(); q += W[i]; }); g.restore();
+    g.save(); g.translate(w / 2, 200); g.scale(3.1, 3.1); drawVignette(g, 'rose', 0, 0); g.restore();
+    g.fillStyle = '#17357f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 46px ' + FH; g.fillText('וֶרֶד', w / 2, 386); g.font = 'italic 500 24px ' + FS; g.fillText('Look again.', w / 2, 428);
+  }, { ss: 1.5 });
+}
+// the covers of books made in this room, side by side as they stand on one ledge (n = 0 or 1); clear between them
+const PUBLISHED = [['The Day the Bus Was Late', 'What the Rain Knew', 'סָבְתָא אוֹפָה', 'Twelve Snails', 'How to Lose a Tooth', 'My Brother Hums'], ['A Door in the Fence', 'הַיָּם שֶׁלִּי', 'Left Sock', 'Zaydie Sings', 'The Quiet Dog', 'Nobody Laughed']];
+function texPublished(n) {
+  const V = [['board', 'rain', 'challah', 'rose', 'notes', 'dog'], ['rose', 'sea', 'rain', 'candles', 'dog', 'board']][n], K = [['#d9574a', '#25406e'], ['#cfe3f2', '#25406e'], ['#f2b33d', '#5a2a22'], ['#dcebc8', '#2a6a4a'], ['#f3d9c8', '#8c2f39'], ['#fbf5e6', '#17357f']];
+  return canvasTex(1440, 105, (g, w, h) => {
+    PUBLISHED[n].forEach((t, i) => { const x = i * 240 + 82, [bg, ink] = K[(i + n * 2) % 6]; g.fillStyle = i % 6 === 0 && !n ? '#f6cdbf' : bg === '#d9574a' ? '#f6cdbf' : bg; g.fillRect(x, 0, 76, h); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(isHe(t) ? x + 72 : x, 0, 4, h); g.save(); g.translate(x + 39, 72); g.scale(0.78, 0.78); drawVignette(g, V[i], 0, 0); g.restore();
+      const he = isHe(t); g.fillStyle = ink; g.font = '600 ' + (he ? 16 : 14.5) + 'px ' + (he ? FH : FL); g.textAlign = 'center'; g.textBaseline = 'middle'; const Q = t.split(' '), L = ['']; Q.forEach(q => { const a = (L[L.length - 1] + ' ' + q).trim(); if (g.measureText(a).width > 64) L.push(q); else L[L.length - 1] = a; }); L.forEach((l, k) => g.fillText(l, x + 40, 11 + k * 14)); });
+  }, { ss: 2 });
+}
+// four writers' pages on one table, seen from above; clear between them. Each page faces its own chair.
+function texTablePages(n) {
+  return canvasTex(500, 480, (g, w, h) => {
+    const r = rng(500 + n);
+    for (let i = 0; i < 4; i++) { const d = DRAFTS[(i * 3 + n) % 8]; g.save(); g.translate(w / 2 + (i % 2 ? 1 : -1) * 120, i > 1 ? 368 : 112); g.rotate((i > 1 ? 0 : PI) + (r() - 0.5) * 0.3);
+      g.fillStyle = 'rgba(50,30,10,.18)'; g.fillRect(-41, -53, 86, 112); g.fillStyle = i === n % 4 ? '#fdf3c4' : '#fffdf6'; g.fillRect(-43, -56, 86, 112); g.fillStyle = 'rgba(70,120,190,.35)'; for (let q = -40; q < 52; q += 11) g.fillRect(-39, q, 78, 1);
+      writeLines(g, d[(i + n) % 2], -36, -28, 72, 14, d[3][(i + n) % 2]); g.restore(); }
+  }, { ss: 1.6 });
+}
+// the page in the typewriter
+function texTyped() {
+  return canvasTex(176, 208, (g, w, h) => { g.fillStyle = '#fbf8ee'; g.fillRect(0, 0, w, h); g.fillStyle = '#2b2b30'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = '13px "Courier New",Courier,monospace';
+    ['All you have to do', 'is write one true', 'sentence.', '', 'The rain came', 'sideways and my', 'left sock knew'].forEach((t, i) => g.fillText(t, 18, 34 + i * 23)); }, { ss: 1.6 });
 }

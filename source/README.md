@@ -114,6 +114,9 @@ Thirteen dedication plates, each reading "In honor of" over a name.
 - **The atelier** (`heart()` and `materialsTrim()`): `MATERIALS` are the signs over the cases and `KINDS` what each case
   holds; `bin`, `pot` and `brush` in `03-fittings.js` fill every shelf of bins in the building and have their own random
   numbers (`BINR`). `sevenDays` is the clay, `partedSea` the film set, `texStudio` the children's pictures.
+- **The writing workshop** (`eastClass()`): the children's sentences are `DRAFTS` in `02-art.js` (first draft, revision, final
+  piece), and they fill both the board and the pages on the tables. `ALEFBET` holds the frieze's words, `texNoticed` the
+  cards on the west wall, `PUBLISHED` the titles on the ledges. `writeLines` sets English and Hebrew, each its own way.
 - **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
 
 ## Build

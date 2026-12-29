@@ -387,11 +387,22 @@ function framed(tex, x, y, z, w, h, ry, o) {
   return tq(tex, x + nx * 0.044, y, z + nz * 0.044, w, h, ry);
 }
 function typewriter(x, y, z, ry) {
-  const L = at(x, z, ry);
-  box(x, y, z, 0.36, 0.09, 0.32, 0x23262d, ry);
-  let p = L(0, 0.1); box(p[0], y + 0.09, p[1], 0.3, 0.025, 0.11, 0xd9d4c7, ry);
-  p = L(0, -0.08); box(p[0], y + 0.09, p[1], 0.34, 0.07, 0.1, 0x2e323b, ry); box(p[0], y + 0.16, p[1], 0.42, 0.035, 0.035, 0x111318, ry);
-  p = L(0, -0.1); box(p[0], y + 0.17, p[1], 0.22, 0.26, 0.006, C.paper, [-0.2, ry, 0]);
+  const L = at(x, z, ry), F = at(x, z, ry - HP), body = 0x2e4a48, dark = 0x1d2023;
+  // the case from the side: [forward, up]
+  const side = curveOf([[-0.15, 0.12], [-0.09, 0.145], [-0.02, 0.135], [0.03, 0.085], [0.15, 0.045]], 10).map(p => [p[0], p[1]]);
+  cutout([[-0.16, 0.012]].concat(side, [[0.165, 0.012]]), F, y, 0, 0.27, dark);
+  for (const s of [-1, 1]) cutout([[-0.17, 0.008]].concat(side.map(p => [p[0] * 1.06, p[1] + 0.022]), [[0.18, 0.008]]), F, y, s * 0.158, 0.046, body);
+  let p = L(0, -0.155); box(p[0], y + 0.012, p[1], 0.27, 0.12, 0.03, body, ry);
+  // four rows of keys and the space bar
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 10; k++) { p = L((k - 4.5) * 0.0245 + (r % 2) * 0.006, 0.135 - r * 0.03); const h = y + 0.062 + r * 0.0165; cyl(p[0], h, p[1], 0.0098, 0.008, k === 0 && r === 1 ? 0xc7463a : 0xf2ecdc, { seg: 6, facet: 1 }); }
+  p = L(0, 0.158); box(p[0], y + 0.05, p[1], 0.15, 0.01, 0.012, 0xf2ecdc, ry);
+  // the roller in its carriage, the lever that sends it back, two spools of ribbon
+  let a = L(-0.2, -0.085), b = L(0.2, -0.085); rod([a[0], y + 0.185, a[1]], [b[0], y + 0.185, b[1]], 0.02, 0x15171a); for (const s of [-1, 1]) { a = L(s * 0.2, -0.085); b = L(s * 0.222, -0.085); rod([a[0], y + 0.185, a[1]], [b[0], y + 0.185, b[1]], 0.025, dark); }
+  p = L(0, -0.125); box(p[0], y + 0.155, p[1], 0.38, 0.03, 0.025, 0xb9c0c8, ry); a = L(-0.19, -0.1); b = L(-0.23, 0.0); rod([a[0], y + 0.21, a[1]], [b[0], y + 0.225, b[1]], 0.005, 0xb9c0c8);
+  for (const s of [-1, 1]) { p = L(s * 0.075, -0.03); cyl(p[0], y + 0.14, p[1], 0.035, 0.012, 0xb9c0c8, { seg: 14, facet: 1 }); cyl(p[0], y + 0.152, p[1], 0.012, 0.006, 0xc7463a, { seg: 8, facet: 1 }); }
+  // the page
+  p = L(0, -0.112); box(p[0], y + 0.19, p[1], 0.22, 0.26, 0.003, C.paper, [-0.2, ry, 0]);
+  p = L(0, -0.112 - 0.13 * Math.sin(0.2) + 0.006 * Math.cos(0.2)); tq(TX.typed || (TX.typed = texTyped()), p[0], y + 0.19 + 0.13 * Math.cos(0.2) + 0.006 * Math.sin(0.2), p[1], 0.216, 0.255, ry, { rx: -0.2 });
 }
 function papers(x, y, z, n, ry, o) {
   o = o || {};
