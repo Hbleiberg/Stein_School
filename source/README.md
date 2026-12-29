@@ -120,6 +120,11 @@ Thirteen dedication plates, each reading "In honor of" over a name.
 - **The early childhood classroom** (`westClass()`): `texRug` is the rug, `texQuestions` the chalkboard, `SEEN` the children's
   leaf drawings and what they said, `HOOKS` the names and pictures over the coats, `texToday` the day board. The loop of
   bare `rr` calls stands in for random numbers an older heap of blocks used; leave it, or everything built later moves.
+- **The Salon** (`salon()`): `texWelcome` is the mural, with the refrain of Lekha Dodi (no holy name is written in the room);
+  `texHosts` names the hosting class and what it has brought; `texFridayArt` draws the pictures on the walls, eleven subjects.
+- **The entrance gallery** (`gallery()`): `texModern` is Stein's wall, eight invented pictures (none copies a real painting);
+  `texSchedule` is the boy's schedule as *The Great Gatsby* prints it; `texEndings` the forty-seven endings; `texParis` a
+  sketch map, not to scale; `texPeel` the saying about Rabbi Meir (Hagigah 15b); `texRunner` the carpet from the front door.
 - **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
 
 ## Build
