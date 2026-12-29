@@ -138,6 +138,8 @@ Thirteen dedication plates, each reading "In honor of" over a name.
 - **The central hall** (in `heart()`, and `hallTrim()`, which is built last): `SELVES` lists the portrait wall's children, one line each
   (name, materials, colors, hair, extras; the empty line is the looking glass). `drawRose` draws one rose at five levels of looking.
   `texCompass` lies with its north to the north wall. The names, the notes and the drafts are invented.
+- **The front of the school** (`frontGarden()`, and `frontTrim()`, which is built last): the step, the mezuzah on the right as you go in,
+  the flowers, `bicycle`, the little library, the chalkboard (`texSandwich`) and the gate. The words on the gate's piers are from Shalom Aleichem.
 - **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
 
 ## Build

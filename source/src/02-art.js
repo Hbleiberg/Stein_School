@@ -1171,3 +1171,12 @@ function texNoticed() {
     [['My shadow got short at lunch.', '#f7e27a'], ['The pond has a skin.', '#cfe6f5'], ['Rain has a smell before it comes.', '#f8cfd0'], ['Ants share.', '#d3ecc8'], ['Pearl hums when she reads.', '#e4d6f2'], ['The bell is flat today.', '#fbd9ae']].forEach(([t, c], k) => { g.save(); g.translate(168 + (k % 2) * 304, 208 + Math.floor(k / 2) * 180); g.rotate([-0.05, 0.04, 0.03, -0.04, -0.02, 0.05][k]); g.fillStyle = 'rgba(60,45,20,.18)'; g.fillRect(-128, -72, 264, 156); g.fillStyle = c; g.fillRect(-134, -78, 268, 156); g.fillStyle = '#23232b'; g.font = 'italic 600 37px ' + FS; wrapText(g, t, 0, 0, 236, 41); g.restore(); });
   }, { ss: 1.4 });
 }
+// the chalkboard outside the front door
+function texSandwich() {
+  return canvasTex(400, 608, (g, w, h) => {
+    g.fillStyle = '#26332e'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#f7e27a'; g.direction = 'rtl'; g.font = '700 78px ' + FH; g.fillText('שָׁלוֹם!', w / 2, 84); g.direction = 'ltr'; g.fillStyle = '#fbf8ef'; track(g, 2); g.font = '600 50px ' + FL; g.fillText('THIS WEEK', w / 2, 162); track(g, 0);
+    g.font = 'italic 500 36px ' + FS; [['Every day', 'Morning Salon', '#cfe6f5'], ['Thursday', 'Borrow a book', '#f8cfd0'], ['Friday', 'Kabbalat Shabbat', '#d3ecc8']].forEach(([a, b, c], k) => { const y = 226 + k * 92; g.fillStyle = c; g.font = '600 31px ' + FL; g.fillText(a.toUpperCase(), w / 2, y); g.fillStyle = '#fbf8ef'; g.font = 'italic 500 38px ' + FS; g.fillText(b, w / 2, y + 38); });
+    g.fillStyle = '#f7e27a'; g.font = 'italic 600 40px ' + FS; g.fillText('The door is open.', w / 2, 536);
+  }, { ss: 1.4 });
+}
