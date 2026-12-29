@@ -423,22 +423,72 @@ function westClass() {
   const col = 0xefd58c;
   dado('x', -20, -22, -10, 1, col); dado('z', -22, -20, -6, 1, col, 0.8); dado('z', -10, -20, -17.3, -1, col); dado('z', -10, -15.7, -6, -1, col);
   const cx = -16.4, cz = -12.2;
-  cyl(cx, 0.002, cz, 2.35, 0.012, 0x2f5fa8, { seg: 30 }); cyl(cx, 0.002, cz, 1.95, 0.02, 0x4a80c8, { seg: 30 }); cyl(cx, 0.002, cz, 0.85, 0.028, 0xf0d58c, { seg: 22 });
-  cyl(cx, 0, cz, 0.26, 0.46, C.white, { seg: 12 }); cyl(cx, 0.46, cz, 0.065, 0.15, 0x9fc3d6, { seg: 8, b: GL });
-  box(cx, 0.5, cz, 0.012, 0.3, 0.012, 0x2c6b35, [0, 0, -0.1]);
-  ico(cx + 0.04, 0.98, cz, 0.15, 0.24, 0.018, 0x4f9a4c, { d: 1, rot: [0, 0.75, -0.18] });
+  cyl(cx, 0.002, cz, 2.35, 0.018, 0x23498a, { seg: 48 });
+  { const m = tq(texRug(), cx, 0.026, cz, 1, 1, 0, { rx: -HP }); m.geometry = new THREE.CircleGeometry(2.33, 56); }
+  // the piece of real work: one leaf in water, a lens to look at it through
+  cyl(cx, 0, cz, 0.26, 0.44, C.white, { seg: 28 }); cyl(cx, 0.44, cz, 0.285, 0.022, C.wood, { seg: 28 }); cyl(cx, 0.462, cz, 0.05, 0.15, 0x9fc3d6, { seg: 16, top: 0.062, b: GL }); cyl(cx, 0.468, cz, 0.044, 0.08, 0x7fb4cf, { seg: 12, top: 0.05, b: GL });
+  { const ry = faceTo(cx, cz, -12.2, -15.7), L = at(cx, cz, ry), lean = v => 0.03 + (v - 0.7) * 0.16, P = (u, v, z) => { const p = L(u + lean(v), z); return [p[0], v, p[1]]; };
+    const edge = [[0, 0.72], [0.075, 0.755], [0.135, 0.82], [0.16, 0.9], [0.15, 0.99], [0.115, 1.08], [0.06, 1.17], [0, 1.27]];
+    for (const s of [-1, 1]) { const E2 = edge.map(([u, v]) => [s * u + lean(v), v]); cutout(s > 0 ? E2 : E2.reverse(), L, 0, 0, 0.012, s > 0 ? 0x58a552 : 0x478f45); }
+    { const a = L(0.012, 0), b2 = L(lean(0.72), 0), c = L(lean(1.25), 0); tube([[a[0], 0.475, a[1]], [b2[0], 0.72, b2[1]], [c[0], 1.25, c[1]]], 0.0085, 0x2c6b35); }
+    for (const z of [-0.0075, 0.0075]) for (const s of [-1, 1]) [[0.78, 0.115], [0.87, 0.14], [0.97, 0.128], [1.07, 0.09]].forEach(([v, u]) => rod(P(0, v, z), P(s * u, v + 0.055, z), 0.0028, 0x9cc98a));
+    let p = L(0.17, 0.1), q = L(0.17, 0.02); ico(p[0], 0.475, p[1], 0.05, 0.006, 0.05, 0xbfe0ee, { b: GL }); tube(Array.from({ length: 13 }, (_, i) => [p[0] + Math.cos(i / 12 * TAU) * 0.052, 0.473, p[1] + Math.sin(i / 12 * TAU) * 0.052]), 0.007, C.brass); q = L(0.1, 0.155); const t = L(0.0, 0.225); rod([q[0] + (p[0] - q[0]) * 0.15, 0.473, q[1] + (p[1] - q[1]) * 0.15], [t[0], 0.473, t[1]], 0.009, 0x6b4226); }
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 0.26, x = cx + Math.cos(a) * 1.6, z = cz + Math.sin(a) * 1.6; if (i === 8) stool(x, z, { h: 0.36, color: C.wood }); else cushion(x, z, BRIGHT[i % BRIGHT.length]); }
+  const ART = SEEN.map((_, i) => texSeen(i));
   easel(-19.5, -8.9, faceTo(-19.5, -8.9, -13, -15), TX.leaf);
   for (let i = 0; i < 4; i++) shelf(-20.35 + i * 2.7, -6.33, 2.6, 1.2, PI, { fill: 'bins', color: C.woodL, rows: 3 });
-  framed(texChalk('What do you notice?', 512, 192), -16.3, 2.2, -6.15, 3.4, 1.28, PI, { frame: C.wood });
-  [[-20.4, 2.15], [-18.9, 2.3], [-13.6, 2.25], [-12.1, 2.1]].forEach((q2, i) => framed(texKidArt(360 + i, 128, 160), q2[0], q2[1], -6.15, 0.7, 0.88, PI, { frame: C.white, t: 0.03 }));
+  framed(texQuestions(), -16.3, 2.2, -6.15, 3.4, 1.28, PI, { frame: C.wood });
+  [[-20.4, 2.15], [-18.9, 2.3], [-13.6, 2.25], [-12.1, 2.1]].forEach((q2, i) => framed(ART[i], q2[0], q2[1], -6.15, 0.7, 0.88, PI, { frame: C.white, t: 0.03 }));
   for (const [x, z] of [[-13.2, -9.0], [-19.6, -17.5]]) {
     table(x, z, 1.2, 0.72, { h: 0.5, color: C.woodL });
     chair(x - 0.3, z - 0.62, 0, { s: 0.62, color: 0xe2574c }); chair(x + 0.3, z - 0.62, 0, { s: 0.62, color: 0x3d8fd1 });
     chair(x - 0.3, z + 0.62, PI, { s: 0.62, color: 0xf2b33d }); chair(x + 0.3, z + 0.62, PI, { s: 0.62, color: 0x56b36a });
-    box(x - 0.2, 0.5, z, 0.2, 0.004, 0.27, C.paper, 0.2); box(x + 0.25, 0.5, z + 0.05, 0.2, 0.004, 0.27, C.paper, -0.3);
+    // each child's drawing of the leaf, the right way up for the child, and the crayons in the middle
+    [[-0.3, -0.18, PI + 0.15], [0.3, -0.18, PI - 0.2], [-0.3, 0.18, 0.2], [0.3, 0.18, -0.12]].forEach(([a, c, r], i) => { box(x + a, 0.5, z + c, 0.2, 0.004, 0.25, C.paper, r); tq(ART[(i + (x < -15 ? 2 : 0)) % 6], x + a, 0.509, z + c, 0.19, 0.239, r, { rx: -HP }); });
+    cyl(x, 0.5, z, 0.05, 0.075, 0xf4efe2, { seg: 14 }); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, u = [x + Math.cos(a) * 0.03, 0.53, z + Math.sin(a) * 0.03], v = [x + Math.cos(a) * 0.05, 0.605, z + Math.sin(a) * 0.05]; rod(u, v, 0.008, BRIGHT[k]); cyl(v[0], v[1] - 0.003, v[2], 0.007, 0.016, BRIGHT[k], { seg: 6, top: 0.002, facet: 1 }); }
+    for (const [a, c, k, t] of [[-0.47, 0.03, 1, 0.5], [0.13, 0.22, 4, 1.2], [0.48, -0.02, 6, 2]]) rod([x + a, 0.508, z + c], [x + a + Math.cos(t) * 0.07, 0.508, z + c + Math.sin(t) * 0.07], 0.008, BRIGHT[k % 8]);
   }
-  for (let i = 0; i < 9; i++) box(-20.7 + (i % 3) * 0.3 + rr(-0.02, 0.02), Math.floor(i / 3) * 0.16, -8.1 + rr(-0.05, 0.05), 0.2, 0.16, 0.2, BRIGHT[i % BRIGHT.length], rr(-0.3, 0.3));   // spaced so that turned blocks never run into each other
+  for (let i = 0; i < 27; i++) rr(0, 1);   // (what the old heap of blocks drew; everything built later depends on it)
+  // the block corner: a castle under construction
+  { const X = -20.75, Z = -8.0, N = 0xd9b27c, N2 = 0xc99a5e, arch = (x, y, z, c) => cutout([[-0.2, 0], [-0.2, 0.2], [0.2, 0.2], [0.2, 0]].concat(Array.from({ length: 9 }, (_, i) => [Math.cos(i / 8 * PI) * 0.12, Math.sin(i / 8 * PI) * 0.12])), at(x, z, 0), y, 0, 0.12, c);
+    for (const s of [-1, 1]) { const x = X + s * 0.42; box(x, 0, Z, 0.22, 0.22, 0.22, s < 0 ? 0xe2574c : 0x3d8fd1); cyl(x, 0.22, Z, 0.085, 0.3, N, { seg: 16 }); box(x, 0.52, Z, 0.24, 0.08, 0.24, N2); cyl(x, 0.6, Z, 0.125, 0.2, s < 0 ? 0x3d8fd1 : 0xe2574c, { seg: 18, top: 0.004 }); }
+    arch(X, 0, Z, 0xf2b33d); box(X, 0.2, Z, 0.6, 0.07, 0.14, N); for (const s of [-1, 0, 1]) box(X + s * 0.2, 0.27, Z, 0.1, 0.1, 0.12, [0x56b36a, 0x9b6cc9, 0x56b36a][s + 1]);
+    for (let k = 0; k < 4; k++) box(X - 0.55 + k * 0.32, 0, Z - 0.5 - (k % 2) * 0.05, 0.28, 0.09, 0.09, k % 2 ? N : N2, (k - 1.5) * 0.12);
+    box(X + 0.66, 0, Z - 0.36, 0.12, 0.12, 0.12, 0x56b36a, 0.5); cyl(X + 0.4, 0, Z - 0.75, 0.06, 0.12, 0xf2b33d, { seg: 14 }); cyl(X - 0.72, 0, Z - 0.3, 0.05, 0.24, 0x9b6cc9, { seg: 14 }); }
+  // over the shelves: a globe, jars of brushes, and beans the class is growing
+  { const x = -19.4, z = -6.33; cyl(x, 1.2, z, 0.075, 0.02, C.woodD, { seg: 16 }); cyl(x, 1.22, z, 0.01, 0.05, C.brass); ico(x, 1.365, z, 0.105, 0.105, 0.105, 0x3d8fd1, { d: 3 }); for (const [a, v] of [[2.6, 0.3], [3.3, -0.2], [4.3, 0.25], [5.2, -0.3], [1.2, 0.1]]) ico(x + Math.cos(a) * 0.084, 1.365 + v * 0.2, z + Math.sin(a) * 0.084, 0.034, 0.042, 0.034, 0x56b36a, { d: 1 }); }
+  for (let i = 0; i < 5; i++) { const x = -15.4 + i * 0.24, z = -6.33, t = 0.08 + (i * 3 % 5) * 0.03; cyl(x, 1.2, z, 0.05, 0.09, [0xe2574c, 0xf2b33d, 0x3d8fd1, 0x56b36a, 0x9b6cc9][i], { seg: 14, top: 0.062 }); cyl(x, 1.285, z, 0.054, 0.008, 0x4a3526, { seg: 12 }); rod([x, 1.29, z], [x + 0.012, 1.29 + t, z], 0.004, 0x4f9a4c); for (const s of [-1, 1]) ico(x + 0.012 + s * 0.028, 1.29 + t, z, 0.03, 0.01, 0.018, 0x6fb45f, { d: 1, rot: [0, 0, s * 0.45] }); }
+  for (let i = 0; i < 2; i++) pot(-12.3 + i * 0.3, 1.2, -6.33, 0.14, [0xd9574a, 0x3d8fd1][i], S, 0.2);
+  // the wonder table, under the windows: what came in from outside in somebody's pocket
+  { const x = -21.42, z = -13.9, h = 0.52; table(x, z, 0.62, 1.9, { h, color: C.woodL });
+    box(x, h, z - 0.52, 0.42, 0.012, 0.62, 0x2f6f8f); for (const s of [-1, 1]) { box(x + s * 0.215, h, z - 0.52, 0.014, 0.04, 0.62, C.wood); box(x, h, z - 0.52 + s * 0.317, 0.444, 0.04, 0.014, C.wood); }
+    for (let k = 0; k < 9; k++) { const a = x - 0.13 + (k % 3) * 0.13, c = z - 0.72 + Math.floor(k / 3) * 0.2, u = k % 4; if (u === 0) { for (let q = 0; q < 4; q++) cyl(a, h + 0.014 + q * 0.018, c, 0.036 - q * 0.007, 0.024, q % 2 ? 0x8a5a34 : 0x6b4226, { seg: 8, top: 0.02 - q * 0.004, facet: 1 }); } else if (u === 1) ico(a, h + 0.03, c, 0.042, 0.022, 0.032, 0x8e939c, { d: 2 }); else if (u === 2) ico(a, h + 0.028, c, 0.034, 0.022, 0.044, 0xf3cdb8, { facet: 1, d: 1 }); else { cyl(a, h + 0.012, c, 0.02, 0.022, 0x9a6a3c, { seg: 10, top: 0.024 }); cyl(a, h + 0.034, c, 0.027, 0.014, 0x5e3e22, { seg: 10, top: 0.008 }); } }
+    cyl(x, h, z + 0.12, 0.09, 0.2, 0xbfe0ee, { seg: 18, b: GL }); cyl(x, h + 0.004, z + 0.12, 0.08, 0.05, 0x5a4128, { seg: 16 }); foliage(x, h + 0.1, z + 0.12, 0.055, 0.05, 0.055, 0x5fa04f, 0.035, 40); cyl(x, h + 0.2, z + 0.12, 0.094, 0.014, C.wood, { seg: 18 });
+    ico(x, h + 0.075, z + 0.58, 0.13, 0.07, 0.13, 0xa8804e, { facet: 1, d: 1 }); ico(x, h + 0.115, z + 0.58, 0.1, 0.045, 0.1, 0x7a5a34, { facet: 1, d: 1 }); for (let k = 0; k < 3; k++) ico(x + Math.cos(k * 2.1) * 0.036, h + 0.165, z + 0.58 + Math.sin(k * 2.1) * 0.036, 0.024, 0.032, 0.024, 0xa9d5dc, { d: 2 });
+    plaque('PLEASE TOUCH', x + 0.29, h - 0.07, z, 0.5, 0.1, HP, { w: 560, h: 112 }); }
+  // hooks, coats and boots along the east wall, and over them the tree of hands
+  { const x = -10.32, n = 10, w = 0.62, z0 = -14.9, len = n * w, zc = z0 + len / 2, coats = [0xe2574c, 0x25406e, 0xf2b33d, 0x2f8f6f, 0x9b6cc9, 0x3d8fd1, 0xd9782f, 0xc2557a, 0x56b36a, 0x8c2f39];
+    box(-10.18, 0.36, zc, 0.03, 0.86, len, 0xe3c493); box(x, 1.22, zc, 0.36, 0.03, len + 0.04, C.woodL); box(x, 0.33, zc, 0.38, 0.035, len + 0.04, C.woodL); box(x, 0, zc, 0.36, 0.03, len, C.woodL);
+    for (let i = 0; i <= n; i++) { box(x, 0.03, z0 + i * w, 0.36, 0.3, 0.022, C.woodL); box(x + 0.03, 0.365, z0 + i * w, 0.28, 0.855, 0.022, C.woodL); }
+    tq(texHooks(), -10.202, 1.13, zc, len, 0.186, -HP);
+    for (let i = 0; i < n; i++) { const z = z0 + (i + 0.5) * w, c = coats[i], L = at(-10.29, z, -HP); rod([-10.19, 1.0, z], [-10.27, 1.015, z], 0.009, C.brass); 
+      if (i !== 3 && i !== 7) { cutout([[-0.055, 0.6], [-0.13, 0.56], [-0.2, 0.3], [-0.145, 0.28], [-0.12, 0.38], [-0.15, 0.02], [0.15, 0.02], [0.12, 0.38], [0.145, 0.28], [0.2, 0.3], [0.13, 0.56], [0.055, 0.6]], L, 0.4, 0, 0.07, c); const p = L(0, 0.037); box(p[0], 0.43, p[1], 0.012, 0.52, 0.005, 0xf6efdf, -HP); for (const v of [0.55, 0.67, 0.79]) { const q = L(0.03, 0.037); ico(q[0], v, q[1], 0.012, 0.012, 0.006, 0x3a2a20, { d: 1, rot: [0, -HP, 0] }); } }
+      else pad(-10.31, 0.42, z, 0.28, 0.36, 0.14, c, HP);
+      if (i % 3 !== 1) for (const s of [-1, 1]) { const bc = coats[(i + 4) % n]; box(-10.33, 0.03, z + s * 0.075, 0.18, 0.05, 0.085, bc); cyl(-10.29, 0.05, z + s * 0.075, 0.042, 0.13, bc, { seg: 12 }); } else pad(-10.32, 0.032, z, 0.3, 0.14, 0.24, c, HP); }
+    for (const [i, c] of [[0.9, 0x3d8fd1], [3.4, 0xe2574c], [6.6, 0xf2b33d], [8.7, 0x56b36a]]) { const z = z0 + i * w; box(x, 1.25, z, 0.26, 0.15, 0.36, c); box(x - 0.133, 1.31, z, 0.006, 0.05, 0.13, 0xfbf6e6); }
+    framed(texHandTree(), -10.15, 2.22, zc, 2.7, 1.5, -HP, { frame: C.wood }); }
+  // the play kitchen, laid for Shabbat
+  { const z = -19.6, teal = 0x4aa79c, y = 0.56; for (const [x, w] of [[-16.95, 0.7], [-16.2, 0.7], [-15.45, 0.7]]) { box(x, 0.04, z, w, 0.5, 0.4, 0xf3ead6); box(x, 0, z - 0.02, w - 0.04, 0.04, 0.34, 0x6b5137); }
+    box(-16.2, 0.54, z, 2.28, 0.035, 0.44, C.woodL); box(-16.2, 0.575, z - 0.205, 2.24, 0.415, 0.03, 0xf3ead6); box(-16.2, 0.995, z - 0.13, 2.28, 0.028, 0.18, C.woodL); for (const s of [-1, 1]) box(-16.2 + s * 1.125, 0.575, z - 0.13, 0.03, 0.42, 0.18, C.woodL);
+    box(-16.95, 0.1, z + 0.2, 0.56, 0.36, 0.02, 0x3a4048); box(-16.95, 0.16, z + 0.212, 0.4, 0.2, 0.006, 0xf2a53d); rod([-17.16, 0.43, z + 0.235], [-16.74, 0.43, z + 0.235], 0.01, 0xb9c0c8); for (const s of [-1, 1]) for (const c of [-1, 1]) cyl(-16.95 + s * 0.16, 0.575, z + 0.03 + c * 0.085, 0.066, 0.008, 0x2a2d33, { seg: 18 }); for (let k = 0; k < 4; k++) ico(-17.1 + k * 0.1, 0.505, z + 0.205, 0.02, 0.02, 0.014, 0xe2574c, { d: 1 });
+    for (const x of [-16.2, -15.45]) for (const s of [-1, 1]) { box(x + s * 0.165, 0.08, z + 0.2, 0.31, 0.42, 0.02, teal); ico(x + s * 0.045, 0.32, z + 0.218, 0.014, 0.014, 0.014, C.brass, { d: 1 }); }
+    cyl(-17.11, 0.583, z - 0.055, 0.075, 0.08, 0xe2574c, { seg: 18 }); cyl(-17.11, 0.663, z - 0.055, 0.079, 0.012, 0xb23e38, { seg: 18 }); ico(-17.11, 0.688, z - 0.055, 0.014, 0.014, 0.014, 0xfbf6e6, { d: 1 });
+    box(-15.75, 0.5755, z + 0.02, 0.98, 0.006, 0.34, 0xfbf8f0); box(-15.75, 0.582, z + 0.16, 0.98, 0.003, 0.025, 0x3d6fc0);
+    for (const s of [-1, 1]) { const x = -16.02 + s * 0.055; cyl(x, 0.582, z - 0.03, 0.03, 0.012, C.brass, { seg: 14 }); cyl(x, 0.594, z - 0.03, 0.009, 0.07, C.brass, { seg: 8 }); cyl(x, 0.664, z - 0.03, 0.018, 0.012, C.brass, { seg: 12 }); cyl(x, 0.676, z - 0.03, 0.0095, 0.09, 0xfffaf0, { seg: 10 }); ico(x, 0.785, z - 0.03, 0.009, 0.019, 0.009, 0xf2a53d, { d: 1 }); }
+    cyl(-15.82, 0.582, z + 0.05, 0.026, 0.008, 0xc3c8d0, { seg: 14 }); cyl(-15.82, 0.59, z + 0.05, 0.007, 0.04, 0xc3c8d0, { seg: 8 }); cyl(-15.82, 0.63, z + 0.05, 0.018, 0.055, 0xc3c8d0, { seg: 14, top: 0.032 });
+    for (const c of [-0.055, 0.055]) for (let k = 0; k < 5; k++) ico(-15.63 + k * 0.045, 0.608, z + 0.03 + c + (k % 2 ? 0.008 : -0.008), 0.034, 0.028 - Math.abs(k - 2) * 0.004, 0.036 - Math.abs(k - 2) * 0.006, k % 2 ? 0xc98a43 : 0xb5762f, { d: 2, rot: [0, k % 2 ? 0.6 : -0.6, 0] });
+    for (let k = 0; k < 5; k++) { const x = -17.05 + k * 0.42, c = BRIGHT[(k * 3) % 8]; if (k % 2) for (let q = 0; q < 3; q++) cyl(x, 1.023 + q * 0.012, z - 0.13, 0.07, 0.01, q % 2 ? 0xfbf6e6 : c, { seg: 18, top: 0.08 }); else { cyl(x, 1.023, z - 0.13, 0.04, 0.08, c, { seg: 14 }); cyl(x + 0.11, 1.023, z - 0.13, 0.035, 0.07, 0xfbf6e6, { seg: 14 }); } }
+    framed(texToday(), -16.2, 1.95, -19.85, 1.87, 1.2, 0, { frame: C.wood }); }
   plant(-10.9, -19.3, 1.2);
   pendant(-19.4, -17.1, { y: 2.6, color: 0xe2574c }); pendant(-20.0, -11.3, { y: 2.6, color: 0xf2b33d });
   closedDoor('x', -20, -12.3, 1, { sign: 'BATHROOM', sw: 1.15, sh: 0.32, tex: { w: 576, h: 160 } });   // closed: the block behind it is not built inside

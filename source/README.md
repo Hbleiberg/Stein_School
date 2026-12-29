@@ -117,6 +117,9 @@ Thirteen dedication plates, each reading "In honor of" over a name.
 - **The writing workshop** (`eastClass()`): the children's sentences are `DRAFTS` in `02-art.js` (first draft, revision, final
   piece), and they fill both the board and the pages on the tables. `ALEFBET` holds the frieze's words, `texNoticed` the
   cards on the west wall, `PUBLISHED` the titles on the ledges. `writeLines` sets English and Hebrew, each its own way.
+- **The early childhood classroom** (`westClass()`): `texRug` is the rug, `texQuestions` the chalkboard, `SEEN` the children's
+  leaf drawings and what they said, `HOOKS` the names and pictures over the coats, `texToday` the day board. The loop of
+  bare `rr` calls stands in for random numbers an older heap of blocks used; leave it, or everything built later moves.
 - **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
 
 ## Build

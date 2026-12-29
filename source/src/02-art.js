@@ -715,3 +715,73 @@ function texTyped() {
   return canvasTex(176, 208, (g, w, h) => { g.fillStyle = '#fbf8ee'; g.fillRect(0, 0, w, h); g.fillStyle = '#2b2b30'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = '13px "Courier New",Courier,monospace';
     ['All you have to do', 'is write one true', 'sentence.', '', 'The rain came', 'sideways and my', 'left sock knew'].forEach((t, i) => g.fillText(t, 18, 34 + i * 23)); }, { ss: 1.6 });
 }
+
+// ---- the early childhood classroom ----
+// a leaf with its veins, pointing up, centred on (x, y); k: 0 pointed, 1 round, 2 long, 3 oak
+function drawLeaf(g, x, y, r, a, f, vein, k) {
+  g.save(); g.translate(x, y); g.rotate(a); g.lineCap = g.lineJoin = 'round'; g.fillStyle = f; g.beginPath();
+  const w = [0.62, 0.8, 0.36, 0.6][k || 0];
+  if (k === 3) { g.moveTo(0, r); for (const s of [1, -1]) for (let i = 0; i < 4; i++) { const q = s > 0 ? i : 3 - i, v = r * (0.62 - q * 0.42), b = w * r * [0.75, 1.1, 0.95, 0.5][q]; g.quadraticCurveTo(s * b * 1.25, v, s * (q === 3 ? 0 : b * 0.45), v - s * r * 0.21); } g.lineTo(0, r); }
+  else { g.moveTo(0, r); g.bezierCurveTo(-w * r * 1.35, r * 0.45, -w * r, -r * 0.6, 0, -r); g.bezierCurveTo(w * r, -r * 0.6, w * r * 1.35, r * 0.45, 0, r); }
+  g.fill(); g.strokeStyle = vein; g.lineWidth = r * 0.06; g.beginPath(); g.moveTo(0, r * 1.25); g.lineTo(0, -r * 0.8); g.stroke(); g.lineWidth = r * 0.035;
+  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const v = r * (0.6 - i * 0.34); g.beginPath(); g.moveTo(0, v); g.lineTo(s * w * r * [0.5, 0.62, 0.55, 0.36][i], v - r * 0.24); g.stroke(); }
+  g.restore();
+}
+// the rug: a wreath of leaves round the seats, and a clearing for whatever is being looked at
+function texRug() {
+  return canvasTex(1024, 1024, (g, w) => {
+    const c = w / 2, ring = (r, f) => { g.fillStyle = f; g.beginPath(); g.arc(c, c, r * c, 0, TAU); g.fill(); }, L = ['#f2b33d', '#7cc47f', '#ef8a5a', '#a9d5ee'];
+    ring(1, '#23498a'); g.fillStyle = '#23498a'; g.fillRect(0, 0, w, w); ring(0.985, '#2f5fa8'); ring(0.835, '#f0d58c'); ring(0.82, '#4a80c8'); ring(0.375, '#2f5fa8'); ring(0.36, '#f0d58c');
+    for (let i = 0; i < 32; i++) { const a = i / 32 * TAU; drawLeaf(g, c + Math.cos(a) * c * 0.91, c + Math.sin(a) * c * 0.91, 31, a + PI + (i % 2 ? 0.35 : -0.35), L[i % 4], '#23498a', i % 4); }
+    for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * TAU - 0.26; drawLeaf(g, c + Math.cos(a) * c * 0.5, c + Math.sin(a) * c * 0.5, 24, a + HP, '#5f93d8', '#4a80c8', i % 3); }
+    g.strokeStyle = '#d9b45c'; g.lineWidth = 3; for (const r of [0.33, 0.24]) { g.beginPath(); g.arc(c, c, r * c, 0, TAU); g.stroke(); }
+  }, { ss: 1.5 });
+}
+// the morning's questions, on the big chalkboard
+function texQuestions() {
+  return canvasTex(680, 256, (g, w, h) => {
+    const r = rng(77); g.fillStyle = '#21382f'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.008 + r() * 0.014) + ')'; g.fillRect(r() * w - 60, r() * h, 120 + r() * 160, 8 + r() * 22); }
+    g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#f4f1e6'; g.font = 'italic 500 62px ' + FS; g.fillText('What do you notice?', w / 2, 56);
+    g.fillStyle = '#f7e27a'; g.font = 'italic 500 34px ' + FS; g.fillText('And now?', 150, 128); g.fillStyle = '#a9d5ee'; g.fillText('What does it make you wonder?', w / 2, 212);
+    g.fillStyle = '#f2b8c6'; g.font = '600 42px ' + FH; g.direction = 'rtl'; g.fillText('מָה רוֹאִים?', 512, 128); g.direction = 'ltr';
+    drawLeaf(g, 330, 132, 30, 0.5, 'rgba(140,200,130,.85)', '#21382f', 0);
+  }, { ss: 1.75 });
+}
+// what the children saw in the leaf: a drawing and the words they gave the teacher to write under it
+const SEEN = [['It has roads.', 0, '#4f9a4c'], ['It is a boat.', 1, '#d9782f'], ['עָלֶה', 2, '#7b9c3a'], ['One side is softer.', 3, '#b5533c'], ['It has a tail.', 0, '#2f8f6f'], ['A bug was here.', 1, '#8aa83a']];
+function texSeen(i) {
+  return canvasTex(140, 176, (g, w, h) => {
+    const [t, k, f] = SEEN[i % 6], r = rng(610 + i); g.fillStyle = '#fdf9ee'; g.fillRect(0, 0, w, h);
+    if (i % 6 === 1) { g.fillStyle = '#a9d5ee'; g.fillRect(0, 98, w, 44); g.strokeStyle = '#1f6fb5'; g.lineWidth = 3; g.beginPath(); for (let q = 0; q <= 14; q++) g.lineTo(q * 10, 98 + (q % 2) * 5); g.stroke(); g.strokeStyle = '#6b4226'; g.beginPath(); g.moveTo(70, 90); g.lineTo(70, 30); g.stroke(); g.fillStyle = '#d9412f'; g.beginPath(); g.moveTo(73, 32); g.lineTo(104, 66); g.lineTo(73, 74); g.fill(); drawLeaf(g, 70, 94, 40, HP, f, '#6b4226', 2); }
+    else { drawLeaf(g, 70, 70, 50, (r() - 0.5) * 0.7, f, '#2c4a2a', k); g.strokeStyle = f; g.lineWidth = 1.6; for (let q = 0; q < 26; q++) { const a = r() * TAU, d = 40 + r() * 16; g.globalAlpha = 0.5; g.beginPath(); g.moveTo(70 + Math.cos(a) * d * 0.7, 70 + Math.sin(a) * d); g.lineTo(76 + Math.cos(a) * d * 0.7, 64 + Math.sin(a) * d); g.stroke(); } g.globalAlpha = 1; if (i % 6 === 5) { g.fillStyle = '#fdf9ee'; for (const [a, b] of [[58, 60], [84, 78], [66, 92]]) { g.beginPath(); g.arc(a, b, 6, 0, TAU); g.fill(); } } }
+    const he = isHe(t); g.fillStyle = '#2b2b33'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = (he ? '600 26px ' : 'italic 500 18px ') + (he ? FH : FS); g.fillText(t, w / 2, 157);
+  }, { ss: 2 });
+}
+// the names over the hooks, each with its picture, for those who do not read yet
+const HOOKS = [['Ari', 'sun'], ['Noa', 'fish'], ['Leo', 'star'], ['Maya', 'flower'], ['Ezra', 'tree'], ['Tali', 'drop'], ['Sam', 'key'], ['Shira', 'bird'], ['Ben', 'apple'], ['Lila', 'heart']];
+function texHooks() {
+  return canvasTex(2000, 60, (g, w, h) => {
+    g.fillStyle = '#e3c493'; g.fillRect(0, 0, w, h); g.textBaseline = 'middle'; g.textAlign = 'left';
+    HOOKS.forEach(([t, k], i) => { const x = i * 200 + 22; g.fillStyle = '#fffaf0'; rrect(g, x, 6, 156, 48, 8); g.fill(); g.save(); g.translate(x + 30, 30); g.scale(1.15, 1.15); drawSmall(g, k, 0, 0); g.restore(); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#17357f'; g.font = '600 32px ' + FL; g.fillText(t, x + 62, 32); });
+  }, { ss: 1.4 });
+}
+// a tree whose leaves are the children's hands
+function texHandTree() {
+  return canvasTex(720, 400, (g, w, h) => {
+    const r = rng(88); g.fillStyle = '#eef4f2'; g.fillRect(0, 0, w, h); g.fillStyle = '#a9c98a'; g.beginPath(); g.moveTo(0, 352); g.quadraticCurveTo(w / 2, 316, w, 352); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+    g.strokeStyle = '#7a5134'; g.lineCap = 'round'; const br = (x, y, a, l, t) => { const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l; g.lineWidth = t; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); if (t > 6) for (const s of [-1, 1]) br(X, Y, a + s * (0.42 + r() * 0.2), l * 0.76, t * 0.62); }; br(w / 2, 345, -HP, 92, 34);
+    const hand = (x, y, a, f, k) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); g.fillStyle = g.strokeStyle = f; g.beginPath(); g.ellipse(0, 0, 11, 12, 0, 0, TAU); g.fill(); g.lineWidth = 6; for (const [p, q, l] of [[-8, -8, -0.3], [-3, -11, -0.1], [3, -11, 0.1], [8, -8, 0.3]]) { g.beginPath(); g.moveTo(p, q); g.lineTo(p + Math.sin(l) * 15, q - Math.cos(l) * 15); g.stroke(); } g.beginPath(); g.moveTo(9, 3); g.lineTo(20, -4); g.stroke(); g.restore(); };
+    const F = ['#4f9a4c', '#7cc47f', '#f2b33d', '#ef8a3c', '#d9574a', '#2f8f6f']; for (let i = 0; i < 46; i++) { const a = i * 2.4, d = Math.sqrt((i + 0.5) / 46); hand(w / 2 + Math.cos(a) * d * 268, 146 + Math.sin(a) * d * 112, (r() - 0.5) * 1.6, F[i % 6], 0.95 + r() * 0.3); }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#17357f'; g.font = '600 30px ' + FL; track(g, 3); g.fillText('OUR TREE', 150, 376); track(g, 0); g.font = '700 32px ' + FH; g.fillText('הָעֵץ שֶׁלָּנוּ', w - 150, 374);
+  }, { ss: 1.6 });
+}
+// the board that says what kind of day it is
+function texToday() {
+  return canvasTex(560, 360, (g, w, h) => {
+    g.fillStyle = '#fbf6e6'; g.fillRect(0, 0, w, h); g.fillStyle = '#17357f'; g.fillRect(0, 0, w, 66); g.textBaseline = 'middle'; g.fillStyle = '#fbf8ef'; g.textAlign = 'left'; track(g, 4); g.font = '600 38px ' + FL; g.fillText('TODAY', 26, 35); track(g, 0); g.textAlign = 'right'; g.font = '700 38px ' + FH; g.fillText('הַיּוֹם', w - 26, 32);
+    const D = [['א', '#d9574a'], ['ב', '#ef8a3c'], ['ג', '#f2b33d'], ['ד', '#56b36a'], ['ה', '#3d8fd1'], ['ו', '#7a6cc9'], ['שַׁבָּת', '#17357f']]; g.textAlign = 'center';
+    D.forEach(([t, f], i) => { const x = w - 46 - i * 78; g.fillStyle = f; g.globalAlpha = i === 2 ? 1 : 0.32; rrect(g, x - 34, 82, 68, 62, 8); g.fill(); g.globalAlpha = 1; if (i === 2) { g.strokeStyle = '#17357f'; g.lineWidth = 5; g.stroke(); } g.fillStyle = i === 2 ? '#17357f' : '#4a4a55'; g.font = '700 ' + (i === 6 ? 24 : 38) + 'px ' + FH; g.fillText(t, x, 113); });
+    const card = (x, k, a, b) => { g.fillStyle = '#e8f1f5'; rrect(g, x, 164, 250, 176, 10); g.fill(); g.save(); g.translate(x + 66, 252); g.scale(2.5, 2.5); if (k === 'leaf') drawLeaf(g, 0, -2, 19, 0.3, '#4f9a4c', '#2c6b35', 0); else drawSmall(g, k, 0, 0); g.restore(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#17357f'; g.font = '700 36px ' + FH; g.fillText(a, x + 178, 226); g.font = 'italic 500 29px ' + FS; g.fillText(b, x + 178, 278); };
+    card(20, 'sun', 'שֶׁמֶשׁ', 'sunny'); card(290, 'leaf', 'עָלֶה', 'a leaf');
+  }, { ss: 1.6 });
+}
