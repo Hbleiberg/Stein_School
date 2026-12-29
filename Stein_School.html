@@ -940,24 +940,6 @@ function texDraftWall() {
   }, { ss: 1.75 });
 }
 // documentation panels: photographs, transcribed conversations, teacher observations
-function texDoc(seed, heading) {
-  return canvasTex(512, 352, (g, w, h) => {
-    const r = rng(seed);
-    g.fillStyle = '#fdfbf4'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#17357f'; g.fillRect(0, 0, w, 46);
-    g.fillStyle = '#fbf8ef'; g.textAlign = 'left'; g.textBaseline = 'middle'; track(g, 4); g.font = '600 26px ' + FL; g.fillText(heading, 18, 24); track(g, 0);
-    for (let i = 0; i < 2; i++) {
-      const x = 18 + i * 168, y = 64;
-      g.fillStyle = ['#cfe1ef', '#f3dfc0', '#d6e8cf'][(r() * 3) | 0]; g.fillRect(x, y, 152, 112);
-      for (let k = 0; k < 2 + ((r() * 2) | 0); k++) { g.fillStyle = CRAYON[(r() * CRAYON.length) | 0]; const px = x + 30 + r() * 92; figure(g, px, y + 50, 13, y + 112); }
-    }
-    textLines(g, r, 356, 70, 138, 8, 13, '#5b5f6b', 4);
-    g.fillStyle = '#f4ecd6'; g.fillRect(18, 194, w - 36, 60);
-    g.fillStyle = '#2f8f57'; g.fillRect(18, 194, 6, 60);
-    textLines(g, r, 36, 208, w - 80, 3, 15, '#3a3d47', 4);
-    textLines(g, r, 18, 274, w - 36, 5, 14, '#6a6e79', 4);
-  }, { ss: 2 });
-}
 // one-eighth above the waterline
 function texIceberg() {
   return canvasTex(640, 800, (g, w, h) => {
@@ -1022,26 +1004,6 @@ function texAlefBet() {
       drawSmall(g, ALEFBET[i][1], x + 21, 96); g.textAlign = 'center'; g.fillStyle = col; fit(g, ALEFBET[i][0], 35, 700, 22, FH); g.fillText(ALEFBET[i][0], x - 18, 97);
     }
   }, { ss: 1.75 });
-}
-function texMiddot() {
-  return canvasTex(1024, 512, (g, w, h) => {
-    const r = rng(9);
-    g.fillStyle = '#efe6d4'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#17357f'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '700 120px ' + FH; g.fillText('מִדּוֹת', w / 2, 86);
-    g.font = '500 54px ' + FH; g.fillStyle = '#1c7a4f'; g.fillText('אֹמֶץ לֵב', w / 2 - 190, 186);
-    track(g, 6); g.font = '600 38px ' + FL; g.fillText('COURAGE OF HEART', w / 2 + 150, 188); track(g, 0);
-    for (let i = 0; i < 6; i++) {
-      const x = 44 + i * 160, y = 250 + (i % 2) * 14;
-      g.save(); g.translate(x + 70, y + 110); g.rotate((r() - 0.5) * 0.08);
-      g.fillStyle = 'rgba(60,40,10,.2)'; g.fillRect(-66, -104, 140, 216);
-      g.fillStyle = '#fffdf6'; g.fillRect(-70, -110, 140, 216);
-      g.fillStyle = CRAYON[i]; figure(g, -25, -60, 17, 10); g.fillStyle = CRAYON[(i + 3) % CRAYON.length]; figure(g, 25, -56, 16, 10);
-      textLines(g, r, -54, 28, 108, 5, 15, '#5a5d68', 4);
-      g.fillStyle = '#c2452f'; g.beginPath(); g.arc(0, -102, 6, 0, TAU); g.fill();
-      g.restore();
-    }
-  }, { ss: 2 });
 }
 // the schedule the boy Gatsby wrote for himself, as Fitzgerald gives it (1925)
 function texSchedule() {
@@ -1635,6 +1597,81 @@ function texPeel() {
   }, { ss: 1.8 });
 }
 
+// ---- the courtyard ----
+// a child, simply: hair, face, coat, and arms where they are wanted
+function kid(g, x, y, k, coat, skin, hair, arms) {
+  g.save(); g.translate(x, y); g.scale(k, k); g.lineCap = 'round'; g.strokeStyle = '#3a3d47'; g.lineWidth = 5; for (const q of [-5, 5]) { g.beginPath(); g.moveTo(q, -20); g.lineTo(q, -1); g.stroke(); }
+  g.fillStyle = coat; g.beginPath(); g.moveTo(-9, -46); g.lineTo(9, -46); g.lineTo(14, -14); g.lineTo(-14, -14); g.fill(); g.strokeStyle = coat; g.lineWidth = 6; (arms || [[-19, -26], [19, -26]]).forEach((a, i) => { g.beginPath(); g.moveTo(i ? 8 : -8, -42); g.lineTo(a[0], a[1]); g.stroke(); });
+  g.fillStyle = hair; g.beginPath(); g.arc(0, -61, 14, 0, TAU); g.fill(); g.fillStyle = skin; g.beginPath(); g.ellipse(0, -57, 11, 11.5, 0, 0, TAU); g.fill(); g.fillStyle = '#2b2b33'; for (const q of [-4, 4]) { g.beginPath(); g.arc(q, -58, 1.5, 0, TAU); g.fill(); } g.strokeStyle = '#a3473a'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, -55, 4, 0.3, PI - 0.3); g.stroke(); g.restore();
+}
+const KIDS = [['#c2452f', '#e3b08a', '#3a2417'], ['#2f6fa8', '#8d5a3b', '#1f1815'], ['#d99a2b', '#f0c9a4', '#a8642c'], ['#2f8f57', '#c98f63', '#2b1f1a'], ['#7a4f9c', '#f0c9a4', '#5a3a22'], ['#1f7f86', '#a8714b', '#17120f']];
+// the documentation wall: one question, followed for a day
+function texDoc(i, heading) {
+  return canvasTex(712, 488, (g, w, h) => {
+    g.fillStyle = '#fdfbf4'; g.fillRect(0, 0, w, h); g.fillStyle = '#17357f'; g.fillRect(0, 0, w, 56); g.fillStyle = '#fbf8ef'; g.textAlign = 'left'; g.textBaseline = 'middle'; track(g, 4); g.font = '600 31px ' + FL; g.fillText(heading, 24, 30); track(g, 0);
+    if (i === 0) { g.fillStyle = '#1c7a4f'; g.font = '600 38px ' + FS; g.fillText('Where did the puddle go?', 24, 94); [['9:10', 'We draw around it.', 74], ['11:30', 'It got smaller!', 44], ['2:15', 'Only the chalk is left.', 0]].forEach(([t, c, p], k) => { const x = 24 + k * 226, y = 126; g.save(); g.beginPath(); g.rect(x, y, 212, 236); g.clip(); g.fillStyle = '#d8d2c4'; g.fillRect(x, y, 212, 236); g.strokeStyle = '#c2baa8'; g.lineWidth = 2; for (let q = 0; q < 5; q++) { g.beginPath(); g.moveTo(x, y + 88 + q * 38); g.lineTo(x + 212, y + 82 + q * 38); g.stroke(); }
+        if (p) { g.fillStyle = '#7fb2d4'; g.beginPath(); g.ellipse(x + 106, y + 178, p, p * 0.46, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(x + 92, y + 172, p * 0.4, p * 0.12, 0, 0, TAU); g.fill(); } g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.ellipse(x + 106, y + 178, 82, 40, 0, 0, TAU); g.stroke(); if (k) { g.strokeStyle = '#f2b33d'; g.beginPath(); g.ellipse(x + 106, y + 178, 54, 26, 0, 0, TAU); g.stroke(); }
+        kid(g, x + 46, y + 134, 1.12, ...KIDS[k], k ? null : [[-19, -26], [22, -12]]); kid(g, x + 158, y + 134, 1.12, ...KIDS[k + 3], k === 2 ? [[-20, -64], [20, -64]] : [[-20, -20], [19, -26]]); if (k === 1) kid(g, x + 103, y + 122, 1, ...KIDS[0]); g.restore(); g.fillStyle = '#b23e38'; g.font = '600 27px ' + FL; g.fillText(t, x, 386); g.fillStyle = '#23232b'; g.font = 'italic 500 23px ' + FS; g.fillText(c, x, 414); }); g.fillStyle = '#7a705c'; g.font = '500 20px ' + FS; g.fillText('Kindergarten, the morning after the rain', 24, 458); }
+    if (i === 1) [['The sun drank it.', 0, 0], ['No. It went down the cracks.', 1, 1], ['Then why is the cloud bigger?', 2, 0], ['How could we find out?', -1, 1]].forEach(([t, k, r], n) => { const y = 74 + n * 102, x = r ? 176 : 96, W = 440; if (k < 0) { g.fillStyle = '#17357f'; g.beginPath(); g.arc(660, y + 42, 26, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.font = '600 18px ' + FL; g.textAlign = 'center'; g.fillText('TEACHER', 660, y + 82); g.font = '600 34px ' + FL; g.fillText('?', 660, y + 44); g.textAlign = 'left'; g.fillStyle = '#17357f'; g.font = '600 16px ' + FL; g.fillText('TEACHER', 634, y + 82); } else kid(g, r ? 660 : 50, y + 90, 1.12, ...KIDS[k]); g.fillStyle = k < 0 ? '#dfe7f6' : ['#f7e2c4', '#d6e6f2', '#dcebd2'][k]; rrect(g, x, y + 6, W, 72, 18); g.fill(); g.beginPath(); if (r) { g.moveTo(x + W - 4, y + 34); g.lineTo(x + W + 18, y + 44); g.lineTo(x + W - 4, y + 56); } else { g.moveTo(x + 4, y + 34); g.lineTo(x - 18, y + 44); g.lineTo(x + 4, y + 56); } g.fill(); g.fillStyle = '#23232b'; g.font = 'italic 500 31px ' + FS; g.fillText(t, x + 22, y + 43); });
+    if (i === 2) { g.fillStyle = '#fffdf6'; g.fillRect(24, 76, 420, 392); g.strokeStyle = '#c9d8ea'; g.lineWidth = 1.5; for (let q = 0; q < 10; q++) { g.beginPath(); g.moveTo(24, 118 + q * 36); g.lineTo(444, 118 + q * 36); g.stroke(); } g.strokeStyle = '#e2a0a0'; g.beginPath(); g.moveTo(66, 76); g.lineTo(66, 468); g.stroke(); g.fillStyle = '#2a3a6e'; g.font = 'italic 500 27px ' + FS; ['Tuesday. M. went back to the', 'chalk line four times.', 'She says “smaller.” She means', '“less.” She knows more than', 'she has a word for.', '', 'Next: two cups of water,', 'one with a lid.'].forEach((t, q) => g.fillText(t, 78, 106 + q * 36));
+      g.save(); g.translate(574, 262); g.rotate(0.03); g.fillStyle = '#e9f1f7'; g.fillRect(-108, -168, 216, 336); [['MON', 96], ['TUE', 66], ['WED', 30]].forEach(([t, L], q) => { for (const [x, lid] of [[-48, 0], [48, 1]]) { const y = -76 + q * 104, l = lid ? 62 : L * 0.64; g.fillStyle = '#8fc0de'; g.fillRect(x - 28, y - l + 34, 56, l); g.strokeStyle = '#4a5663'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 31, y - 36); g.lineTo(x - 28, y + 34); g.lineTo(x + 28, y + 34); g.lineTo(x + 31, y - 36); g.stroke(); if (lid) { g.fillStyle = '#c2452f'; g.fillRect(x - 36, y - 43, 72, 8); } } }); g.fillStyle = '#17357f'; g.textAlign = 'center'; g.font = '600 21px ' + FL; g.fillText('NO LID', -48, -146); g.fillText('LID', 48, -146); g.restore(); }
+  }, { ss: 1.7 });
+}
+// the middot wall: moments the teachers saw, and the question the school asks
+function texMiddot() {
+  return canvasTex(1200, 600, (g, w, h) => {
+    const r = rng(9); g.fillStyle = '#efe6d4'; g.fillRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#17357f'; g.font = '700 104px ' + FH; g.fillText('מִדּוֹת', 200, 82); g.fillStyle = '#1c7a4f'; g.font = '600 66px ' + FH; g.fillText('אֹמֶץ לֵב', 520, 80); track(g, 6); g.font = '600 48px ' + FL; g.fillText('COURAGE OF HEART', 896, 82); track(g, 0);
+    [['Tried the hard one', 'a third time'], ['Said sorry first'], ['Read aloud with', 'shaky hands'], ['Asked for help'], ['Sat with', 'someone new'], ['Told the truth', 'about the paint']].forEach((T, i) => {
+      g.save(); g.translate(106 + i * 197.6, 320 + (i % 2) * 14); g.rotate((r() - 0.5) * 0.05); g.fillStyle = 'rgba(60,40,10,.2)'; g.fillRect(-84, -146, 178, 304); g.fillStyle = '#fffdf6'; g.fillRect(-89, -152, 178, 304); g.fillStyle = ['#dbe9f4', '#f8e6c8', '#e2efd9', '#f4dcd6', '#e6e0f0', '#d8ecea'][i]; g.fillRect(-78, -141, 156, 190);
+      const K = (x, k, a) => kid(g, x, 42, 1.75, ...KIDS[k], a);
+      if (i === 0) { K(0, 0, [[-16, -76], [16, -76]]); g.fillStyle = '#8a5a33'; for (const [x, y] of [[-24, -124], [2, -124], [-11, -138]]) g.fillRect(x, y, 23, 12); }
+      if (i === 1) { K(-36, 1, [[-14, -26], [19, -34]]); K(38, 2, [[-19, -34], [14, -26]]); }
+      if (i === 2) { K(0, 3, [[-9, -28], [9, -28]]); g.fillStyle = '#b23e38'; g.beginPath(); g.moveTo(-34, -30); g.lineTo(0, -22); g.lineTo(34, -30); g.lineTo(34, 2); g.lineTo(0, 10); g.lineTo(-34, 2); g.fill(); g.strokeStyle = '#fbf6e6'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -22); g.lineTo(0, 10); g.stroke(); }
+      if (i === 3) K(0, 4, [[-18, -26], [13, -84]]);
+      if (i === 4) { K(-34, 5); K(36, 0); g.fillStyle = '#8a5a33'; g.fillRect(-74, 14, 148, 11); }
+      if (i === 5) { K(-16, 2, [[-18, -26], [22, -30]]); g.fillStyle = '#2f6fa8'; g.beginPath(); g.ellipse(44, 40, 30, 8, 0, 0, TAU); g.fill(); g.fillStyle = '#d8d2c4'; g.save(); g.translate(38, 24); g.rotate(1.2); g.fillRect(-13, -14, 26, 28); g.restore(); }
+      g.fillStyle = '#23232b'; g.font = '600 24px ' + FS; T.forEach((t, k) => g.fillText(t, 0, 84 + k * 29 + (T.length > 1 ? 0 : 14))); g.fillStyle = '#c2452f'; g.beginPath(); g.arc(0, -145, 7, 0, TAU); g.fill(); g.restore();
+    });
+    g.fillStyle = '#17357f'; g.font = 'italic 500 42px ' + FS; g.fillText('How do we do the next thing well?', w / 2, 548);
+  }, { ss: 1.7 });
+}
+// this year's Green Lights: what each child is reaching for, and today's small step
+function texLights() {
+  return canvasTex(1140, 640, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#152450'); gr.addColorStop(1, '#1f3f70'); g.fillStyle = gr; g.fillRect(0, 0, w, h); const r = rng(77); g.fillStyle = '#fff6d8'; for (let i = 0; i < 90; i++) g.fillRect(r() * w, r() * h, 2, 2);
+    const glow = (x, y, k) => { const q = g.createRadialGradient(x, y, 1, x, y, k); q.addColorStop(0, 'rgba(150,255,205,.95)'); q.addColorStop(0.3, 'rgba(80,235,160,.45)'); q.addColorStop(1, 'rgba(80,235,160,0)'); g.fillStyle = q; g.fillRect(x - k, y - k, 2 * k, 2 * k); };
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#c9ffe4'; track(g, 7); g.font = '600 62px ' + FL; g.fillText('OUR GREEN LIGHTS', w / 2, 60); track(g, 0); for (const x of [250, w - 250]) { glow(x, 58, 60); g.fillStyle = '#e6fff3'; g.beginPath(); g.arc(x, 58, 9, 0, TAU); g.fill(); }
+    [['Pre-K', 'Write my name in Hebrew', 'Today: the lamed'], ['Kindergarten', 'Tie my own shoes', 'Today: one loop'], ['First grade', 'Read to my grandmother', 'Today: page three'], ['Second grade', 'Put my face in the water', 'Today: my chin'], ['Third grade', 'Make up with a friend', 'Today: say hello'], ['Third grade', 'Play a whole song', 'Today: the left hand'], ['Fourth grade', 'Run a food drive', 'Today: ask six families'], ['Fifth grade', 'Chant a Torah portion', 'Today: one more verse']].forEach(([a, b, c], i) => {
+      const x = 28 + (i % 4) * 274, y = 112 + Math.floor(i / 4) * 254; g.fillStyle = ['#fffdf6', '#f3fbf4', '#fdf6e6'][i % 3]; rrect(g, x, y, 262, 234, 8); g.fill(); g.fillStyle = '#1c7a4f'; rrect(g, x, y, 262, 40, 8); g.fill(); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = '600 24px ' + FL; g.fillText(a, x + 42, y + 22); g.fillStyle = '#7dffc0'; g.beginPath(); g.arc(x + 23, y + 20, 8, 0, TAU); g.fill();
+      writeLines(g, b, x + 18, y + 76, 228, 34, null, '#17357f', y + 160); g.fillStyle = 'rgba(28,122,79,.3)'; g.fillRect(x + 18, y + 170, 226, 2); g.fillStyle = '#4a4336'; g.font = 'italic 500 23px ' + FS; g.fillText(c, x + 18, y + 200); });
+  }, { ss: 1.6 });
+}
+// Stein's sentence, set in a ring as she liked it (Sacred Emily, 1913)
+function texRing() {
+  return canvasTex(440, 440, (g, w, h) => {
+    g.fillStyle = '#f4ecd8'; g.fillRect(0, 0, w, h); g.strokeStyle = '#17357f'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20); g.translate(w / 2, h / 2); g.lineWidth = 3; for (const q of [204, 142]) { g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); }
+    const T = 'ROSE IS A ROSE IS A ROSE IS A '; g.fillStyle = '#b23e38'; g.font = '600 46px ' + FL; g.textAlign = 'center'; g.textBaseline = 'middle'; const W = [...T].map(c => g.measureText(c).width + 8), sum = W.reduce((a, b) => a + b, 0); let d = 0; [...T].forEach((c, i) => { const a = (d + W[i] / 2) / sum * TAU; d += W[i]; g.save(); g.rotate(a); g.fillText(c, 0, -172); g.restore(); });
+    for (let k = 0; k < 4; k++) drawLeaf(g, Math.cos(k * HP + 0.8) * 88, Math.sin(k * HP + 0.8) * 88, 34, k * HP + 0.8 + HP, '#4f8f55', '#2f6a3c', 1); for (const [q, n, f] of [[70, 7, '#b8323f'], [48, 6, '#cf4a55'], [27, 5, '#e2747a']]) for (let k = 0; k < n; k++) { const a = k / n * TAU + q; g.fillStyle = f; g.beginPath(); g.ellipse(Math.cos(a) * q * 0.62, Math.sin(a) * q * 0.62, q * 0.52, q * 0.44, a, 0, TAU); g.fill(); g.strokeStyle = 'rgba(110,20,30,.35)'; g.lineWidth = 2; g.stroke(); } g.fillStyle = '#8f1d33'; g.beginPath(); g.arc(0, 0, 9, 0, TAU); g.fill(); g.setTransform(1, 0, 0, 1, 0, 0);
+  }, { ss: 1.8 });
+}
+// Micah 4:4, for the arbor
+function texVine() {
+  return canvasTex(720, 440, (g, w, h) => {
+    g.fillStyle = '#f4ecd8'; g.fillRect(0, 0, w, h); g.strokeStyle = '#17357f'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20); const L = (x, y, k, a) => drawLeaf(g, x, y, k, a, '#5f9a55', '#2f6a3c', 1);
+    g.strokeStyle = '#6b4a2b'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(30, 92); g.bezierCurveTo(180, 30, 300, 130, 420, 72); g.bezierCurveTo(520, 30, 600, 100, 690, 60); g.stroke(); for (const [x, y, a] of [[90, 58, 0.4], [170, 90, 2.4], [262, 66, 0.3], [470, 84, 2.8], [560, 50, 0.2], [646, 92, 2.2]]) L(x, y, 27, a);
+    for (const X of [214, 372, 612]) for (let k = 0; k < 10; k++) { const row = k < 4 ? 0 : k < 7 ? 1 : k < 9 ? 2 : 3, c = k - [0, 4, 7, 9][row], n = 4 - row; g.fillStyle = k % 2 ? '#6d3f8f' : '#83529f'; g.beginPath(); g.arc(X + (c - (n - 1) / 2) * 15, 100 + row * 14, 8.5, 0, TAU); g.fill(); }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#17357f'; g.direction = 'rtl'; g.font = '700 54px ' + FH; g.fillText('וְיָשְׁבוּ אִישׁ תַּחַת גַּפְנוֹ', w / 2, 212); g.fillText('וְתַחַת תְּאֵנָתוֹ', w / 2, 280); g.direction = 'ltr'; g.fillStyle = '#3a342a'; g.font = 'italic 500 31px ' + FS; g.fillText('Everyone under their own vine and fig tree', w / 2, 346); g.fillStyle = '#7a705c'; g.font = '500 23px ' + FS; g.fillText('Micah 4:4', w / 2, 388);
+  }, { ss: 1.7 });
+}
+// work in progress beside finished work: the same leaf, twice
+function texTry(k) {
+  return canvasTex(260, 330, (g, w, h) => { g.fillStyle = '#fdfaf0'; g.fillRect(0, 0, w, h); g.lineCap = 'round'; g.save(); g.translate(w / 2, 142);
+    if (!k) { g.strokeStyle = '#4f8f55'; g.lineWidth = 6; g.beginPath(); g.moveTo(4, -100); g.bezierCurveTo(86, -40, 52, 40, -2, 56); g.bezierCurveTo(-74, 34, -60, -52, 12, -96); g.stroke(); g.beginPath(); g.moveTo(8, -52); g.bezierCurveTo(-8, 0, 8, 50, -6, 108); g.stroke(); g.lineWidth = 4; for (const [p, q] of [[[2, 0], [34, -22]], [[2, 16], [-34, -8]]]) { g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); } }
+    else { g.rotate(0.5); g.fillStyle = '#6aa35f'; g.beginPath(); g.moveTo(0, -112); g.bezierCurveTo(72, -56, 66, 44, 0, 92); g.bezierCurveTo(-66, 44, -72, -56, 0, -112); g.fill(); g.fillStyle = 'rgba(242,190,70,.45)'; g.beginPath(); g.moveTo(0, -112); g.bezierCurveTo(72, -56, 66, 44, 0, 92); g.fill(); g.strokeStyle = '#2f6a3c'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -104); g.lineTo(0, 118); g.stroke(); g.lineWidth = 2; for (let i = 0; i < 7; i++) for (const q of [-1, 1]) { const y = 66 - i * 23, l = 40 * Math.sin((i + 1.4) / 8.6 * PI) + 6; g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(q * l * 0.6, y - 9, q * l, y - 24); g.stroke(); } }
+    g.restore(); g.fillStyle = '#17357f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 32px ' + FL; g.fillText(k ? 'FOURTH TRY' : 'FIRST TRY', w / 2, 296); }, { ss: 1.6 });
+}
+
 /* ---------- walls, windows, roofs ---------- */
 const H = 3.6, T = 0.3;
 
@@ -1856,10 +1893,17 @@ function armchair(x, z, ry, col) {
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { p = L(sx * 0.29, sz * 0.3); cyl(p[0], 0, p[1], 0.02, 0.13, C.woodD, { top: 0.032 }); }
 }
 function bench(x, z, ry, col) {
-  const L = at(x, z, ry); col = col || C.green;
-  box(x, 0.42, z, 1.6, 0.05, 0.42, col, ry);
-  let p = L(0, -0.2); box(p[0], 0.6, p[1], 1.6, 0.3, 0.04, col, ry);
-  for (const s of [-1, 1]) { p = L(s * 0.7, 0); box(p[0], 0, p[1], 0.06, 0.42, 0.4, C.ink, ry); p = L(s * 0.7, -0.2); box(p[0], 0.43, p[1], 0.05, 0.49, 0.05, C.ink, ry); }   // the post starts inside the seat: its foot must not share the seat's underside
+  const L = at(x, z, ry); col = col || C.green; let p;
+  for (const d of [-0.14, 0, 0.14]) { p = L(0, d); box(p[0], 0.43, p[1], 1.6, 0.035, 0.125, col, ry); }
+  for (const h of [0.58, 0.73]) { p = L(0, -0.215); box(p[0], h, p[1], 1.6, 0.11, 0.03, col, ry); }
+  // iron ends: two legs, the seat's bearer, a back post and an arm
+  for (const s of [-1, 1]) {
+    const q = (u, y, d) => { const c = L(s * 0.7 + u, d); return [c[0], y, c[1]]; };
+    p = L(s * 0.7, 0); box(p[0], 0.395, p[1], 0.045, 0.03, 0.42, C.ink, ry);
+    for (const d of [-0.17, 0.17]) { rod(q(0, 0.41, d), q(0, 0.012, d * 1.25), 0.02, C.ink); p = L(s * 0.7, d * 1.25); box(p[0], 0, p[1], 0.06, 0.014, 0.08, C.ink, ry); }
+    p = L(s * 0.7, -0.245); box(p[0], 0.4, p[1], 0.04, 0.47, 0.025, C.ink, ry);
+    tube([q(s * 0.075, 0.66, -0.23), q(s * 0.075, 0.67, -0.05), q(s * 0.075, 0.655, 0.14), q(s * 0.075, 0.6, 0.2), q(s * 0.075, 0.41, 0.19)], 0.015, C.ink);
+  }
 }
 function floorLamp(x, z) {
   cyl(x, 0, z, 0.16, 0.03, C.ink, { seg: 10 }); cyl(x, 0.03, z, 0.018, 1.42, C.brass, { seg: 6 });
@@ -1892,7 +1936,9 @@ function tree(x, z, s, far) {
 function orangeTree(x, z) {
   box(x, 0, z, 0.62, 0.56, 0.62, C.green);
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { box(x + sx * 0.3, 0, z + sz * 0.3, 0.07, 0.66, 0.07, C.greenD); ico(x + sx * 0.3, 0.7, z + sz * 0.3, 0.05, 0.05, 0.05, C.greenD); }
-  cyl(x, 0.56, z, 0.045, 0.85, 0x6b5137, { seg: 6 });
+  box(x, 0.56, z, 0.55, 0.012, 0.55, 0x4a3526); for (const q of [-1, 1]) { box(x, 0.54, z + q * 0.3, 0.53, 0.05, 0.045, C.greenD); box(x + q * 0.3, 0.54, z, 0.045, 0.05, 0.53, C.greenD); box(x + q * 0.3, 0.02, z, 0.045, 0.05, 0.53, C.greenD); }
+  for (const q of [-1, 1]) for (const a of [-0.72, 0.72]) box(x + q * 0.312, 0.27, z, 0.012, 0.05, 0.66, C.greenD, [a, 0, 0]);   // the crossed boards of a Versailles box, on the sides without a plate
+  cyl(x, 0.565, z, 0.05, 0.85, 0x6b5137, { seg: 10, top: 0.04 });
   rr(0, 3); foliage(x, 1.72, z, 0.46, 0.44, 0.46, 0x3f7d46, 0.12, 900);
   // seven oranges, evenly spread: equal steps of height and the golden angle between neighbours, each tree turned its own way
   const turn = rr(0, TAU); for (let i = 0; i < 13; i++) R();   // (each orange once drew two numbers: still drawn, so that everything built after stays where it was)
@@ -1900,11 +1946,11 @@ function orangeTree(x, z) {
 }
 function lampPost(x, z, o) {
   o = o || {};
-  const col = o.color || C.greenD, hgt = o.h || 2.5;
-  cyl(x, 0, z, 0.13, 0.22, col, { seg: 8, top: 0.07 }); cyl(x, 0.22, z, 0.045, hgt - 0.22, col, { seg: 6 });
-  const k = o.big ? 1.35 : 1;
-  box(x, hgt, z, 0.3 * k, 0.04, 0.3 * k, col); box(x, hgt + 0.04, z, 0.22 * k, 0.3 * k, 0.22 * k, o.glass || 0xffe7a8, 0, G);
-  cyl(x, hgt + 0.04 + 0.3 * k, z, 0.2 * k, 0.14 * k, col, { seg: 4, top: 0.02, rot: PI / 4 });
+  const col = o.color || C.greenD, hgt = o.h || 2.5, k = o.big ? 1.35 : 1;
+  cyl(x, 0, z, 0.15, 0.08, col, { seg: 16, top: 0.14 }); cyl(x, 0.08, z, 0.12, 0.22, col, { seg: 16, top: 0.055 }); cyl(x, 0.3, z, 0.045, hgt - 0.3, col, { seg: 12, top: 0.038 }); cyl(x, hgt - 0.42, z, 0.06, 0.035, col, { seg: 14 });
+  box(x, hgt, z, 0.3 * k, 0.04, 0.3 * k, col); box(x, hgt + 0.04, z, 0.2 * k, 0.3 * k, 0.2 * k, o.glass || 0xffe7a8, 0, G);
+  for (const p of [-1, 1]) for (const q of [-1, 1]) box(x + p * 0.115 * k, hgt + 0.04, z + q * 0.115 * k, 0.022 * k, 0.3 * k, 0.022 * k, col);
+  box(x, hgt + 0.04 + 0.3 * k, z, 0.29 * k, 0.022, 0.29 * k, col); cyl(x, hgt + 0.062 + 0.3 * k, z, 0.2 * k, 0.13 * k, col, { seg: 4, top: 0.03, rot: PI / 4, facet: 1 }); ico(x, hgt + 0.09 + 0.43 * k, z, 0.028 * k, 0.034 * k, 0.028 * k, col);
 }
 // One book on a shelf: a box whose top shows its pages, with a band or a label on many a spine. (x, z) is its middle,
 // f how far its spine lies in front of that. The markings have their own random numbers, and stand 5 mm proud.
@@ -2060,11 +2106,23 @@ function candle(x, y, z, b) {
   ico(x, y + 0.385, z, 0.016, 0.034, 0.016, 0xffd36a, { b: b === GA ? GAG : G });
 }
 function sailboatModel(b, hull, sailA, sailB) {
-  { const u = uBall(5); tris(u, MX(0, 0.035, 0, 0.085, 0.07, 0.3), hull, b, UNIT_N.ball5); }
-  box(0, 0.06, 0, 0.014, 0.56, 0.014, 0x5a4630, 0, b);
-  const tri = (p, q, r2, col) => { tris([p[0], p[1], p[2], q[0], q[1], q[2], r2[0], r2[1], r2[2]], null, col, b); tris([p[0], p[1], p[2], r2[0], r2[1], r2[2], q[0], q[1], q[2]], null, col, b); };
-  tri([0.01, 0.6, 0], [0.01, 0.14, 0], [0.3, 0.14, 0.11], sailA);   // mainsail boomed out
-  tri([-0.01, 0.5, -0.02], [-0.01, 0.14, -0.02], [-0.24, 0.14, 0.06], sailB); // jib on the other side
+  const f = (p, q, r, c) => tris([...p, ...q, ...r], null, c, b), two = (p, q, r, c) => { f(p, q, r, c); f(p, r, q, c); }, quad = (p, q, r, t, c) => { two(p, q, r, c); two(p, r, t, c); };
+  // the hull: a cream strake over painted sides that meet at the keel, a planked deck, a flat stern
+  const N = 12, st = i => { const t = -1 + 2 * i / N, w = t > -0.15 ? 0.08 * Math.sqrt(Math.max(0, 1 - Math.pow((t + 0.15) / 1.15, 2))) : 0.08 - 0.028 * Math.pow((t + 0.15) / 0.85, 2); return { z: 0.3 * t + 0.02, w, h: 0.05 + 0.018 * t * t, k: -0.035 + 0.045 * Math.pow(Math.max(0, t), 4) }; };
+  for (let i = 0; i < N; i++) {
+    const a = st(i), c = st(i + 1);
+    for (const s of [-1, 1]) {
+      quad([s * a.w, a.h, a.z], [s * c.w, c.h, c.z], [s * c.w * 0.97, c.h - 0.016, c.z], [s * a.w * 0.97, a.h - 0.016, a.z], 0xf3ead2);
+      quad([s * a.w * 0.97, a.h - 0.016, a.z], [s * c.w * 0.97, c.h - 0.016, c.z], [s * c.w * 0.72, c.k * 0.35, c.z], [s * a.w * 0.72, a.k * 0.35, a.z], hull); quad([s * a.w * 0.72, a.k * 0.35, a.z], [s * c.w * 0.72, c.k * 0.35, c.z], [0, c.k, c.z], [0, a.k, a.z], hull);
+      quad([0, a.h - 0.005, a.z], [0, c.h - 0.005, c.z], [s * c.w * 0.98, c.h - 0.005, c.z], [s * a.w * 0.98, a.h - 0.005, a.z], (i & 1) ? 0xc99a5e : 0xbf8f54);
+    }
+  }
+  { const a = st(0); for (const s of [-1, 1]) { quad([0, a.h, a.z], [s * a.w, a.h, a.z], [s * a.w * 0.72, a.k * 0.35, a.z], [0, a.k, a.z], hull); } box(0, -0.02, a.z - 0.017, 0.008, 0.07, 0.024, 0x5a4630, 0, b); }
+  cyl(0, 0.045, 0, 0.0085, 0.58, 0x8a6238, { seg: 8, top: 0.005, b }); two([0, 0.622, 0], [0, 0.594, 0], [0.05, 0.606, -0.03], sailB);
+  rod([0, 0.128, 0], [0.305, 0.128, 0.112], 0.005, 0x8a6238, b);
+  // sails that belly with the wind behind them
+  const sail = (foot, clew, head, belly, col) => { const K = 6, row = i => { const s = i / K, m = v => 1 - v, A = foot.map((v, j) => v * m(s) + head[j] * s), B = clew.map((v, j) => v * m(s) + head[j] * s), q = u => A.map((v, j) => v * m(u) + B[j] * u - (j === 2 ? belly * m(s) * 4 * u * m(u) : 0)); return [A, q(0.33), q(0.67), B]; }; for (let i = 0; i < K; i++) { const p = row(i), q = row(i + 1); for (let j = 0; j < 3; j++) { two(p[j], p[j + 1], q[j + 1], i === 2 ? (col === 0xf7f3ea ? hull : 0xf7f3ea) : col); if (i < K - 1) two(p[j], q[j + 1], q[j], i === 2 ? (col === 0xf7f3ea ? hull : 0xf7f3ea) : col); } } };
+  sail([0.012, 0.14, 0], [0.3, 0.14, 0.11], [0.008, 0.6, 0], 0.05, sailA); sail([-0.012, 0.12, -0.02], [-0.24, 0.14, 0.06], [-0.008, 0.52, -0.02], 0.045, sailB);
 }
 
 /* ---------- parts for bent and cut things: the playground's tubes, slide and spring riders ---------- */
@@ -2131,7 +2189,7 @@ function buildWorld(scene) {
   TX.chev = texChevron('#b98a55'); TX.chevD = texChevron('#a97c4b'); TX.plankL = texPlanks('#d9ba8b'); TX.plankM = texPlanks('#c09863');
   TX.gravel = texSpeckle('#d8ccb2', 2600); TX.pavers = texPavers();
   TX.iceberg = texIceberg(); TX.rose = texRose(); TX.leaf = texLeaf(); TX.book = texOpenBook(); TX.card = texLibraryCard();
-  shell(); frontGarden(); gallery(); heart(); westClass(); eastClass(); courtyard(); chavruta(); salon(); faculty(); surroundings(); playground(); playWalk();
+  shell(); frontGarden(); gallery(); heart(); westClass(); eastClass(); courtyard(); chavruta(); salon(); faculty(); surroundings(); playground(); playWalk(); courtyardTrim();
 }
 
 function shell() {
@@ -2703,7 +2761,7 @@ function courtyard() {
   const rw = 0.36, rh = 0.42;
   box(0, 0, -24 + rw / 2, 6 + 2 * rw, rh, rw, C.stone); box(0, 0, -41 - rw / 2, 6 + 2 * rw, rh, rw, C.stone);
   box(-3 - rw / 2, 0, -32.5, rw, rh - 0.01, 17, C.stone); box(3 + rw / 2, 0, -32.5, rw, rh - 0.01, 17, C.stone);
-  for (const [x, z] of [[-2.4, -25.2], [-2.1, -26.0], [2.5, -29.5], [2.2, -30.3], [-2.5, -36.4], [2.4, -38.8], [2.0, -39.4]]) { cyl(x, 0.3, z, rr(0.16, 0.24), 0.01, 0x4f9a5c, { seg: 9, rot: rr(0, 3) }); if (R() < 0.5) ico(x + 0.05, 0.33, z, 0.05, 0.035, 0.05, 0xf4c6d0); }
+  for (const [x, z] of [[-2.4, -25.2], [-2.1, -26.0], [2.5, -29.5], [2.2, -30.3], [-2.5, -36.4], [2.4, -38.8], [2.0, -39.4]]) { lily(x, z, rr(0.16, 0.24), rr(0, 3), R() < 0.5); }
   // the green light, across the water
   lampPost(0, -41.8, { h: 2.4, glass: 0x58f0a6, big: true });
   DYN.halos.push({ p: [0, 2.63, -41.8], size: 4.4, kind: 'green', k: 1, main: true });
@@ -2715,23 +2773,25 @@ function courtyard() {
       const u = i / 16, x = -7 + 14 * u, y = 3.4 - 0.5 * (1 - (2 * u - 1) * (2 * u - 1));
       const len = Math.hypot(x - px, y - py);
       box((x + px) / 2, (y + py) / 2, z, len, 0.012, 0.012, C.ink, [0, 0, Math.atan2(y - py, x - px)]);
-      if (i < 16) ico(x, y - 0.07, z, 0.05, 0.065, 0.05, i % 3 ? 0xffe9a8 : 0xffd27a, { b: G });
+      if (i < 16) { box(x, y - 0.03, z, 0.026, 0.035, 0.026, C.ink); ico(x, y - 0.075, z, 0.05, 0.062, 0.05, i % 3 ? 0xffe9a8 : 0xffd27a, { b: G }); }
       px = x; py = y;
     }
   }
   // documentation wall (west): what lies beneath the surface
   const wx = -9.85;
-  [['PHOTOGRAPHS', -22.2], ['TRANSCRIBED CONVERSATIONS', -24.3], ['TEACHER OBSERVATIONS', -26.4]].forEach((d, i) => framed(texDoc(50 + i, d[0]), wx, 1.98, d[1], 1.78, 1.22, HP, { frame: C.white, t: 0.03 }));
+  [['PHOTOGRAPHS', -22.2], ['TRANSCRIBED CONVERSATIONS', -24.3], ['TEACHER OBSERVATIONS', -26.4]].forEach((d, i) => framed(texDoc(i, d[0]), wx, 1.98, d[1], 1.78, 1.22, HP, { frame: C.white, t: 0.03 }));
   shelf(-9.67, -24.3, 6.0, 0.95, HP, { rows: 2, pal: BRIGHT });
-  framed(TX.iceberg, wx, 1.85, -29.7, 2.56, 3.2, HP, { frame: C.white, t: 0.04 });
+  framed(TX.iceberg, wx, 1.68, -29.7, 2.32, 2.9, HP, { frame: C.white, t: 0.04 });
   // middot wall (east)
   framed(texMiddot(), 9.85, 2.0, -26.6, 4.6, 2.3, -HP, { frame: C.wood, t: 0.05 });
   bench(9.38, -26.6, -HP, C.woodL); plant(9.3, -23.3, 1.3); plant(9.3, -29.9, 1.3);
   // welcome table
   table(-9.35, -33.4, 1.5, 0.7, { ry: HP, color: C.wood });
-  tq(TX.card, -9.3, 0.746, -33.05, 0.26, 0.17, HP + 0.2, { rx: -HP }); tq(TX.card, -9.22, 0.748, -33.3, 0.26, 0.17, HP - 0.25, { rx: -HP });
-  box(-9.4, 0.74, -33.75, 0.2, 0.1, 0.13, C.woodL); for (let i = 0; i < 5; i++) box(-9.46 + i * 0.03, 0.76, -33.75, 0.01, 0.11, 0.11, C.paper);
-  vaseWithRose(-9.45, 0.74, -32.9);
+  box(-9.35, 0.741, -33.4, 0.74, 0.008, 1.54, 0xf7f3ea); box(-8.977, 0.55, -33.4, 0.008, 0.199, 1.54, 0xf7f3ea); box(-8.971, 0.575, -33.4, 0.005, 0.025, 1.54, 0x2f6fa8); box(-8.971, 0.61, -33.4, 0.005, 0.012, 1.54, 0x2f6fa8);
+  for (let i = 0; i < 4; i++) tq(TX.card, -9.2, 0.753 + i * 0.002, -33.34 + i * 0.07, 0.24, 0.155, HP + 0.3 - i * 0.2, { rx: -HP });
+  box(-9.42, 0.749, -33.98, 0.2, 0.1, 0.13, C.woodL); for (let i = 0; i < 5; i++) box(-9.48 + i * 0.03, 0.76, -33.98, 0.01, 0.12, 0.11, i === 2 ? 0x7dcf9f : C.paper);
+  vaseWithRose(-9.52, 0.749, -32.78); cyl(-9.38, 0.749, -33.62, 0.09, 0.07, 0x2f6fa8, { seg: 22, top: 0.15 }); for (const [a, q, y] of [[0, 0.075, 0.83], [2.1, 0.075, 0.83], [4.2, 0.075, 0.83], [1, 0, 0.9]]) ico(-9.38 + Math.cos(a) * q, y, -33.62 + Math.sin(a) * q, 0.052, 0.05, 0.052, 0xf08a2c, { d: 2 });
+  box(-9.14, 0.749, -33.98, 0.22, 0.02, 0.3, 0x8c2f39); box(-9.14, 0.769, -33.98, 0.2, 0.012, 0.28, C.paper); rod([-9.1, 0.79, -34.06], [-9.2, 0.79, -33.93], 0.006, 0x17357f);
   plaque('WELCOME', wx, 1.78, -33.4, 1.3, 0.4, HP, { w: 640, h: 200 });
   plaque('FACULTY SALON', wx, 2.8, -38, 1.5, 0.36, HP, { w: 720, h: 160 });
   plaque('CHAVRUTA', 9.85, 2.84, -38, 1.3, 0.56, -HP, { he: 'חַבְרוּתָא', w: 600, h: 256 });
@@ -3116,6 +3176,55 @@ function playWalk() {
     if (mx < A[0] + 0.2 || mx > PLAY[0] - 0.45) continue;   // none on the doorstep or on the playground's own ground
     box(mx, -0.03, (a[1] + b[1]) / 2, 0.1, 0.06, Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.02, C.stone, Math.atan2(b[0] - a[0], b[1] - a[1]));
   }
+}
+
+/* ---------- the courtyard's finishing: built last, so that nothing else in the school shifts ---------- */
+// a lily pad with its notch, floating a hair above the water, and a pointed flower
+function lily(x, z, r, a, flower) {
+  const P = [], n = 16; for (let i = 0; i < n; i++) { const u = a + 0.22 + i / n * (TAU - 0.44), v = a + 0.22 + (i + 1) / n * (TAU - 0.44); P.push(x, 0.312, z, x + Math.cos(v) * r, 0.316, z + Math.sin(v) * r, x + Math.cos(u) * r, 0.316, z + Math.sin(u) * r); }
+  tris(P, null, 0x4f9a5c, S); tris(P.map((v, i) => i % 3 === 0 ? x + (v - x) * 0.5 : i % 3 === 1 ? 0.3185 : z + (v - z) * 0.5), null, 0x68ad69, S);
+  if (!flower) return;
+  const fx = x + Math.cos(a + PI) * r * 0.4, fz = z + Math.sin(a + PI) * r * 0.4;
+  for (const [m, l, h, c] of [[8, 0.085, 0.045, 0xf2b8c6], [6, 0.055, 0.07, 0xfadbe2]]) for (let i = 0; i < m; i++) { const t = i / m * TAU + m, C1 = Math.cos(t), S1 = Math.sin(t), y = 0.324, p = [fx, y, fz], q = [fx + C1 * l * 0.6 - S1 * 0.02, y + h * 0.45, fz + S1 * l * 0.6 + C1 * 0.02], w = [fx + C1 * l * 0.6 + S1 * 0.02, y + h * 0.45, fz + S1 * l * 0.6 - C1 * 0.02], e = [fx + C1 * l, y + h, fz + S1 * l]; for (const T of [[p, q, w], [p, w, q], [q, e, w], [q, w, e]]) tris(T.flat(), null, c, S); }
+  ico(fx, 0.345, fz, 0.016, 0.014, 0.016, 0xf2b33d);
+}
+function courtyardTrim() {
+  const r = rng(4144);
+  const leaf = (x, y, z, nx, ny, nz, size, c) => { const l = Math.hypot(nx, ny, nz); leafCard(x, y, z, nx / l, ny / l, nz / l, size * (0.75 + r() * 0.5), c || (r() < 0.3 ? 0x7bab52 : 0x5b9a4a), 0.72 + r() * 0.42); };
+  // the coping: pale slabs, over the water's edge and flush outside (the walks pass close to the corners), and the last stop's title cut in the face towards the hall
+  const slab = (x, z, w, d) => box(x, 0.42, z, w, 0.045, d, 0xe6dcc6);
+  for (const z of [-23.835, -41.165]) for (let i = 0; i < 6; i++) slab(-2.8 + i * 1.12, z, 1.112, 0.39); for (const x of [-3.165, 3.165]) for (let i = 0; i < 15; i++) slab(x, -24.6 - i * 1.128, 0.39, 1.12);
+  tq(texLetters([{ t: 'BOATS WITH THE CURRENT' }], { w: 1024, h: 100, bg: '#' + new THREE.Color(C.stone).getHexString() }), 0, 0.215, -23.633, 3.1, 0.303, 0);
+  // the arbor: more rafters, two rails along them, and a grapevine over the top
+  for (const s of [-1, 1]) {
+    for (const z of [-26, -32, -38]) box(s * 8.5, 3.12, z, 3.0, 0.16, 0.12, C.beam); for (const x of [8.0, 9.1]) box(s * x, 3.345, -32, 0.07, 0.05, 18.8, C.beam);
+    // the vine itself: a thick stem along the beam, leaves heaped over and hanging from it, and runners out along the rafters
+    const run = (P, n, wide, size) => { tube(P, 0.016, 0x6b4a2b); for (let k = 0; k < n; k++) { const u = r() * (P.length - 1), q = Math.floor(u), t = u - q, a = P[q], c = P[q + 1], y = r(); leaf(a[0] + (c[0] - a[0]) * t + (r() - 0.5) * wide, a[1] + (c[1] - a[1]) * t + 0.02 + (y - 0.35) * wide * 0.4, a[2] + (c[2] - a[2]) * t + (r() - 0.5) * wide, (r() - 0.5) * 1.3, 0.75, (r() - 0.5) * 1.3, size); } };
+    run(Array.from({ length: 19 }, (_, i) => [s * (7 + 0.1 * Math.sin(i * 1.7)), 3.4, -22.8 - i * 1.02]), COARSE ? 420 : 1150, 0.66, 0.19);
+    for (const [z, l] of [[-23, 2.3], [-26, 1.2], [-29, 1.9], [-32, 1.0], [-35, 2.4], [-38, 1.3], [-41, 1.8]]) run(Array.from({ length: 6 }, (_, i) => [s * (7.1 + l * i / 5), 3.41 + 0.02 * Math.sin(i * 2), z + 0.07 * Math.sin(i * 2.2 + z)]), Math.round(l * (COARSE ? 30 : 74)), 0.27, 0.15);
+    for (let i = 0; i < 9; i++) { const x = s * (6.78 + r() * 0.05), z = -24.2 - i * 1.97 + r() * 0.5; rod([x, 3.36, z], [x, 3.13, z], 0.006, 0x6b4a2b); for (let k = 0; k < 13; k++) { const row = k < 5 ? 0 : k < 9 ? 1 : k < 12 ? 2 : 3, a = k * 2.4; ico(x + Math.cos(a) * (0.05 - row * 0.014), 3.12 - row * 0.042, z + Math.sin(a) * (0.05 - row * 0.014), 0.027, 0.03, 0.027, i % 4 === 3 ? (k % 2 ? 0x9cbf5a : 0xaccb6c) : k % 2 ? 0x5f3580 : 0x74479a, { d: 0 }); } }
+    for (const z of [-23, -35]) { const c = s * 7, P = []; for (let k = 0; k <= 32; k++) { const a = k * 0.275 + z; const m = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); P.push([c + Math.cos(a) / m * 0.24, 0.22 + k * 0.095, z + Math.sin(a) / m * 0.24]); } tube(P, 0.02, 0x6b4a2b); for (let k = 0; k < 90; k++) { const u = 2 + r() * 30, q = P[Math.floor(u)], n = [q[0] - c, q[2] - z], l = Math.hypot(...n); leaf(q[0] + n[0] / l * 0.03 + (r() - 0.5) * 0.12, q[1] + r() * 0.18, q[2] + n[1] / l * 0.03 + (r() - 0.5) * 0.12, n[0] / l + (r() - 0.5) * 0.5, 0.45, n[1] / l + (r() - 0.5) * 0.5, 0.12); } }
+  }
+  // the long shelf under the documentation: what the wall is made from
+  [['DRAFTS', -22.1, 0x2f6fa8], ['STUDIO WORK', -23.5, 0xc2452f], ['NOTEBOOKS', -24.9, 0x2f8f57], ['LETTERS HOME', -26.3, 0xd99a2b]].forEach(([t, z, c]) => { box(-9.66, 0.9685, z, 0.28, 0.2, 0.62, c); box(-9.66, 1.1685, z, 0.3, 0.03, 0.64, 0xf3ead2); tq(texLetters([{ t }], { w: 360, h: 90, bg: '#fdf9ee' }), -9.514, 1.065, z, 0.44, 0.11, HP); });
+  // this year's Green Lights, on the wall across from the welcome table
+  framed(texLights(), 9.85, 1.85, -33.4, 3.56, 2.0, -HP, { frame: C.greenD, t: 0.05 });
+  // beside the welcome: the same leaf, first try and fourth
+  framed(texTry(0), -9.85, 1.62, -32.15, 0.6, 0.76, HP, { frame: C.woodL, t: 0.03 }); framed(texTry(1), -9.85, 1.62, -34.75, 0.6, 0.76, HP, { frame: C.woodL, t: 0.03 });
+  // the corner by the faculty salon: the verse, over a trough of herbs for Havdalah
+  framed(texVine(), -9.85, 1.88, -42.0, 1.9, 1.16, HP, { frame: C.woodD });
+  { const x = -9.6, z = -42.0; box(x, 0.06, z, 0.4, 0.4, 2.3, C.wood); for (const q of [-1, 1]) { box(x, 0, z + q * 0.9, 0.36, 0.06, 0.1, C.woodD); box(x + q * 0.2, 0.42, z, 0.04, 0.06, 2.36, C.woodD); box(x, 0.42, z + q * 1.16, 0.36, 0.06, 0.04, C.woodD); } box(x, 0.45, z, 0.36, 0.012, 2.28, 0x4a3526);
+    tq(texLetters([{ t: 'בְּשָׂמִים', he: 1, size: 60 }, { t: 'SPICES FOR HAVDALAH: SMELL GENTLY', size: 34 }], { w: 640, h: 150, bg: '#fdf9ee' }), x + 0.206, 0.25, z, 1.15, 0.27, HP);
+    for (let i = 0; i < 26; i++) { const px = x + (r() - 0.5) * 0.26, pz = z - 0.76 + (r() - 0.5) * 0.66, t = [px + (r() - 0.5) * 0.12, 0.74 + r() * 0.16, pz + (r() - 0.5) * 0.12]; rod([px, 0.45, pz], t, 0.005, 0x7f9a72); for (let k = 0; k < 3; k++) ico(t[0], t[1] + k * 0.026, t[2], 0.014 - k * 0.003, 0.017, 0.014 - k * 0.003, k % 2 ? 0x8f74c2 : 0x7a5cb0, { d: 0 }); }
+    for (const q of [-0.18, 0.02, 0.2]) foliage(x, 0.62, z + q, 0.13, 0.17, 0.12, 0x5f8468, 0.055, 150); for (const q of [0.52, 0.72, 0.92]) foliage(x, 0.55, z + q, 0.15, 0.11, 0.13, 0x7fbf5f, 0.085, 90); }
+  // the other corner: roses, and Stein's ring
+  framed(texRing(), 9.85, 1.88, -42.0, 1.16, 1.16, -HP, { frame: C.woodD });
+  for (const z of [-40.95, -43.05]) { const x = 9.79; for (let k = 0; k < 4; k++) box(x, 0.3, z - 0.3 + k * 0.2, 0.02, 2.3, 0.025, C.white); for (let k = 0; k < 8; k++) box(x - 0.022, 0.5 + k * 0.28, z, 0.02, 0.025, 0.68, C.white); box(9.62, 0, z, 0.34, 0.34, 0.74, C.green); box(9.62, 0.34, z, 0.3, 0.012, 0.7, 0x4a3526);
+    for (const p of [-0.2, 0, 0.2]) tube(Array.from({ length: 9 }, (_, k) => [x - 0.05, 0.35 + k * 0.26, z + p + 0.07 * Math.sin(k * 1.5 + p * 9)]), 0.01, 0x5a6b3a); for (let k = 0; k < (COARSE ? 90 : 230); k++) leaf(x - 0.05 - r() * 0.1, 0.42 + r() * 2.1, z + (r() - 0.5) * 0.72, -1, 0.3 * r(), (r() - 0.5) * 1.1, 0.12, 0x4a8a48); for (let k = 0; k < 13; k++) { const y = 0.6 + k * 0.155, w = z + Math.sin(k * 2.4) * 0.27, q = x - 0.18, c = [0xc2334a, 0xe0707f, 0xf0b4ba][k % 3]; ico(q, y, w, 0.045, 0.05, 0.05, c); ico(q - 0.02, y + 0.008, w, 0.033, 0.035, 0.034, 0xffffff & (c + 0x0c0c0c)); } }
+  // boats to borrow, and the sticks that send them off
+  { const x = 5.3, z = -23.55; for (const p of [-1, 1]) for (const q of [-1, 1]) box(x + p * 0.44, 0, z + q * 0.2, 0.05, 0.6, 0.05, C.woodL); for (const h of [0.2, 0.6]) box(x, h, z, 0.98, 0.035, 0.48, C.woodL); box(x, 0.41, z + 0.21, 0.83, 0.19, 0.02, C.blue); tq(texLetters([{ t: 'BORROW A BOAT' }], { w: 512, h: 104, bg: '#17357f', color: '#fbf8ef' }), x, 0.505, z + 0.226, 0.78, 0.158, 0);
+    [[-0.24, 0xc2452f, 0xf7f3ea, 0xf2b33d, 0.9], [0.24, 0x2f6f4f, 0xf2b33d, 0xf7f3ea, 1.15]].forEach(([d, h, a, c, t]) => { const m = new Batch(); sailboatModel(m, h, a, c); const o = m.mesh(matSolid, true, true); o.position.set(x + d, 0.672, z); o.rotation.y = t; world.add(o); for (const q of [-0.1, 0.1]) box(x + d + Math.sin(t) * q, 0.635, z + Math.cos(t) * q, 0.12, 0.03, 0.02, C.woodD, t); });
+    box(x, 0.235, z, 0.5, 0.13, 0.3, 0xc99a5e); for (let k = 0; k < 4; k++) rod([x - 0.42 + k * 0.035, 0.24, z - 0.27], [x - 0.3 + k * 0.09, 1.25, z - 0.3], 0.011, [0xc2452f, 0x2f6fa8, 0x2f8f57, 0xd99a2b][k]); }
 }
 
 /* ---------- the tour: every stop is a place in the building and a couple of sentences from the paper ---------- */

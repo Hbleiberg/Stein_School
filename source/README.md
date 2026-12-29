@@ -125,6 +125,10 @@ Thirteen dedication plates, each reading "In honor of" over a name.
 - **The entrance gallery** (`gallery()`): `texModern` is Stein's wall, eight invented pictures (none copies a real painting);
   `texSchedule` is the boy's schedule as *The Great Gatsby* prints it; `texEndings` the forty-seven endings; `texParis` a
   sketch map, not to scale; `texPeel` the saying about Rabbi Meir (Hagigah 15b); `texRunner` the carpet from the front door.
+- **The courtyard** (`courtyard()`, and `courtyardTrim()`, which is built last so that nothing else in the school shifts):
+  `texDoc` is the documentation wall (one question followed for a day), `texMiddot` the moments of courage, `texLights` the
+  children's Green Lights, `texVine` the verse from Micah, `texRing` Stein's ring of roses. All the children's words are invented.
+  `sailboatModel`, `bench` and `lampPost` (`03-fittings.js`) are shared with the gallery, the front walk and the playground.
 - **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
 
 ## Build

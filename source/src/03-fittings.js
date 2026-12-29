@@ -219,10 +219,17 @@ function armchair(x, z, ry, col) {
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { p = L(sx * 0.29, sz * 0.3); cyl(p[0], 0, p[1], 0.02, 0.13, C.woodD, { top: 0.032 }); }
 }
 function bench(x, z, ry, col) {
-  const L = at(x, z, ry); col = col || C.green;
-  box(x, 0.42, z, 1.6, 0.05, 0.42, col, ry);
-  let p = L(0, -0.2); box(p[0], 0.6, p[1], 1.6, 0.3, 0.04, col, ry);
-  for (const s of [-1, 1]) { p = L(s * 0.7, 0); box(p[0], 0, p[1], 0.06, 0.42, 0.4, C.ink, ry); p = L(s * 0.7, -0.2); box(p[0], 0.43, p[1], 0.05, 0.49, 0.05, C.ink, ry); }   // the post starts inside the seat: its foot must not share the seat's underside
+  const L = at(x, z, ry); col = col || C.green; let p;
+  for (const d of [-0.14, 0, 0.14]) { p = L(0, d); box(p[0], 0.43, p[1], 1.6, 0.035, 0.125, col, ry); }
+  for (const h of [0.58, 0.73]) { p = L(0, -0.215); box(p[0], h, p[1], 1.6, 0.11, 0.03, col, ry); }
+  // iron ends: two legs, the seat's bearer, a back post and an arm
+  for (const s of [-1, 1]) {
+    const q = (u, y, d) => { const c = L(s * 0.7 + u, d); return [c[0], y, c[1]]; };
+    p = L(s * 0.7, 0); box(p[0], 0.395, p[1], 0.045, 0.03, 0.42, C.ink, ry);
+    for (const d of [-0.17, 0.17]) { rod(q(0, 0.41, d), q(0, 0.012, d * 1.25), 0.02, C.ink); p = L(s * 0.7, d * 1.25); box(p[0], 0, p[1], 0.06, 0.014, 0.08, C.ink, ry); }
+    p = L(s * 0.7, -0.245); box(p[0], 0.4, p[1], 0.04, 0.47, 0.025, C.ink, ry);
+    tube([q(s * 0.075, 0.66, -0.23), q(s * 0.075, 0.67, -0.05), q(s * 0.075, 0.655, 0.14), q(s * 0.075, 0.6, 0.2), q(s * 0.075, 0.41, 0.19)], 0.015, C.ink);
+  }
 }
 function floorLamp(x, z) {
   cyl(x, 0, z, 0.16, 0.03, C.ink, { seg: 10 }); cyl(x, 0.03, z, 0.018, 1.42, C.brass, { seg: 6 });
@@ -255,7 +262,9 @@ function tree(x, z, s, far) {
 function orangeTree(x, z) {
   box(x, 0, z, 0.62, 0.56, 0.62, C.green);
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { box(x + sx * 0.3, 0, z + sz * 0.3, 0.07, 0.66, 0.07, C.greenD); ico(x + sx * 0.3, 0.7, z + sz * 0.3, 0.05, 0.05, 0.05, C.greenD); }
-  cyl(x, 0.56, z, 0.045, 0.85, 0x6b5137, { seg: 6 });
+  box(x, 0.56, z, 0.55, 0.012, 0.55, 0x4a3526); for (const q of [-1, 1]) { box(x, 0.54, z + q * 0.3, 0.53, 0.05, 0.045, C.greenD); box(x + q * 0.3, 0.54, z, 0.045, 0.05, 0.53, C.greenD); box(x + q * 0.3, 0.02, z, 0.045, 0.05, 0.53, C.greenD); }
+  for (const q of [-1, 1]) for (const a of [-0.72, 0.72]) box(x + q * 0.312, 0.27, z, 0.012, 0.05, 0.66, C.greenD, [a, 0, 0]);   // the crossed boards of a Versailles box, on the sides without a plate
+  cyl(x, 0.565, z, 0.05, 0.85, 0x6b5137, { seg: 10, top: 0.04 });
   rr(0, 3); foliage(x, 1.72, z, 0.46, 0.44, 0.46, 0x3f7d46, 0.12, 900);
   // seven oranges, evenly spread: equal steps of height and the golden angle between neighbours, each tree turned its own way
   const turn = rr(0, TAU); for (let i = 0; i < 13; i++) R();   // (each orange once drew two numbers: still drawn, so that everything built after stays where it was)
@@ -263,11 +272,11 @@ function orangeTree(x, z) {
 }
 function lampPost(x, z, o) {
   o = o || {};
-  const col = o.color || C.greenD, hgt = o.h || 2.5;
-  cyl(x, 0, z, 0.13, 0.22, col, { seg: 8, top: 0.07 }); cyl(x, 0.22, z, 0.045, hgt - 0.22, col, { seg: 6 });
-  const k = o.big ? 1.35 : 1;
-  box(x, hgt, z, 0.3 * k, 0.04, 0.3 * k, col); box(x, hgt + 0.04, z, 0.22 * k, 0.3 * k, 0.22 * k, o.glass || 0xffe7a8, 0, G);
-  cyl(x, hgt + 0.04 + 0.3 * k, z, 0.2 * k, 0.14 * k, col, { seg: 4, top: 0.02, rot: PI / 4 });
+  const col = o.color || C.greenD, hgt = o.h || 2.5, k = o.big ? 1.35 : 1;
+  cyl(x, 0, z, 0.15, 0.08, col, { seg: 16, top: 0.14 }); cyl(x, 0.08, z, 0.12, 0.22, col, { seg: 16, top: 0.055 }); cyl(x, 0.3, z, 0.045, hgt - 0.3, col, { seg: 12, top: 0.038 }); cyl(x, hgt - 0.42, z, 0.06, 0.035, col, { seg: 14 });
+  box(x, hgt, z, 0.3 * k, 0.04, 0.3 * k, col); box(x, hgt + 0.04, z, 0.2 * k, 0.3 * k, 0.2 * k, o.glass || 0xffe7a8, 0, G);
+  for (const p of [-1, 1]) for (const q of [-1, 1]) box(x + p * 0.115 * k, hgt + 0.04, z + q * 0.115 * k, 0.022 * k, 0.3 * k, 0.022 * k, col);
+  box(x, hgt + 0.04 + 0.3 * k, z, 0.29 * k, 0.022, 0.29 * k, col); cyl(x, hgt + 0.062 + 0.3 * k, z, 0.2 * k, 0.13 * k, col, { seg: 4, top: 0.03, rot: PI / 4, facet: 1 }); ico(x, hgt + 0.09 + 0.43 * k, z, 0.028 * k, 0.034 * k, 0.028 * k, col);
 }
 // One book on a shelf: a box whose top shows its pages, with a band or a label on many a spine. (x, z) is its middle,
 // f how far its spine lies in front of that. The markings have their own random numbers, and stand 5 mm proud.
@@ -423,11 +432,23 @@ function candle(x, y, z, b) {
   ico(x, y + 0.385, z, 0.016, 0.034, 0.016, 0xffd36a, { b: b === GA ? GAG : G });
 }
 function sailboatModel(b, hull, sailA, sailB) {
-  { const u = uBall(5); tris(u, MX(0, 0.035, 0, 0.085, 0.07, 0.3), hull, b, UNIT_N.ball5); }
-  box(0, 0.06, 0, 0.014, 0.56, 0.014, 0x5a4630, 0, b);
-  const tri = (p, q, r2, col) => { tris([p[0], p[1], p[2], q[0], q[1], q[2], r2[0], r2[1], r2[2]], null, col, b); tris([p[0], p[1], p[2], r2[0], r2[1], r2[2], q[0], q[1], q[2]], null, col, b); };
-  tri([0.01, 0.6, 0], [0.01, 0.14, 0], [0.3, 0.14, 0.11], sailA);   // mainsail boomed out
-  tri([-0.01, 0.5, -0.02], [-0.01, 0.14, -0.02], [-0.24, 0.14, 0.06], sailB); // jib on the other side
+  const f = (p, q, r, c) => tris([...p, ...q, ...r], null, c, b), two = (p, q, r, c) => { f(p, q, r, c); f(p, r, q, c); }, quad = (p, q, r, t, c) => { two(p, q, r, c); two(p, r, t, c); };
+  // the hull: a cream strake over painted sides that meet at the keel, a planked deck, a flat stern
+  const N = 12, st = i => { const t = -1 + 2 * i / N, w = t > -0.15 ? 0.08 * Math.sqrt(Math.max(0, 1 - Math.pow((t + 0.15) / 1.15, 2))) : 0.08 - 0.028 * Math.pow((t + 0.15) / 0.85, 2); return { z: 0.3 * t + 0.02, w, h: 0.05 + 0.018 * t * t, k: -0.035 + 0.045 * Math.pow(Math.max(0, t), 4) }; };
+  for (let i = 0; i < N; i++) {
+    const a = st(i), c = st(i + 1);
+    for (const s of [-1, 1]) {
+      quad([s * a.w, a.h, a.z], [s * c.w, c.h, c.z], [s * c.w * 0.97, c.h - 0.016, c.z], [s * a.w * 0.97, a.h - 0.016, a.z], 0xf3ead2);
+      quad([s * a.w * 0.97, a.h - 0.016, a.z], [s * c.w * 0.97, c.h - 0.016, c.z], [s * c.w * 0.72, c.k * 0.35, c.z], [s * a.w * 0.72, a.k * 0.35, a.z], hull); quad([s * a.w * 0.72, a.k * 0.35, a.z], [s * c.w * 0.72, c.k * 0.35, c.z], [0, c.k, c.z], [0, a.k, a.z], hull);
+      quad([0, a.h - 0.005, a.z], [0, c.h - 0.005, c.z], [s * c.w * 0.98, c.h - 0.005, c.z], [s * a.w * 0.98, a.h - 0.005, a.z], (i & 1) ? 0xc99a5e : 0xbf8f54);
+    }
+  }
+  { const a = st(0); for (const s of [-1, 1]) { quad([0, a.h, a.z], [s * a.w, a.h, a.z], [s * a.w * 0.72, a.k * 0.35, a.z], [0, a.k, a.z], hull); } box(0, -0.02, a.z - 0.017, 0.008, 0.07, 0.024, 0x5a4630, 0, b); }
+  cyl(0, 0.045, 0, 0.0085, 0.58, 0x8a6238, { seg: 8, top: 0.005, b }); two([0, 0.622, 0], [0, 0.594, 0], [0.05, 0.606, -0.03], sailB);
+  rod([0, 0.128, 0], [0.305, 0.128, 0.112], 0.005, 0x8a6238, b);
+  // sails that belly with the wind behind them
+  const sail = (foot, clew, head, belly, col) => { const K = 6, row = i => { const s = i / K, m = v => 1 - v, A = foot.map((v, j) => v * m(s) + head[j] * s), B = clew.map((v, j) => v * m(s) + head[j] * s), q = u => A.map((v, j) => v * m(u) + B[j] * u - (j === 2 ? belly * m(s) * 4 * u * m(u) : 0)); return [A, q(0.33), q(0.67), B]; }; for (let i = 0; i < K; i++) { const p = row(i), q = row(i + 1); for (let j = 0; j < 3; j++) { two(p[j], p[j + 1], q[j + 1], i === 2 ? (col === 0xf7f3ea ? hull : 0xf7f3ea) : col); if (i < K - 1) two(p[j], q[j + 1], q[j], i === 2 ? (col === 0xf7f3ea ? hull : 0xf7f3ea) : col); } } };
+  sail([0.012, 0.14, 0], [0.3, 0.14, 0.11], [0.008, 0.6, 0], 0.05, sailA); sail([-0.012, 0.12, -0.02], [-0.24, 0.14, 0.06], [-0.008, 0.52, -0.02], 0.045, sailB);
 }
 
 /* ---------- parts for bent and cut things: the playground's tubes, slide and spring riders ---------- */
