@@ -280,6 +280,37 @@ function book(x, y, z, t, h, d, ry, color, b, L, lx, lf) {
   else if (k < 0.55) band(h * 0.62, h * 0.17, 0.008);
   else if (k < 0.78) { band(h * 0.36, h * 0.42, t / 2 - 0.006); }
 }
+// One bin on a shelf: four thin sides, a paper label, and something showing over the rim. (lx, lz) is its middle in the
+// shelf's frame L, w, h, d its size, room how much space there is over it, kind what is kept in it (see KINDS).
+const KINDS = ['paint', 'paper', 'thread', 'wood', 'found', 'clay'], NATURAL = [0xcfa873, 0xe9dfc6, 0xb98a55, 0xdcc49a], BINR = rng(2727);
+function bin(L, lx, lz, y, w, h, d, ry, color, b, kind, room) {
+  const k = kind || KINDS[(BINR() * KINDS.length) | 0], P = (dx, dz) => L(lx + dx, lz + dz), r = (a, c) => a + BINR() * (c - a), of = A => A[(BINR() * A.length) | 0];
+  if (BINR() < 0.45) color = of(NATURAL);
+  let p; for (const s of [-1, 1]) { p = P(0, s * (d / 2 - 0.006)); box(p[0], y, p[1], w, h, 0.012, color, ry, b); p = P(s * (w / 2 - 0.006), 0); box(p[0], y, p[1], 0.012, h, d - 0.024, color, ry, b); }
+  p = P(0, d / 2 + 0.003); box(p[0], y + h * 0.4, p[1], Math.min(0.1, w * 0.5), 0.045, 0.006, 0xfbf6e6, ry, b); p = P(0, d / 2 + 0.0085); box(p[0], y + h * 0.4 + 0.018, p[1], Math.min(0.07, w * 0.36), 0.008, 0.005, 0x25406e, ry, b);
+  p = P(0, 0); box(p[0], y + h * 0.55, p[1], w - 0.03, 0.01, d - 0.03, 0x8a7355, ry, b);
+  const top = y + h * 0.55 + 0.01, hi = h * 0.45 + Math.min(0.085, room - 0.015), n = Math.max(2, Math.round(w / 0.07));
+  for (let i = 0; i < n; i++) {
+    p = P((i - (n - 1) / 2) * (w - 0.07) / n, r(0, d * 0.3)); const [x, z] = p, c = of(BRIGHT);
+    if (k === 'paint') { cyl(x, top, z, 0.026, hi * 0.8, c, { seg: 6, facet: 1, b }); cyl(x, top + hi * 0.8, z, 0.014, hi * 0.2, 0xf7f3ea, { seg: 5, facet: 1, b }); }
+    else if (k === 'paper') cyl(x, top, z, 0.024, hi * r(0.75, 1), of([0xfbf6e6, 0xf3d9c8, 0xcfe3f2, 0xdcebc8, c]), { seg: 6, facet: 1, b });
+    else if (k === 'thread') { const q = Math.min(0.05, hi / 2); ico(x, top + hi - q, z, q, q, q, c, { facet: 1, d: 1, b }); }
+    else if (k === 'wood') box(x, top, z, r(0.02, 0.045), hi * r(0.7, 0.95), 0.03, of([0xd9b27c, 0xb98a55, 0xe4cda0, 0x8a5a2b]), [0, ry, r(-0.12, 0.12)], b);
+    else if (k === 'found') { const q = r(0.024, 0.036); ico(x, top + hi - 0.045, z, q * 1.2, q, q, of([0xe9e2d2, 0x9aa3a8, 0xc98f6b, 0x7c8f6a, c]), { facet: 1, b }); }
+    else { const q = Math.min(0.045, hi / 2); ico(x, top + hi - q, z, q, q * 0.9, q, of([0xc7673f, 0x8a8f98, 0xd9b26a, 0xb5553a]), { facet: 1, d: 1, b }); }
+  }
+}
+// a pot: a label round its middle, and a lid or a bunch of brushes
+function pot(x, y, z, h, color, b, room) {
+  cyl(x, y, z, 0.075, h, color, { seg: 12, facet: 1, b }); cyl(x, y + h * 0.3, z, 0.078, h * 0.35, 0xfbf6e6, { seg: 12, facet: 1, b });
+  if (BINR() < 0.5) cyl(x, y + h, z, 0.08, 0.018, 0xe4cda0, { seg: 12, facet: 1, b });
+  else { cyl(x, y + h, z, 0.066, 0.002, 0x4a3a2c, { seg: 12, facet: 1, b }); for (let i = 0; i < 5; i++) brush(x + (BINR() - 0.5) * 0.07, y + h, z + (BINR() - 0.5) * 0.07, Math.min(0.13, room - 0.03), BRIGHT[(BINR() * 8) | 0], b); }
+}
+// a paintbrush standing bristles up
+function brush(x, y, z, l, color, b) {
+  const rot = [(BINR() - 0.5) * 0.4, 0, (BINR() - 0.5) * 0.4], k = f => [x - Math.sin(rot[2]) * l * f, y + l * f, z + Math.sin(rot[0]) * l * f];
+  cyl(x, y, z, 0.004, l * 0.66, C.woodL, { seg: 4, rot, b }); let p = k(0.63); cyl(p[0], p[1], p[2], 0.0065, l * 0.13, 0xb9c0c8, { seg: 4, rot, b }); p = k(0.75); cyl(p[0], p[1], p[2], 0.0085, l * 0.25, color, { seg: 4, top: 0.003, rot, b });
+}
 function shelf(x, z, w, h, ry, o) {
   o = o || {};
   const d = o.d || 0.36, col = o.color || C.woodD, b = o.b || S, L = at(x, z, ry);
@@ -296,7 +327,7 @@ function shelf(x, z, w, h, ry, o) {
         const bw = rr(0.24, 0.36);
         if (lx + bw > x1) break;
         p = L(lx + bw / 2, d / 2 - 0.17);
-        if (R() < 0.82) { if (R() < 0.3) cyl(p[0], y, p[1], 0.08, Math.min(mh, 0.22), pick(BRIGHT), { seg: 8, b }); else box(p[0], y, p[1], bw - 0.04, Math.min(mh, rr(0.16, 0.26)), 0.26, pick(o.pal || BRIGHT), ry, b); }
+        if (R() < 0.82) { if (R() < 0.3) { const hh = Math.min(mh, 0.2); pot(p[0], y, p[1], hh, pick(BRIGHT), b, gap - 0.035 - hh); } else { const hh = Math.min(mh, rr(0.16, 0.26)); bin(L, lx + bw / 2, d / 2 - 0.17, y, bw - 0.04, hh, 0.26, ry, pick(o.pal || BRIGHT), b, o.kind, gap - 0.035 - hh); } }
         lx += bw;
       }
     } else {
@@ -322,6 +353,8 @@ function easel(x, z, ry, tex, o) {
   const L = at(x, z, ry), hh = o.h || 1.6, cw = o.w || 0.6, ch = o.ch || 0.76, lean = -0.16, col = C.woodL, yb = o.yb || 0.62;
   for (const sx of [-1, 1]) { const p = L(sx * 0.3, 0.14); box(p[0], 0, p[1], 0.04, hh, 0.04, col, [lean, ry, sx * 0.07]); }
   let p = L(0, -0.42); box(p[0], 0, p[1], 0.04, hh * 0.98, 0.04, col, [0.2, ry, 0]);
+  p = L(0, 0.14 + 0.3 * Math.tan(lean)); box(p[0], 0.28, p[1], 0.66, 0.045, 0.022, col, [lean, ry, 0]);   // the stretcher between the legs
+  { const yt = yb + ch * Math.cos(lean) - 0.02, zt = 0.14 + yb * Math.tan(lean) + 0.05 + ch * Math.sin(lean); p = L(0, zt); box(p[0], yt, p[1], 0.09, 0.035, 0.05, C.woodD, [lean, ry, 0]); }   // the clamp over the board
   const zt = 0.14 + yb * Math.tan(lean) + 0.05;
   p = L(0, zt + 0.02); box(p[0], yb - 0.03, p[1], cw + 0.1, 0.03, 0.09, col, ry);
   p = L(0, zt); box(p[0], yb, p[1], cw, ch, 0.025, C.white, [lean, ry, 0]);

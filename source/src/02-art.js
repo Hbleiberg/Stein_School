@@ -515,11 +515,91 @@ function texRug() {
   });
 }
 // a subject on the bookcases' cornice, in gilt: English on the left, Hebrew on the right
-function texSubject(en, he) {
+function texSubject(en, he, light) {
   return canvasTex(980, 112, (g, w, h) => {
-    g.fillStyle = '#4a3122'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a24c'; g.lineWidth = 3; rrect(g, 6, 6, w - 12, h - 12, 8); g.stroke();
-    g.fillStyle = '#f6dfa0'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = light ? '#f7f0df' : '#4a3122'; g.fillRect(0, 0, w, h); g.strokeStyle = light ? '#17357f' : '#c9a24c'; g.lineWidth = 3; rrect(g, 6, 6, w - 12, h - 12, 8); g.stroke();
+    g.fillStyle = light ? '#17357f' : '#f6dfa0'; g.textAlign = 'center'; g.textBaseline = 'middle';
     track(g, 6); g.font = '600 86px ' + FL; g.fillText(en, w * 0.27, h * 0.54); track(g, 0); g.font = '700 78px ' + FH; g.fillText(he, w * 0.74, h * 0.52);
     g.beginPath(); g.arc(w / 2, h / 2, 5, 0, TAU); g.fill();
   });
+}
+// the atelier's own pictures, one hand each
+function texStudio(n) {
+  return canvasTex(256, 320, (g, w, h) => {
+    const r = rng(900 + n), c = w / 2, fill = (f, x, y, a, b) => { g.fillStyle = f; g.fillRect(x, y, a, b); }, dot = (x, y, q, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill(); };
+    const oval = (x, y, a, b, t, f) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, t, 0, TAU); g.fill(); }, poly = (P, f) => { g.fillStyle = f; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); };
+    const line = (P, f, t) => { g.strokeStyle = f; g.lineWidth = t; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+    g.lineCap = g.lineJoin = 'round';
+    if (n === 0) { fill('#f6e3b8', 0, 0, w, h); fill('#8fb7c9', 0, 236, w, 84); [[86, 96], [168, 72], [128, 150]].forEach(([x, y], i) => { line([[x, y], [c, 250]], '#5d8a4a', 7); for (let k = 0; k < 14; k++) { const a = k / 14 * TAU; oval(x + Math.cos(a) * 33, y + Math.sin(a) * 33, 19, 8, a, k % 2 ? '#e8a22c' : '#f2bf3f'); } dot(x, y, 23, i ? '#6b4226' : '#7d4d2b'); }); poly([[92, 218], [164, 218], [154, 290], [102, 290]], '#c7673f'); }   // sunflowers
+    else if (n === 1) { fill('#fbf5e6', 0, 0, w, h); const K = ['#e2574c', '#3d8fd1', '#f2b33d', '#2f8f57', '#17357f', '#ef8a3c']; for (let i = 0; i < 9; i++) { const x = 44 + (i % 3) * 84, y = 56 + ((i / 3) | 0) * 104, f = K[(i * 5 + 1) % 6]; g.save(); g.translate(x, y); g.rotate(r() * 1.4 - 0.7); fill(K[(i * 5 + 3) % 6], -36, -44, 72, 88); g.fillStyle = f; for (let k = -2; k <= 2; k++) { g.beginPath(); g.ellipse(k * 11, -Math.abs(k) * -7 - 6, 8, 30 - Math.abs(k) * 5, k * 0.34, 0, TAU); g.fill(); } g.restore(); } }   // paper cut-outs
+    else if (n === 2) { fill('#1b2a5c', 0, 0, w, h); for (let i = 0; i < 6; i++) { const x = 30 + r() * 196, y = 28 + r() * 120; for (let k = 3; k; k--) { g.strokeStyle = ['#f6e08a', '#8fb7e6', '#4f79c4'][k - 1]; g.lineWidth = 5; g.beginPath(); g.arc(x, y, k * 8, r() * 6, 5 + r() * 6); g.stroke(); } dot(x, y, 5, '#fff2b0'); } poly([[0, 230], [70, 190], [150, 226], [w, 180], [w, h], [0, h]], '#24406b'); for (let i = 0; i < 6; i++) { fill('#101a3a', 14 + i * 40, 250 - (i % 3) * 12, 32, 80); fill('#f2b33d', 24 + i * 40, 264, 9, 11); } }   // the city at night
+    else if (n === 3) { fill('#e9d9c4', 0, 0, w, h); poly([[52, 90], [130, 40], [204, 92], [196, 214], [128, 262], [58, 206]], '#e8a87c'); poly([[130, 40], [204, 92], [196, 214], [128, 262]], '#5aa6c9'); poly([[46, 96], [60, 40], [130, 22], [206, 46], [212, 100], [130, 66]], '#5a3322'); poly([[124, 110], [150, 178], [118, 184]], '#c7673f'); oval(92, 128, 17, 10, 0, '#fff'); oval(166, 122, 13, 17, 0.2, '#fff'); dot(94, 128, 6, '#17357f'); dot(166, 124, 6, '#17357f'); line([[98, 218], [128, 226], [160, 212]], '#a12a35', 8); poly([[60, 320], [80, 262], [176, 262], [204, 320]], '#d9574a'); }   // a face from two sides
+    else if (n === 4) { fill('#cfe8f2', 0, 0, w, 170); fill('#2f7fb8', 0, 170, w, 150); for (let i = 0; i < 8; i++) line([[r() * 200, 190 + i * 15], [30 + r() * 220, 190 + i * 15]], '#79b6dc', 5); for (const [x, y, k, f] of [[88, 188, 1.25, '#e2574c'], [186, 214, 0.85, '#f2b33d']]) { poly([[x, y - 104 * k], [x, y - 12 * k], [x + 50 * k, y - 12 * k]], '#fffaf0'); poly([[x - 6 * k, y - 84 * k], [x - 6 * k, y - 12 * k], [x - 38 * k, y - 12 * k]], f); poly([[x - 44 * k, y - 6 * k], [x + 54 * k, y - 6 * k], [x + 34 * k, y + 18 * k], [x - 28 * k, y + 18 * k]], '#6b3a2a'); } dot(210, 48, 24, '#f7c948'); }   // boats
+    else if (n === 5) { fill('#d6ead0', 0, 0, w, h); line([[c, 320], [c, 160]], '#7a5134', 20); for (const s of [-1, 1]) { line([[c, 220], [c + s * 60, 140]], '#7a5134', 11); line([[c, 180], [c + s * 34, 90]], '#7a5134', 9); } for (let i = 0; i < 70; i++) { const a = r() * TAU, q = Math.sqrt(r()) * 96; oval(c + Math.cos(a) * q, 112 + Math.sin(a) * q * 0.85, 13, 7, r() * 3, ['#2f8f57', '#6aa84f', '#3f7d46', '#a8c256'][i % 4]); } for (let i = 0; i < 9; i++) dot(50 + r() * 156, 60 + r() * 110, 8, '#b5284a'); }   // a pomegranate tree
+    else if (n === 6) { fill('#f0c9a0', 0, 0, w, h); fill('#b5503c', 0, 240, w, 80); oval(c, 206, 70, 62, 0, '#3a3540'); dot(c, 112, 46, '#3a3540'); poly([[88, 90], [92, 42], [122, 72]], '#3a3540'); poly([[168, 90], [164, 42], [134, 72]], '#3a3540'); for (const s of [-1, 1]) { oval(c + s * 18, 108, 10, 12, 0, '#c7e07a'); oval(c + s * 18, 108, 3, 10, 0, '#1a1a1a'); for (let k = -1; k < 2; k++) line([[c + s * 16, 130], [c + s * 70, 128 + k * 10]], '#f7f3ea', 2.5); } poly([[c - 6, 124], [c + 6, 124], [c, 132]], '#f07fa0'); line([[192, 236], [226, 200], [214, 158]], '#3a3540', 15); }   // the studio cat
+    else if (n === 7) { fill('#fdf6e6', 0, 0, w, h); for (let i = 0; i < 9; i++) { const x = 32 + i * 24, y = i === 4 ? 96 : 122; if (i !== 4) { g.strokeStyle = '#c9952c'; g.lineWidth = 9; } line([[x, y], [x, 158]], '#c9952c', 9); fill(['#e2574c', '#3d8fd1', '#56b36a'][i % 3], x - 5, y - 32, 10, 30); oval(x, y - 42, 6, 11, 0, '#f2a53d'); } line([[32, 158], [224, 158]], '#c9952c', 11); line([[c, 158], [c, 262]], '#c9952c', 13); line([[84, 268], [172, 268]], '#c9952c', 16); }   // a chanukiah
+    else { fill('#f7f0e0', 0, 0, w, h); const K = ['#e2574c', '#17357f', '#f2b33d', '#2fb0a6']; for (let i = 0; i < 26; i++) { g.strokeStyle = K[i % 4]; g.lineWidth = 5 + r() * 12; g.beginPath(); g.moveTo(r() * w, r() * h); g.bezierCurveTo(r() * w, r() * h, r() * w, r() * h, r() * w, r() * h); g.stroke(); } for (let i = 0; i < 40; i++) dot(r() * w, r() * h, 2 + r() * 6, K[i % 4]); }   // big arm movements
+  }, { static: true, ss: 1.5 });
+}
+// the parted sea as the film sees it: the backdrop alone, or (film) the tablet's picture of the whole set
+function texSea(film) {
+  return canvasTex(480, 240, (g, w, h) => {
+    const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#3b3f7a'); s.addColorStop(0.5, '#d9805a'); s.addColorStop(0.8, '#f6cf8a'); g.fillStyle = s; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#ffe9b0'; g.beginPath(); g.arc(w / 2, 140, 34, 0, TAU); g.fill();
+    for (const [y, f, k] of [[150, '#a5586a', 3], [176, '#7c4258', 7]]) { g.fillStyle = f; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 24) g.lineTo(x, y - 22 * Math.abs(Math.sin(x * 0.011 * k + k))); g.lineTo(w, h); g.fill(); }
+    g.fillStyle = '#e2bd84'; g.fillRect(0, 196, w, 44);
+    if (film) {
+      for (const d of [0, 1]) for (let i = 0; i < 4; i++) { g.fillStyle = ['#8cc9ee', '#5aa6e0', '#3d8fd1', '#1f6fb5'][i]; const e = 176 - i * 42, y = 92 - i * 24; g.beginPath(); g.moveTo(d ? w : 0, h); g.lineTo(d ? w : 0, y); g.quadraticCurveTo(d ? w - e * 0.7 : e * 0.7, y - 8, d ? w - e : e, y + 34); g.lineTo(d ? w - e * 0.86 : e * 0.86, h); g.fill(); }
+      for (let i = 0; i < 6; i++) { const x = 206 + i * 14, y = 204 + (i % 2) * 12; g.fillStyle = CRAYON[i % CRAYON.length]; g.beginPath(); g.moveTo(x, y - 22); g.lineTo(x + 8, y + 10); g.lineTo(x - 8, y + 10); g.fill(); g.fillStyle = '#e8c9a4'; g.beginPath(); g.arc(x, y - 24, 5, 0, TAU); g.fill(); }
+      g.fillStyle = 'rgba(16,20,34,.8)'; g.fillRect(0, 0, w, 34); g.fillStyle = '#fff'; g.font = '600 22px ' + FL; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText('FRAME 118', 14, 18); g.fillStyle = '#ff5b4d'; g.beginPath(); g.arc(w - 22, 17, 8, 0, TAU); g.fill();
+    }
+  }, { ss: 1.4 });
+}
+// six pencil frames of the film, on one long sheet
+function texStoryboard() {
+  return canvasTex(480, 200, (g, w, h) => {
+    g.fillStyle = '#fbf7ec'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+    for (let i = 0; i < 6; i++) {
+      const x = 14 + (i % 3) * 156, y = 12 + (i > 2 ? 94 : 0), gap = [0, 6, 18, 34, 46, 0][i]; g.strokeStyle = '#3a3540'; g.lineWidth = 2; g.strokeRect(x, y, 140, 70);
+      g.fillStyle = '#7fb6de'; for (const s of [0, 1]) { const e = 70 - gap; g.fillRect(s ? x + 140 - e : x + 1, y + (gap ? 18 : 42), e - 1, gap ? 51 : 27); }
+      for (let k = 0; k < (i === 5 ? 7 : 4); k++) { const a = x + (i === 5 ? 22 + k * 16 : 58 + k * 8), b = y + (i === 5 ? 34 : 54); g.beginPath(); g.arc(a, b - 6, 3, 0, TAU); g.moveTo(a, b - 3); g.lineTo(a, b + 8); g.stroke(); }
+      g.beginPath(); g.moveTo(x + 4, y + 78); g.lineTo(x + 70 + (i * 23) % 50, y + 78); g.stroke();
+    }
+  });
+}
+// a letter for one day of creation
+function texDay(i) { return canvasTex(96, 72, (g, w, h) => { g.fillStyle = '#fbf6e6'; g.fillRect(0, 0, w, h); g.fillStyle = CRAYON[i % CRAYON.length]; g.fillRect(0, h - 9, w, 9); g.fillStyle = '#17357f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 52px ' + FH; g.fillText('אבגדהוז'[i], w / 2, 32); }, { ss: 1.5 }); }
+// what falls off a brush: a drop cloth under an easel
+function texDropCloth(seed) {
+  return canvasTex(360, 330, (g, w, h) => {
+    const r = rng(seed); g.fillStyle = '#e8dcc3'; g.beginPath(); for (let i = 0; i <= 200; i++) { const a = i / 200 * TAU, c = Math.cos(a), s = Math.sin(a), q = 0.94 + 0.018 * Math.sin(a * 7 + seed) + 0.014 * Math.sin(a * 11); g.lineTo(w / 2 + Math.sign(c) * Math.pow(Math.abs(c), 0.35) * w / 2 * q, h / 2 + Math.sign(s) * Math.pow(Math.abs(s), 0.35) * h / 2 * q); } g.fill();
+    for (let i = 0; i < 75; i++) { const x = w / 2 + (r() + r() - 1) * w * 0.4, y = h / 2 + (r() + r() - 1) * h * 0.4, q = 1.5 + r() * r() * 11; g.fillStyle = CRAYON[(r() * CRAYON.length) | 0]; g.beginPath(); g.ellipse(x, y, q, q * (0.6 + r() * 0.4), r() * 3, 0, TAU); g.fill(); }
+  }, { static: true });
+}
+// the splashback: white tiles, with every few of them painted by a child
+function texTiles(nx, ny) {
+  const u = 48;
+  return canvasTex(nx * u, ny * u, (g, w, h) => {
+    const r = rng(61); g.fillStyle = '#c9c6bc'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = i * u, y = j * u, m = (i * 2 + j * 3) % 5 === 0; g.fillStyle = m ? '#fdfaf0' : ['#f4f3ee', '#efeee8', '#f8f7f3'][(r() * 3) | 0]; g.fillRect(x + 1.5, y + 1.5, u - 3, u - 3); if (!m) continue;
+      const c = [x + u / 2, y + u / 2], k = (i + j * 2) % 5; g.fillStyle = g.strokeStyle = ['#1f5fa8', '#d9574a', '#2f8f57', '#e09a2c'][(i + j) % 4]; g.lineWidth = 3.5; g.beginPath();
+      if (k === 0) { for (let q = 0; q < 6; q++) { const a = q / 6 * TAU; g.moveTo(c[0] + Math.cos(a) * 10 + 5, c[1] + Math.sin(a) * 10); g.arc(c[0] + Math.cos(a) * 10, c[1] + Math.sin(a) * 10, 5, 0, TAU); } g.fill(); }
+      else if (k === 1) { g.ellipse(c[0] - 3, c[1], 12, 7, 0, 0, TAU); g.moveTo(c[0] + 7, c[1]); g.lineTo(c[0] + 17, c[1] - 7); g.lineTo(c[0] + 17, c[1] + 7); g.fill(); }
+      else if (k === 2) { g.arc(c[0], c[1], 8, 0, TAU); for (let q = 0; q < 8; q++) { const a = q / 8 * TAU; g.moveTo(c[0] + Math.cos(a) * 12, c[1] + Math.sin(a) * 12); g.lineTo(c[0] + Math.cos(a) * 17, c[1] + Math.sin(a) * 17); } g.stroke(); }
+      else if (k === 3) { for (let q = 0; q < 3; q++) { g.moveTo(c[0] - 16, c[1] - 9 + q * 9); g.quadraticCurveTo(c[0] - 8, c[1] - 17 + q * 9, c[0], c[1] - 9 + q * 9); g.quadraticCurveTo(c[0] + 8, c[1] - 1 + q * 9, c[0] + 16, c[1] - 9 + q * 9); } g.stroke(); }
+      else { g.moveTo(c[0], c[1] + 14); g.lineTo(c[0], c[1] - 14); for (let q = 0; q < 3; q++) for (const s of [-1, 1]) { g.moveTo(c[0], c[1] + 6 - q * 7); g.lineTo(c[0] + s * 10, c[1] - q * 7); } g.stroke(); }
+    }
+  });
+}
+// a weaving on the loom: finished below, bare warp above
+function texWeaving() {
+  return canvasTex(560, 460, (g, w, h) => {
+    const r = rng(77), K = ['#17357f', '#f2ead6', '#c7673f', '#e09a2c', '#2f6f6a', '#8c2f39'], top = 150;
+    g.strokeStyle = '#efe6d2'; g.lineWidth = 2.5; for (let x = 6; x < w; x += 10) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, top + 10); g.stroke(); }
+    for (let y = h; y > top; y -= 6) for (let x = 0; x < w; x += 10) {
+      const v = (h - y) / 6, a = Math.abs(((x / 10 + 0.5) % 14) - 7), b = Math.abs((v % 14) - 7); let c = v < 5 || v > 46 ? 1 : a + b < 4 ? 3 : a + b < 6 ? 2 : a + b < 9 ? 0 : 4; if (((v / 14) | 0) % 2) c = [0, 1, 5, 3, 2][c];
+      if (y < top + 26 && x > w * 0.62 - (top + 26 - y) * 5) continue; g.fillStyle = K[c]; g.fillRect(x, y - 6, 9.4, 5.4); if (r() < 0.3) { g.fillStyle = 'rgba(0,0,0,.09)'; g.fillRect(x, y - 6, 9.4, 5.4); }
+    }
+  }, { ss: 1.3 });
 }

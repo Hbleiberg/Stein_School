@@ -111,6 +111,9 @@ Thirteen dedication plates, each reading "In honor of" over a name.
 - **The library** (`heart()` and `bookcaseTrim()` in `04-world.js`): `SUBJECTS` are the signs on the cornice, `COVERS` in
   `02-art.js` the books that stand face out. `book` in `03-fittings.js` draws every book in the building; its markings
   have their own random numbers (`BOOKR`). `pad` is upholstery.
+- **The atelier** (`heart()` and `materialsTrim()`): `MATERIALS` are the signs over the cases and `KINDS` what each case
+  holds; `bin`, `pot` and `brush` in `03-fittings.js` fill every shelf of bins in the building and have their own random
+  numbers (`BINR`). `sevenDays` is the clay, `partedSea` the film set, `texStudio` the children's pictures.
 - **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
 
 ## Build
