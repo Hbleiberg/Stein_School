@@ -135,6 +135,9 @@ Thirteen dedication plates, each reading "In honor of" over a name.
 - **The chavruta room** (`chavruta()`, and `chavrutaTrim()`, which is built last): a table for each of the four things the stop's card
   names (`ASK` holds their titles and questions), and `texHero` for the fifth-grade unit: what we admire, what we reject.
   Hebrew: `texWrestle` is Genesis 32:25, `texFriend` Avot 1:6, the heading of `texDisagree` Eruvin 13b. The children's words are invented.
+- **The central hall** (in `heart()`, and `hallTrim()`, which is built last): `SELVES` lists the portrait wall's children, one line each
+  (name, materials, colors, hair, extras; the empty line is the looking glass). `drawRose` draws one rose at five levels of looking.
+  `texCompass` lies with its north to the north wall. The names, the notes and the drafts are invented.
 - **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
 
 ## Build

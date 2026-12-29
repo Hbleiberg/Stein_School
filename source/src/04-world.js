@@ -29,7 +29,7 @@ function buildWorld(scene) {
   TX.chev = texChevron('#b98a55'); TX.chevD = texChevron('#a97c4b'); TX.plankL = texPlanks('#d9ba8b'); TX.plankM = texPlanks('#c09863');
   TX.gravel = texSpeckle('#d8ccb2', 2600); TX.pavers = texPavers();
   TX.iceberg = texIceberg(); TX.rose = texRose(); TX.leaf = texLeaf(); TX.book = texOpenBook(); TX.card = texLibraryCard();
-  shell(); frontGarden(); gallery(); heart(); westClass(); eastClass(); courtyard(); chavruta(); salon(); faculty(); surroundings(); playground(); playWalk(); courtyardTrim(); facultyTrim(); chavrutaTrim();
+  shell(); frontGarden(); gallery(); heart(); westClass(); eastClass(); courtyard(); chavruta(); salon(); faculty(); surroundings(); playground(); playWalk(); courtyardTrim(); facultyTrim(); chavrutaTrim(); hallTrim();
 }
 
 function shell() {
@@ -297,9 +297,15 @@ function heart() {
   let p = LE(-0.52, 0);
   for (let i = 0; i < 47; i++) box(p[0] + rr(-0.012, 0.012), 0.74 + i * 0.011, p[1] + rr(-0.012, 0.012), 0.22, 0.011, 0.3, i % 5 === 0 ? 0xe6dcc4 : C.paper, er + rr(-0.13, 0.13));
   p = LE(0.45, 0.02);
-  box(p[0], 0.74, p[1], 0.54, 0.02, 0.34, C.white, er); box(p[0], 0.76, p[1], 0.5, 0.28, 0.3, 0xa8dcf7, er, G);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q2 = at(p[0], p[1], er)(sx * 0.25, sz * 0.15); box(q2[0], 0.76, q2[1], 0.014, 0.36, 0.014, C.white, er); }
-  ico(p[0], 0.945, p[1], 0.11, 0.185, 0.09, 0xffffff, { facet: 1, rot: [0.15, er, 0.1], b: G }); box(p[0], 1.04, p[1], 0.5, 0.004, 0.3, 0x5fb3e6, er, G);
+  // the iceberg in its tank: glass, water to the line, and one eighth of the ice above it
+  { const bx = p[0], bz = p[1], LB = at(bx, bz, er);
+    box(bx, 0.74, bz, 0.56, 0.02, 0.36, C.white, er);
+    // [out along the tank, foot, radius at the foot, height, radius at the top, turn]
+    [[0, 0.775, 0.03, 0.1, 0.105, 0.2, 0x9fcbe6], [0.005, 0.875, 0.105, 0.075, 0.132, 0.2, 0xbfe0f1], [0, 0.95, 0.132, 0.062, 0.085, 0.2, 0xdaeff8], [-0.095, 0.82, 0.02, 0.113, 0.062, 0.9, 0xafd6ec], [0.1, 0.84, 0.02, 0.102, 0.055, 0.5, 0xafd6ec], [-0.01, 1.012, 0.085, 0.03, 0.06, 0.2, 0xffffff], [-0.022, 1.042, 0.056, 0.055, 0.006, 0.6, 0xffffff], [0.04, 1.02, 0.036, 0.045, 0.005, 1.1, 0xf1faff]].forEach(([lx, y, r, h, top, t, c]) => { const q = LB(lx, 0); cyl(q[0], y, q[1], r, h, c, { top, seg: 6, facet: 1, rot: [0, er + t, 0] }); });
+    box(bx, 0.762, bz, 0.5, 0.248, 0.3, 0x1f86c4, er, GL); box(bx, 0.764, bz, 0.485, 0.242, 0.285, 0x1f86c4, er, GL); box(bx, 0.762, bz, 0.52, 0.34, 0.32, 0xdff2fa, er, GL); box(bx, 0.761, bz, 0.48, 0.004, 0.28, 0x2f6fa8, er);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q = LB(sx * 0.262, sz * 0.162); box(q[0], 0.76, q[1], 0.012, 0.35, 0.012, C.white, er); }
+    for (const e of [-1, 1]) { let q = LB(0, e * 0.162); box(q[0], 1.1, q[1], 0.536, 0.012, 0.014, C.white, er); q = LB(e * 0.262, 0); box(q[0], 1.1, q[1], 0.014, 0.012, 0.31, C.white, er); }
+    const q = LB(0, 0.168), t = LB(0, 0.1695); box(q[0], 1.006, q[1], 0.51, 0.004, 0.003, 0xffffff, er); tq(texLetters([{ t: 'ONE EIGHTH SHOWS' }], { w: 640, h: 76, bg: '#17357f', color: '#fbf8ef' }), LB(0, 0.2)[0], 0.775, LB(0, 0.2)[1], 0.42, 0.05, er); box(LB(0, 0.19)[0], 0.75, LB(0, 0.19)[1], 0.44, 0.052, 0.012, 0x17357f, er); }
   p = LE(-0.03, -0.24);
   { const fr = faceTo(p[0], p[1], 0.9, -3.5); box(p[0], 0.74, p[1], 0.27, 0.36, 0.02, C.woodD, [-0.16, fr, 0]);
     const q2 = at(p[0], p[1], fr)(0, 0.012 - 0.18 * Math.sin(0.16)); tq(canvasTex(128, 176, g => drawPage(g, 6, 6, 116, 164, 2, rng(4)), { static: true }), q2[0], 0.74 + 0.18 * Math.cos(0.16) + 0.002, q2[1], 0.22, 0.31, fr, { rx: -0.16 }); }
@@ -308,9 +314,11 @@ function heart() {
   // ----- ontology: the portrait wall, and a child's drawing of a rose
   box(3.4, 0, -4.62, 0.16, 2.4, 3.76, C.plaster); box(3.4, 2.4, -4.62, 0.24, 0.05, 3.84, C.wood);
   tq(texPortraitWall(), 3.314, 1.3, -4.62, 3.64, 1.82, -HP);
-  easel(3.2, -2.0, faceTo(3.2, -2.0, -1.3, -1.3), TX.rose);
+  easel(3.2, -2.0, faceTo(3.2, -2.0, -1.3, -1.3), texRoseStudy());
   roundTable(2.2, -3.3, 0.26, { h: 0.62, color: C.woodL }); vaseWithRose(2.2, 0.62, -3.3);
-  for (let i = 0; i < 5; i++) tq(texKidArt(300 + i, 128, 160), 3.486, 1.45 + (i % 2) * 0.14, -3.1 - i * 0.74, 0.58, 0.72, HP);
+  // the back of it, toward the atelier: one rose, looked at five times
+  for (let i = 0; i < 5; i++) { const z = -3.14 - i * 0.74; box(3.484, 1.0, z, 0.006, 0.8, 0.64, C.woodL); tq(texRoseLook(i), 3.4915, 1.4, z, 0.6, 0.76, HP); }
+  box(3.485, 1.92, -4.62, 0.01, 0.28, 2.3, 0x17357f); tq(texLetters([{ t: 'ONE ROSE, FIVE LOOKS' }], { w: 1100, h: 120, bg: '#17357f', color: '#fbf8ef' }), 3.4945, 2.06, -4.62, 2.2, 0.24, HP);
 
   // ----- the atelier (east half)
   const ST = Array.from({ length: 9 }, (_, i) => texStudio(i));
@@ -1158,4 +1166,21 @@ function chavrutaTrim() {
   // two reading stands face to face, for partners who think better standing up
   for (const s of [-1, 1]) { const x = 20.6 + s * 0.36, z = -42.0, ry = -s * HP, L = at(x, z, ry), q = L(0, 0), e = [-0.35, ry, 0]; box(x, 0.002, z, 0.42, 0.04, 0.42, C.woodD, ry); box(x, 0.042, z, 0.07, 0.96, 0.07, C.wood, ry); box(q[0], 1.0, q[1], 0.5, 0.028, 0.38, C.wood, [0.35, ry, 0]); const f = L(0, 0.185); box(f[0], 0.945, f[1], 0.5, 0.04, 0.02, C.woodD, [0.35, ry, 0]);
     const b = L(0, 0.0); box(b[0], 1.0295, b[1], 0.34, 0.016, 0.24, s > 0 ? 0x35468a : 0x8c2f3b, [0.35, ry, 0]); const m = L(0, 0.0063); tq(TX.book, m[0], 1.0505, m[1], 0.32, 0.22, ry, { rx: -HP + 0.35 }); }
+}
+// the hall itself, down the middle: a compass in the floor, the drafts, and somewhere to sit; built last
+function hallTrim() {
+  tq(texCompass(), 0, 0.012, -5.9, 3.7, 3.7, 0, { rx: -HP, alpha: true });
+  // the portrait wall's joinery, and a ledge of crayons
+  for (const z of [-2.72, -6.52]) box(3.4, 0, z, 0.2, 2.395, 0.05, C.wood);
+  box(3.4, 0, -4.62, 0.19, 0.1, 3.74, 0x17357f); box(3.27, 0.3, -4.62, 0.1, 0.025, 3.5, C.wood);
+  for (let k = 0; k < 4; k++) { const z = -3.3 - k * 0.88, c = BRIGHT[(k * 3) % 8]; cyl(3.265, 0.325, z, 0.034, 0.08, c, { seg: 14, facet: 1 }); for (let q = 0; q < 5; q++) { const a = q * 1.26 + k; rod([3.265 + Math.cos(a) * 0.012, 0.335, z + Math.sin(a) * 0.012], [3.265 + Math.cos(a) * 0.026, 0.45 + (q % 2) * 0.012, z + Math.sin(a) * 0.026], 0.0065, BRIGHT[(q + k) % 8]); } }
+  // the drafting table: the first draft, the twelfth and the last, laid out in front of the pile
+  { const er = 0.22, L = at(-4.3, -5.9, er); [[-0.33, 0.3, 0], [-0.1, 0.32, 1], [0.125, 0.325, 2]].forEach(([a, b, k]) => { const q = L(a, b), ry = er + (k - 1) * -0.05; box(q[0], 0.74, q[1], 0.19, 0.003, 0.235, C.paper, ry); tq(texDraft(k), q[0], 0.7475, q[1], 0.186, 0.231, ry, { rx: -HP }); });
+    let q = L(-0.52, 0); const top = 0.74 + 47 * 0.011; tq(texDraft(2), q[0], top + 0.006, q[1], 0.2, 0.27, er, { rx: -HP });
+    q = L(-0.52, 0.02); box(q[0], top + 0.007, q[1], 0.2, 0.1, 0.012, 0x17357f, [-0.1, er, 0]); const f = L(-0.52, 0.0245); tq(texLetters([{ t: '47 DRAFTS' }], { w: 400, h: 190, bg: '#17357f', color: '#fbf8ef' }), f[0], top + 0.057, f[1], 0.19, 0.09, er, { rx: -0.1 });
+    q = L(0.36, 0.37); const e = L(0.5, 0.3); rod([q[0], 0.747, q[1]], [e[0], 0.747, e[1]], 0.005, 0xe0a52c); q = L(0.62, 0.36); pad(q[0], 0.74, q[1], 0.05, 0.02, 0.028, 0xf0a0a8, 0.5); }
+  // what the children noticed today, and a bench to notice from
+  easel(3.05, -8.15, faceTo(3.05, -8.15, -0.6, -2.6), texNoticed(), { w: 0.96, ch: 1.02, h: 1.75 });
+  bench(3.3, -11.0, -HP, C.woodL); plant(3.25, -9.75, 0.95); plant(3.25, -12.25, 0.95);
+  stool(2.35, -2.35);
 }

@@ -109,25 +109,46 @@ function texKidArt(seed, w, h) {
     else { g.lineWidth = w * 0.06; for (let i = 0; i < 5; i++) { g.strokeStyle = col(); g.beginPath(); g.arc(w * 0.5, h * 0.8, w * (0.42 - i * 0.065), PI, TAU); g.stroke(); } }
   }, { static: true, ss: 2.5 });
 }
-function drawFace(g, cx, cy, s, r) {
-  const col = CRAYON[(r() * CRAYON.length) | 0], hair = CRAYON[(r() * CRAYON.length) | 0];
-  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = col; g.lineWidth = s * 0.06;
-  g.beginPath(); g.moveTo(cx - s * 0.42, cy + s * 0.64); g.quadraticCurveTo(cx, cy + s * 0.28, cx + s * 0.42, cy + s * 0.64); g.stroke();
-  g.beginPath(); g.ellipse(cx, cy, s * (0.3 + r() * 0.04), s * (0.34 + r() * 0.04), (r() - 0.5) * 0.2, 0, TAU); g.stroke();
-  g.strokeStyle = hair;
-  const style = (r() * 4) | 0;
-  if (style === 0) for (let i = 0; i < 9; i++) { const a = PI + (i / 8) * PI; g.beginPath(); g.moveTo(cx + Math.cos(a) * s * 0.3, cy + Math.sin(a) * s * 0.33); g.lineTo(cx + Math.cos(a) * s * 0.44, cy + Math.sin(a) * s * 0.47); g.stroke(); }
-  else if (style === 1) for (let i = 0; i < 7; i++) { const a = PI * 1.05 + (i / 6) * PI * 0.9; g.beginPath(); g.arc(cx + Math.cos(a) * s * 0.36, cy + Math.sin(a) * s * 0.38, s * 0.08, 0, TAU); g.stroke(); }
-  else if (style === 2) { g.beginPath(); g.moveTo(cx - s * 0.34, cy + s * 0.36); g.quadraticCurveTo(cx - s * 0.48, cy - s * 0.52, cx, cy - s * 0.42); g.quadraticCurveTo(cx + s * 0.48, cy - s * 0.52, cx + s * 0.34, cy + s * 0.36); g.stroke(); }
-  else { g.beginPath(); g.arc(cx, cy - s * 0.1, s * 0.34, PI * 1.08, PI * 1.92); g.stroke(); g.beginPath(); g.arc(cx, cy - s * 0.17, s * 0.3, PI * 1.15, PI * 1.85); g.stroke(); }
-  g.fillStyle = '#2a2b33';
-  for (const sx of [-1, 1]) { g.beginPath(); g.arc(cx + sx * s * 0.11, cy - s * 0.04, s * 0.028, 0, TAU); g.fill(); }
-  g.strokeStyle = '#c2334a'; g.lineWidth = s * 0.045; g.beginPath(); g.arc(cx, cy + s * 0.08, s * 0.13, PI * 0.15, PI * 0.85); g.stroke();
+// one child's self-portrait, in the child's own materials: paint, crayon, cut paper or pencil
+const SELVES = [   // name, medium, skin, hair, hairstyle, shirt, background, eyes, mouth, extras
+  ['Noa', 'crayon', '#c98f63', '#3a2417', 'long', '#7a3fa0', '#fdf1c9', 0, 0, 'b'], ['Eitan', 'paint', '#8d5a3b', '#1f1815', 'short', '#e09a1f', '#cfe3ee', 1, 1, 'k'], ['Ruby', 'cut', '#f0c9a4', '#c2622a', 'braids', '#2f8f57', '#f8dfd6', 0, 2, 'f'], ['Sam', 'pencil', '#eee9dd', '#6b6b70', 'spikes', '#b9b7b0', '#fbfaf5', 2, 0, 'g'], ['Talia', 'paint', '#6b4028', '#17120f', 'puffs', '#e2574c', '#dff0d8', 1, 1, ''], ['Leo', 'crayon', '#f0c9a4', '#d9a62e', 'short', '#1f6fb5', '#e9ddf2', 0, 3, 't'], ['Miri', 'cut', '#a8714b', '#2b1f1a', 'bun', '#f2b33d', '#cfe3ee', 2, 0, 'g'], ['Jonah', 'paint', '#e3b08a', '#5a3a22', 'curly', '#22808a', '#faeac6', 0, 4, 'k'], ['Ada', 'pencil', '#ece7db', '#4f4f55', 'bob', '#a9a7a2', '#fbfaf5', 1, 5, 'f'],
+  ['Amos', 'cut', '#c98f63', '#23170f', 'curly', '#c2334a', '#dff0d8', 1, 2, ''], ['Hila', 'paint', '#f0c9a4', '#23170f', 'bob', '#7a4f9c', '#f8dfd6', 2, 0, 'b'], ['Desmond', 'crayon', '#5f3a25', '#17120f', 'afro', '#e09a1f', '#cfe3ee', 0, 1, ''], ['Yael', 'crayon', '#d9a27a', '#8a4a22', 'side', '#2f8f57', '#fdf1c9', 1, 3, 'f'], null, ['Max', 'paint', '#f0c9a4', '#c2622a', 'spikes', '#17357f', '#dff0d8', 0, 5, 'p'], ['Shira', 'cut', '#8d5a3b', '#17120f', 'braids', '#e2574c', '#faeac6', 2, 1, 'h'], ['Ben', 'pencil', '#e2ddd0', '#3f3f45', 'curly', '#c2c0b9', '#fbfaf5', 0, 0, 'k'], ['Lena', 'paint', '#e3b08a', '#d9a62e', 'long', '#3d8fd1', '#e9ddf2', 1, 2, ''],
+  ['Omri', 'paint', '#a8714b', '#2b1f1a', 'short', '#c2452f', '#faeac6', 2, 4, 'a'], ['Pearl', 'crayon', '#8d5a3b', '#23170f', 'puffs', '#d64f8a', '#cfe3ee', 0, 0, 't'], ['Asher', 'cut', '#f0c9a4', '#5a3a22', 'short', '#1f7f86', '#fdf1c9', 1, 5, 'gk'], ['Dalia', 'pencil', '#f0ebdf', '#55555b', 'long', '#aeaca6', '#fbfaf5', 0, 1, 'h'], ['Cy', 'crayon', '#c98f63', '#3a2417', 'afro', '#56b36a', '#f8dfd6', 1, 2, ''], ['Rivka', 'cut', '#e3b08a', '#7a3a1c', 'bob', '#25406e', '#dff0d8', 0, 3, 'f'], ['Gil', 'crayon', '#f0c9a4', '#23170f', 'spikes', '#e09a1f', '#e9ddf2', 2, 2, 'p'], ['Zoe', 'paint', '#5f3a25', '#17120f', 'bun', '#f2b33d', '#cfe3ee', 1, 0, 'b'], ['Ari', 'cut', '#d9a27a', '#4a2a1c', 'side', '#c2334a', '#faeac6', 0, 4, 'g']];
+function drawSelf(g, S) {
+  const [name, med, skin, hair, style, shirt, bg, eyes, mouth, ex] = S, has = c => ex.includes(c), line = med === 'pencil' ? '#3a3a40' : '#2a2b33'; let turn = 0;
+  const fill = (path, c) => { g.save(); path(); if (med === 'cut') { g.shadowColor = 'rgba(40,30,20,.45)'; g.shadowBlur = 5; g.shadowOffsetX = 3; g.shadowOffsetY = 4; g.fillStyle = c; g.fill(); } else if (med === 'paint') { g.fillStyle = c; g.fill(); g.clip(); g.globalAlpha = 0.13; g.strokeStyle = '#fff'; g.lineWidth = 5; for (let k = -90; k < 90; k += 17) { g.beginPath(); g.moveTo(-90, k); g.quadraticCurveTo(0, k + 16, 90, k - 5); g.stroke(); } }
+    else { g.fillStyle = med === 'pencil' ? '#fbfaf5' : '#fffdf6'; g.fill(); if (med === 'crayon') { g.globalAlpha = 0.72; g.fillStyle = c; g.fill(); g.globalAlpha = 1; } g.save(); g.clip(); g.strokeStyle = c; g.lineWidth = med === 'pencil' ? 1.6 : 4.2; g.globalAlpha = 0.9; const a = [0.7, -0.6, 0.35, -0.9][turn++ % 4], st = med === 'pencil' ? 3.4 : 4.6; g.rotate(a); for (let k = -170; k < 170; k += st) { g.beginPath(); g.moveTo(-170, k); g.lineTo(170, k + (Math.round(k) % 3) * 0.8); g.stroke(); } g.restore(); path(); g.strokeStyle = med === 'pencil' ? line : c; g.lineWidth = med === 'pencil' ? 1.8 : 3; g.stroke(); } g.restore(); };
+  const E = (x, y, a, b) => () => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); }, P = pts => () => { g.beginPath(); pts.forEach((p, i) => i ? (p.length > 2 ? g.quadraticCurveTo(...p) : g.lineTo(...p)) : g.moveTo(...p)); g.closePath(); };
+  g.save(); g.beginPath(); g.rect(-80, -92, 160, 158); g.clip(); g.lineCap = g.lineJoin = 'round'; g.fillStyle = bg; g.fillRect(-80, -92, 160, 158);
+  if (style === 'long') fill(P([[-42, -20], [-48, -76, 0, -72], [48, -76, 42, -20], [54, 24, 44, 46], [-44, 46], [-54, 24, -42, -20]]), hair);
+  if (style === 'afro') fill(E(0, -26, 62, 55), hair);
+  if (style === 'curly') for (let k = 0; k < 9; k++) { const a = PI * 0.93 + k / 8 * PI * 1.14; fill(E(Math.cos(a) * 40, -14 + Math.sin(a) * 40, 14, 14), hair); }
+  if (style === 'bun') fill(E(0, -66, 20, 17), hair);
+  if (style === 'puffs') for (const q of [-1, 1]) fill(E(q * 45, -46, 21, 21), hair);
+  if (style === 'braids') for (const q of [-1, 1]) for (let k = 0; k < 4; k++) fill(E(q * (43 + k), 2 + k * 15, 9, 10), hair);
+  if (style === 'side') fill(P([[24, -52], [78, -62, 66, -4], [58, 18, 50, 8], [58, -26, 28, -38]]), hair);
+  if (style === 'spikes') fill(P([[-40, -14], [-54, -46], [-36, -40], [-36, -72], [-18, -52], [-6, -84], [6, -54], [28, -78], [28, -48], [52, -56], [40, -14]]), hair);
+  if (style === 'bob') fill(P([[-46, 24], [-54, -72, 0, -64], [54, -72, 46, 24]]), hair);
+  fill(P([[-60, 78], [-56, 40, -16, 37], [16, 37], [56, 40, 60, 78]]), shirt); fill(P([[-11, 24], [11, 24], [13, 42], [0, 51, -13, 42]]), skin); for (const q of [-1, 1]) fill(E(q * 37, -4, 7, 10), skin);
+  fill(E(0, -7, 37, 43), skin);
+  if (style === 'bob' || style === 'bun' || style === 'long') fill(P([[-38, -10], [-42, -58, 0, -56], [42, -58, 38, -10], [26, -28, 0, -29], [-26, -28, -38, -10]]), hair); else if (style !== 'spikes') fill(P([[-37, -16], [-38, -58, 0, -55], [38, -58, 37, -16], [22, -40, -4, -36], [-24, -34, -37, -16]]), hair);
+  if (has('k')) fill(P([[-25, -47], [-16, -65, 0, -64], [16, -65, 25, -47], [0, -55, -25, -47]]), med === 'pencil' ? '#77777c' : '#1f6fb5');
+  if (has('h')) { fill(P([[-36, -36], [-34, -78, 0, -76], [34, -78, 36, -36]]), med === 'pencil' ? '#8d8d92' : '#1f7f86'); fill(P([[-52, -34], [52, -34], [50, -42], [-50, -42]]), med === 'pencil' ? '#6a6a70' : '#17357f'); }
+  if (has('b')) { const c = med === 'pencil' ? '#77777c' : '#d64f8a'; fill(P([[20, -52], [4, -66], [6, -42]]), c); fill(P([[20, -52], [38, -64], [36, -38]]), c); }
+  g.strokeStyle = g.fillStyle = line; g.lineWidth = 2.6;
+  for (const q of [-1, 1]) { g.beginPath(); if (eyes === 0) { g.arc(q * 14, -9, 4, 0, TAU); g.fill(); } else if (eyes === 1) { g.fillStyle = '#fff'; g.ellipse(q * 14, -9, 8, 7, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = med === 'pencil' ? '#55555b' : ['#4a2f1c', '#2f6f4a', '#2f6fa8'][name.length % 3]; g.beginPath(); g.arc(q * 14, -8.5, 4.4, 0, TAU); g.fill(); g.fillStyle = line; } else { g.arc(q * 14, -11, 6, 0.2, PI - 0.2); g.stroke(); for (let k = -1; k < 2; k++) { g.beginPath(); g.moveTo(q * 14 + k * 4, -5); g.lineTo(q * 14 + k * 5.6, -1); g.stroke(); } } g.beginPath(); g.moveTo(q * 8, -21); g.quadraticCurveTo(q * 14, -25 - (name.length % 2) * 3, q * 21, -20); g.stroke(); }
+  g.beginPath(); g.moveTo(1, -4); g.quadraticCurveTo(6, 6, -2, 6); g.stroke(); const lip = med === 'pencil' ? '#3a3a40' : '#a8303f'; g.strokeStyle = lip; g.lineWidth = 3;
+  g.beginPath(); if (mouth === 0) { g.arc(0, 9, 13, 0.3, PI - 0.3); g.stroke(); } else if (mouth === 1) { g.moveTo(-15, 13); g.quadraticCurveTo(0, 36, 15, 13); g.closePath(); g.fillStyle = lip; g.fill(); g.fillStyle = '#fff'; g.fillRect(-9, 13.5, 18, 4.5); } else if (mouth === 2) { g.moveTo(-10, 18); g.quadraticCurveTo(2, 22, 13, 14); g.stroke(); } else if (mouth === 3) { g.moveTo(-15, 12); g.quadraticCurveTo(0, 33, 15, 12); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.stroke(); g.fillStyle = '#7a1f2b'; g.fillRect(1, 13, 5, 6); } else if (mouth === 4) { g.fillStyle = lip; g.ellipse(0, 19, 6, 7, 0, 0, TAU); g.fill(); } else { g.moveTo(-10, 18); g.lineTo(11, 18); g.stroke(); }
+  if (has('f')) { g.fillStyle = med === 'pencil' ? '#77777c' : '#b8693a'; for (const q of [-1, 1]) for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(q * (17 + (k * 5) % 9), 2 + (k % 2) * 5, 1.7, 0, TAU); g.fill(); } }
+  if (has('g')) { g.strokeStyle = med === 'pencil' ? '#2a2a30' : ['#c2334a', '#17357f', '#1c7a4f'][name.length % 3]; g.lineWidth = 3.4; for (const q of [-1, 1]) { g.beginPath(); g.arc(q * 14.5, -8.5, 11.5, 0, TAU); g.stroke(); } g.beginPath(); g.moveTo(-3, -9); g.lineTo(3, -9); g.stroke(); }
+  if (has('p')) { g.save(); g.translate(21, 9); g.rotate(-0.6); g.fillStyle = '#e9bd8d'; rrect(g, -10, -4, 20, 8, 4); g.fill(); g.strokeStyle = '#b98552'; g.lineWidth = 1; g.stroke(); g.restore(); }
+  if (has('a')) { g.strokeStyle = '#1f6fb5'; g.lineWidth = 4; g.beginPath(); g.arc(38, -6, 9, -1.9, 1.6); g.stroke(); }
+  g.restore();
 }
 // the portrait wall: every child's face under "in the image of God"
 function texPortraitWall() {
   return canvasTex(2048, 1024, (g, w, h) => {
-    const r = rng(77);
+    const r = rng(77), pens = ['#17357f', '#c2334a', '#1c7a4f', '#7a3fa0'];
     g.fillStyle = '#f1eadb'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#1d2f6b'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '700 150px ' + FH; g.fillText('בְּצֶלֶם אֱלֹהִים', w / 2, 132);
@@ -139,11 +160,12 @@ function texPortraitWall() {
       g.save(); g.translate(cx, cy); g.rotate((r() - 0.5) * 0.07);
       g.fillStyle = 'rgba(60,45,20,.18)'; g.fillRect(-82, -92, 172, 196);
       g.fillStyle = ['#fffdf6', '#fbf5e6', '#f6fbff'][(r() * 3) | 0]; g.fillRect(-86, -98, 172, 196);
-      drawFace(g, 0, -8, 150, r);
-      g.fillStyle = '#c2452f'; g.beginPath(); g.arc(0, -90, 6, 0, TAU); g.fill();
+      const n = j * cols + i, S = SELVES[n];
+      if (S) { drawSelf(g, S); g.fillStyle = pens[(n * 5) % 4]; g.font = 'italic 600 27px ' + FS; g.fillText(S[0], 0, 83); g.fillStyle = '#c2452f'; g.beginPath(); g.arc(0, -90, 6, 0, TAU); g.fill(); }
+      else { g.fillStyle = '#c99a3c'; g.fillRect(-86, -98, 172, 196); const m = g.createLinearGradient(-70, -84, 70, 60); m.addColorStop(0, '#dbe9f0'); m.addColorStop(0.42, '#a9c2cf'); m.addColorStop(0.5, '#f4fafc'); m.addColorStop(0.58, '#b4cbd6'); m.addColorStop(1, '#8fabb9'); g.fillStyle = m; g.fillRect(-72, -84, 144, 146); g.fillStyle = '#3a2a10'; g.font = 'italic 600 29px ' + FS; g.fillText('and you', 0, 80); }   // a looking glass in the middle of them
       g.restore();
     }
-  });
+  }, { ss: 1.5 });
 }
 function texRose() {
   return canvasTex(256, 320, (g, w, h) => {
@@ -1102,5 +1124,50 @@ function texHero(i) {
     const [n, a, b, bg] = [['Moses', 'He stood up to Pharaoh for people who could not.', 'He lost his temper and struck the rock.', '#cfe3ee'], ['Miriam', 'She watched over her brother, and led the singing at the sea.', 'She spoke against her brother and his wife.', '#f8dfd6'], ['King David', 'He was brave, and he wrote songs we still sing.', 'He used his power to take what was not his.', '#e9ddf2'], ['Thomas Jefferson', 'He wrote that all men are created equal.', 'He enslaved hundreds of people.', '#e4e8d2']][i];
     g.fillStyle = '#fdfbf4'; g.fillRect(0, 0, w, h); g.fillStyle = bg; g.fillRect(16, 16, w - 32, 226); g.save(); g.beginPath(); g.rect(16, 16, w - 32, 226); g.clip(); if (i < 2) { g.fillStyle = '#6fa9cc'; g.fillRect(16, 178, w - 32, 70); g.strokeStyle = '#fff'; g.lineWidth = 3; for (let k = 0; k < 3; k++) { g.beginPath(); for (let x = 16; x <= w - 16; x += 8) g.lineTo(x, 190 + k * 18 + Math.sin(x * 0.07 + k) * 4); g.stroke(); } g.fillStyle = '#e3cf9f'; g.beginPath(); g.ellipse(w / 2, 246, 120, 26, 0, 0, TAU); g.fill(); } else { g.fillStyle = i === 2 ? '#c9b3dc' : '#b9c69a'; g.beginPath(); g.ellipse(w / 2, 256, 260, 52, 0, 0, TAU); g.fill(); } hero(g, i, w / 2, 236, 2.35); g.restore();
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#17357f'; fit(g, n, 440, 600, 50, FS); g.fillText(n, w / 2, 278); [['WE ADMIRE', a, '#1c7a4f', '#e6f3e0'], ['WE REJECT', b, '#b23e38', '#fbe6e0']].forEach(([t, s, c, f], k) => { const y = 314 + k * 158; g.fillStyle = f; g.fillRect(16, y, w - 32, 148); g.fillStyle = c; g.fillRect(16, y, 8, 148); track(g, 2); g.font = '600 30px ' + FL; g.fillText(t, w / 2, y + 24); track(g, 0); g.fillStyle = '#23232b'; g.font = '500 31px ' + FS; wrapText(g, s, w / 2, y + 90, 410, 35); });
+  }, { ss: 1.4 });
+}
+// ----- the hall
+// a rose as a child draws it, more closely each time (n from 0 to 4)
+function drawRose(g, x, y, k, n) {
+  g.save(); g.translate(x, y); g.scale(k, k); g.lineCap = g.lineJoin = 'round'; const leaf = (px, py, a, s, vein) => { g.save(); g.translate(px, py); g.rotate(a); g.fillStyle = '#3aa565'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(24 * s, -20 * s, 54 * s, 0); g.quadraticCurveTo(24 * s, 20 * s, 0, 0); g.fill(); if (vein) { g.strokeStyle = '#1f6f42'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(48 * s, 0); for (let q = 1; q < 4; q++) for (const e of [-1, 1]) { g.moveTo(q * 11 * s, 0); g.lineTo((q * 11 + 8) * s, e * 8 * s); } g.stroke(); } g.restore(); };
+  g.strokeStyle = '#2f8f57'; g.lineWidth = n < 2 ? 9 : 7; g.beginPath(); g.moveTo(0, 40); if (n) g.quadraticCurveTo(-14, 120, 4, 196); else g.lineTo(0, 196); g.stroke();
+  if (n > 0) { leaf(-5, 112, -0.5, 1, n > 2); leaf(-7, 134, PI + 0.5, 0.95, n > 2); } if (n > 2) { g.fillStyle = '#7a4a2a'; for (const [ty, e] of [[78, 1], [96, -1], [152, 1], [170, -1]]) { const tx = -6 + Math.abs(ty - 118) * 0.06; g.beginPath(); g.moveTo(tx, ty - 6); g.lineTo(tx + e * 14, ty - 8); g.lineTo(tx, ty + 5); g.fill(); } }
+  if (n < 2) { g.strokeStyle = '#cf2e3c'; g.lineWidth = 9; g.beginPath(); for (let k2 = 0; k2 < 26; k2++) { const a = k2 * 2.55, d = 40 + (k2 * 7 % 11); g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.stroke(); }
+  else if (n === 2) { g.fillStyle = '#f6c9cc'; g.beginPath(); g.arc(0, 0, 54, 0, TAU); g.fill(); g.strokeStyle = '#cf2e3c'; g.lineWidth = 8; g.beginPath(); for (let t = 0; t < 19; t += 0.2) g.lineTo(Math.cos(t) * (3 + t * 2.8), Math.sin(t) * (3 + t * 2.7)); g.stroke(); }
+  else { if (n > 3) for (let q = 0; q < 5; q++) { const a = 0.35 + q * 0.6; g.fillStyle = '#2f8f57'; g.beginPath(); g.moveTo(Math.cos(a) * 30, Math.sin(a) * 30); g.lineTo(Math.cos(a - 0.12) * 50, Math.sin(a - 0.12) * 50); g.lineTo(Math.cos(a) * 80, Math.sin(a) * 80); g.lineTo(Math.cos(a + 0.12) * 50, Math.sin(a + 0.12) * 50); g.fill(); }
+    [[6, 34, 31, '#dc4450'], [5, 21, 25, '#cf2e3c'], [4, 10, 17, '#b82538']].forEach(([m, d, s, c], r) => { for (let q = 0; q < m; q++) { const a = q / m * TAU + r * 0.55; g.save(); g.translate(Math.cos(a) * d, Math.sin(a) * d); g.rotate(a); g.fillStyle = c; g.strokeStyle = '#7f1626'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(0, 0, s * 0.82, s, 0, 0, TAU); g.fill(); g.stroke(); if (n > 3) { g.strokeStyle = 'rgba(255,220,220,.55)'; g.beginPath(); g.arc(-s * 0.2, 0, s * 0.72, -0.8, 0.8); g.stroke(); } g.restore(); } });
+    g.strokeStyle = '#7f1626'; g.lineWidth = 3; g.beginPath(); for (let t = 0; t < 9; t += 0.25) g.lineTo(Math.cos(t) * t * 1.3, Math.sin(t) * t * 1.3); g.stroke(); }
+  g.restore();
+}
+function texRoseLook(n) {
+  const T = [['Monday', 'It is red.'], ['Tuesday', 'It has leaves.'], ['Wednesday', 'It goes around and around.'], ['Thursday', 'It has thorns. Ouch.'], ['Friday', 'It is folded up inside.']][n];
+  return canvasTex(300, 380, (g, w, h) => { g.fillStyle = '#fdfaf0'; g.fillRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#17357f'; track(g, 2); g.font = '600 27px ' + FL; g.fillText(T[0].toUpperCase(), w / 2, 28); track(g, 0); drawRose(g, w / 2, 122, 0.95, n); g.fillStyle = '#23232b'; fit(g, T[1], 276, 'italic 500', 30, FS); g.fillText(T[1], w / 2, 348); }, { ss: 1.8 });
+}
+// the five-year-old's rose on the easel, with what was seen written beside it
+function texRoseStudy() {
+  return canvasTex(384, 480, (g, w, h) => { g.fillStyle = '#fbf7ec'; g.fillRect(0, 0, w, h); drawRose(g, 178, 150, 1.42, 4); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#17357f'; g.font = 'italic 600 29px ' + FS; const note = (t, x, y, a, b, c, d) => { g.fillText(t, x, y); g.strokeStyle = '#8a93a8'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }; note('folded', 326, 48, 292, 58, 206, 132); note('thorn', 316, 402, 282, 396, 212, 368); note('leaf', 48, 262, 62, 278, 98, 296); g.fillStyle = '#c2334a'; g.font = 'italic 600 32px ' + FS; g.fillText('Mika, age 5', 82, 446); }, { ss: 2 });
+}
+// a compass for people who are searching: it lies in the floor with its north to the north wall
+function texCompass() {
+  return canvasTex(1024, 1024, (g, w) => {
+    const c = w / 2, ring = (r, t, f) => { g.strokeStyle = f; g.lineWidth = t; g.beginPath(); g.arc(c, c, r, 0, TAU); g.stroke(); }; g.fillStyle = '#e9d3a6'; g.beginPath(); g.arc(c, c, 506, 0, TAU); g.fill(); ring(497, 18, '#17357f'); ring(478, 5, '#c99a3c'); ring(388, 6, '#17357f');
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#17357f'; g.font = '600 62px ' + FL; const t = 'LOOK AGAIN  ·  ASK AGAIN  ·  BEGIN AGAIN  ·  ', W = [...t].map(q => g.measureText(q).width + 9), sum = W.reduce((a, b) => a + b); let q = 0; [...t].forEach((ch, i) => { g.save(); g.translate(c, c); g.rotate((q + W[i] / 2) / sum * TAU - 0.95); g.fillText(ch, 0, -433); g.restore(); q += W[i]; });
+    const star = (n, off, R, r, a, b) => { for (let k = 0; k < n; k++) for (const s of [-1, 1]) { const u = (k + off) / n * TAU - HP, v = u + s * PI / n * (n > 4 ? 1 : 0.5) ; g.fillStyle = s > 0 ? a : b; g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.cos(u) * R, c + Math.sin(u) * R); g.lineTo(c + Math.cos(v) * r, c + Math.sin(v) * r); g.fill(); } };
+    star(8, 0.5, 200, 66, '#c99a3c', '#a87a2a'); star(4, 0.5, 236, 84, '#1c7a4f', '#2f9a68'); star(4, 0, 268, 92, '#17357f', '#3b63b8'); ring(34, 10, '#c99a3c'); g.fillStyle = '#c2334a'; g.beginPath(); g.arc(c, c, 27, 0, TAU); g.fill();
+    [['N', 'צָפוֹן', 0, -1], ['E', 'מִזְרָח', 1, 0], ['S', 'דָּרוֹם', 0, 1], ['W', 'מַעֲרָב', -1, 0]].forEach(([a, b, x, y]) => { const px = c + x * 326, py = c + y * 326; g.fillStyle = '#17357f'; g.font = '600 64px ' + FL; g.fillText(a, px, py - 24); g.direction = 'rtl'; g.font = '700 40px ' + FH; g.fillText(b, px, py + 30); g.direction = 'ltr'; });
+  }, { ss: 1.5 });
+}
+// the first draft of an ending, a middle one, and the last
+function texDraft(k) {
+  return canvasTex(300, 372, (g, w, h) => {
+    g.fillStyle = '#fdfaf0'; g.fillRect(0, 0, w, h); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#17357f'; g.font = '600 28px ' + FL; g.fillText('DRAFT ' + [1, 12, 47][k], 22, 30); g.fillStyle = '#23232b'; g.font = '500 ' + (k > 1 ? 31 : 26) + 'px ' + FS;
+    const L = [['It was a really, really', 'very sad day and I was', 'extremely sad about it', 'and it rained a lot', 'and that was the end.'], ['It was a sad day.', 'I said goodbye to him', 'and I walked back', 'home. It rained and', 'I was very wet.'], ['I said goodbye.', 'Then I walked home', 'in the rain.']][k]; L.forEach((t, i) => g.fillText(t, 22, 84 + i * (k > 1 ? 48 : 44)));
+    g.strokeStyle = '#c2334a'; g.lineWidth = 4; g.lineCap = 'round'; const cut = (x, y, x2) => { g.beginPath(); g.moveTo(x, y + 3); g.lineTo(x2, y - 3); g.stroke(); }; if (k === 0) { cut(84, 84, 262); cut(22, 128, 120); cut(22, 172, 250); cut(22, 260, 250); g.fillStyle = '#c2334a'; g.font = 'italic 600 28px ' + FS; g.fillText('What did you do?', 40, 322); } if (k === 1) { cut(22, 84, 200); cut(110, 260, 260 - 60); g.fillStyle = '#c2334a'; g.font = 'italic 600 28px ' + FS; g.fillText('Closer!', 120, 322); }
+  }, { ss: 1.4 });
+}
+function texNoticed() {
+  return canvasTex(640, 680, (g, w, h) => {
+    g.fillStyle = '#fdf9ee'; g.fillRect(0, 0, w, h); g.fillStyle = '#1c7a4f'; g.fillRect(0, 0, w, 112); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fbf8ef'; track(g, 2); g.font = '600 52px ' + FL; g.fillText('WHAT DID YOU NOTICE TODAY?', w / 2, 60); track(g, 0);
+    [['My shadow got short at lunch.', '#f7e27a'], ['The pond has a skin.', '#cfe6f5'], ['Rain has a smell before it comes.', '#f8cfd0'], ['Ants share.', '#d3ecc8'], ['Pearl hums when she reads.', '#e4d6f2'], ['The bell is flat today.', '#fbd9ae']].forEach(([t, c], k) => { g.save(); g.translate(168 + (k % 2) * 304, 208 + Math.floor(k / 2) * 180); g.rotate([-0.05, 0.04, 0.03, -0.04, -0.02, 0.05][k]); g.fillStyle = 'rgba(60,45,20,.18)'; g.fillRect(-128, -72, 264, 156); g.fillStyle = c; g.fillRect(-134, -78, 268, 156); g.fillStyle = '#23232b'; g.font = 'italic 600 37px ' + FS; wrapText(g, t, 0, 0, 236, 41); g.restore(); });
   }, { ss: 1.4 });
 }

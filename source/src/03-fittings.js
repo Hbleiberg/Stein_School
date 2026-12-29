@@ -424,8 +424,10 @@ function pomegranate(x, y, z, s) { s = s || 1; ico(x, y + 0.065 * s, z, 0.068 * 
 function vaseWithRose(x, y, z) {
   cyl(x, y, z, 0.055, 0.2, 0x9fc3d6, { seg: 8, top: 0.04, b: GL });
   cyl(x, y + 0.02, z, 0.008, 0.42, 0x2f7d46, { seg: 5 });
-  ico(x, y + 0.47, z, 0.06, 0.055, 0.06, 0xcf2e3c, { d: 1 }); ico(x + 0.02, y + 0.5, z - 0.01, 0.035, 0.03, 0.035, 0xe2525c);
-  box(x + 0.035, y + 0.28, z, 0.07, 0.006, 0.035, 0x3a9150, [0, 0.5, 0.5]);
+  // the bloom: a tight bud, and three rings of petals opening round it
+  ico(x, y + 0.475, z, 0.024, 0.036, 0.024, 0xa81f30, { d: 1 }); ico(x, y + 0.437, z, 0.022, 0.014, 0.022, 0x2f7d46, { d: 1 });
+  [[4, 0.02, 0.476, 0.026, 0.034, 0.1, 0xb82538], [5, 0.036, 0.468, 0.031, 0.034, 0.4, 0xcf2e3c], [6, 0.052, 0.455, 0.034, 0.032, 0.8, 0xdc4450]].forEach(([n, d, yy, w, h, t, c], r) => { for (let k = 0; k < n; k++) { const a = k / n * TAU + r * 0.5; ico(x + Math.sin(a) * d, y + yy, z + Math.cos(a) * d, w, h, 0.007, c, { d: 1, rot: [t, a, 0] }); } });
+  for (const [h, a] of [[0.25, 0.9], [0.32, 3.7], [0.37, 5.4]]) ico(x + Math.sin(a) * 0.045, y + h + 0.02, z + Math.cos(a) * 0.045, 0.02, 0.003, 0.042, 0x3a9150, { d: 1, rot: [-0.4, a, 0] });
 }
 function candle(x, y, z, b) {
   cyl(x, y, z, 0.05, 0.02, C.brass, { seg: 8, b: b || S }); cyl(x, y + 0.02, z, 0.016, 0.16, C.brass, { seg: 6, b: b || S });
