@@ -637,35 +637,62 @@ function chavruta() {
 }
 
 function salon() {
+  // the color of the hour, low round the walls
+  { const col = 0xb7a3c9, rail = (ax, c, a, b2, sd) => { dado(ax, c, a, b2, sd, col, 0.8); alongWall(ax, c)((a + b2) / 2, 0.8, b2 - a, 0.035, sd * (T / 2 + 0.021), 0.042, C.woodL); };
+    rail('x', -58, -9.8, 9.8, 1); rail('z', -10, -57.85, -44.15, 1); rail('z', 10, -57.85, -44.15, -1); rail('x', -44, -9.8, -3.75, -1); rail('x', -44, 3.75, 9.8, -1); }
   // the Shabbat table
   box(0, 0, -56.4, 2.5, 0.76, 0.95, 0xf7f3ea); box(0, 0.76, -56.4, 2.6, 0.015, 1.05, 0xffffff);
-  candle(-0.24, 0.775, -56.55); candle(0.24, 0.775, -56.55);
-  cyl(0, 0.775, -56.2, 0.04, 0.015, 0xd7dbe0, { seg: 8 }); cyl(0, 0.79, -56.2, 0.012, 0.07, 0xd7dbe0, { seg: 6 }); cyl(0, 0.86, -56.2, 0.03, 0.08, 0xd7dbe0, { seg: 8, top: 0.05 });
-  box(-0.8, 0.775, -56.35, 0.66, 0.02, 0.42, C.wood); box(-0.8, 0.795, -56.35, 0.6, 0.09, 0.38, 0xfbf9f2);
-  tq(texChallahCover(), -0.8, 0.887, -56.35, 0.6, 0.38, 0, { rx: -HP });
-  cyl(0.85, 0.775, -56.4, 0.06, 0.2, 0x9fc3d6, { seg: 8, top: 0.045, b: GL });
-  for (const [dx, dz, c] of [[0, 0, 0xf2b33d], [0.07, 0.03, 0xe2574c], [-0.06, 0.04, 0xf7f3ea], [0.01, -0.07, 0x9b6cc9]]) { box(0.85 + dx * 0.5, 0.8, -56.4 + dz * 0.5, 0.008, 0.3, 0.008, 0x2f7d46); ico(0.85 + dx, 1.12, -56.4 + dz, 0.05, 0.05, 0.05, c, { d: 1 }); }
-  tq(texLetters([{ t: 'קַבָּלַת שַׁבָּת', he: true, weight: 700 }], { w: 1024, h: 200 }), 0, 2.5, -57.838, 3.9, 0.76, 0);
-  for (let i = 0; i <= 14; i++) { const u = i / 14, x = -4.2 + 8.4 * u; ico(x, 3.25 - 0.3 * (1 - (2 * u - 1) * (2 * u - 1)), -57.6, 0.1, 0.12, 0.1, BRIGHT[i % BRIGHT.length], { d: 1 }); }
-  box(0, 3.2, -57.6, 8.5, 0.01, 0.01, C.ink);
-  box(0, 0.002, -55.6, 5.8, 0.014, 3.2, 0x8e2f33);
-  // the reader's stand
-  box(2.5, 0, -55.2, 0.08, 1.0, 0.08, C.woodD); box(2.5, 0, -55.2, 0.4, 0.04, 0.4, C.woodD);
-  box(2.5, 1.0, -55.2, 0.5, 0.03, 0.38, C.wood, [-0.35, 0, 0]); box(2.5, 1.03, -55.2, 0.2, 0.004, 0.27, C.paper, [-0.35, 0, 0]);
+  tq(texCloth(), 0, 0.38, -55.918, 2.5, 0.75, 0);
+  candle(-0.24, 0.775, -56.55); candle(0.24, 0.775, -56.55); cyl(0, 0.775, -56.55, 0.36, 0.006, 0xb9c0c8, { seg: 28 });
+  { const x = 0.02, z = -56.16, c = 0xd7dbe0; cyl(x, 0.775, z, 0.085, 0.008, c, { seg: 22, top: 0.095 }); cyl(x, 0.783, z, 0.04, 0.012, c, { seg: 18, top: 0.014 }); cyl(x, 0.795, z, 0.01, 0.05, c, { seg: 10 }); ico(x, 0.82, z, 0.017, 0.012, 0.017, C.brass, { d: 1 }); cyl(x, 0.84, z, 0.026, 0.095, c, { seg: 18, top: 0.048 }); cyl(x, 0.931, z, 0.043, 0.009, 0x5a1838, { seg: 16 }); }
+  // two loaves under their cover, the ends showing
+  box(-0.8, 0.775, -56.35, 0.82, 0.02, 0.44, C.wood); box(-0.8, 0.79, -56.12, 0.82, 0.012, 0.02, C.woodD);
+  for (const dz of [-0.095, 0.095]) for (const k of [0, 1, 7, 8]) { const u = (k - 4) / 4; ico(-0.8 + u * 0.31, 0.838 - Math.abs(u) * 0.008, -56.35 + dz + (k % 2 ? 0.012 : -0.012), 0.062, 0.05 - Math.abs(u) * 0.014, 0.075 - Math.abs(u) * 0.025, k % 2 ? 0xc98a43 : 0xb5762f, { d: 2, rot: [0, k % 2 ? 0.6 : -0.6, 0] }); }
+  pad(-0.8, 0.798, -56.35, 0.5, 0.115, 0.41, 0xfbf9f2); tq(texChallahCover(), -0.8, 0.9165, -56.35, 0.4, 0.27, 0, { rx: -HP });
+  // flowers somebody brought from home, a tzedakah box, a pile of songbooks
+  cyl(0.8, 0.775, -56.5, 0.055, 0.2, 0x9fc3d6, { seg: 18, top: 0.07, b: GL }); cyl(0.8, 0.78, -56.5, 0.048, 0.11, 0x7fb4cf, { seg: 14, top: 0.055, b: GL });
+  for (let k = 0; k < 9; k++) { const a = k * 2.4, d = 0.035 + (k % 3) * 0.045, x = 0.8 + Math.cos(a) * d * 1.7, z = -56.5 + Math.sin(a) * d * 1.4, y = 1.2 - d * 0.9 + (k % 2) * 0.03, c = [0xf2b33d, 0xe2574c, 0xfbf6ea, 0x9b6cc9, 0xf08fa8][k % 5]; rod([0.8 + Math.cos(a) * 0.02, 0.8, -56.5 + Math.sin(a) * 0.02], [x, y, z], 0.004, 0x2f7d46); for (let q = 0; q < 5; q++) ico(x + Math.cos(q * 1.257) * 0.024, y, z + Math.sin(q * 1.257) * 0.024, 0.021, 0.013, 0.021, c, { d: 1 }); ico(x, y + 0.009, z, 0.013, 0.011, 0.013, 0xf7e27a, { d: 1 }); if (k % 2) ico(x * 0.5 + 0.4, (y + 0.95) / 2, z * 0.5 - 28.25, 0.02, 0.045, 0.008, 0x4f9a4c, { d: 1, rot: [0, a, 0.5] }); }
+  box(1.1, 0.775, -56.3, 0.15, 0.17, 0.11, 0x2f5fa8, -0.12); box(1.1, 0.945, -56.3, 0.165, 0.016, 0.125, C.brass, -0.12); box(1.1, 0.9612, -56.3, 0.06, 0.002, 0.012, C.ink, -0.12);
+  tq(texLetters([{ t: 'צְדָקָה', he: true, weight: 700 }], { w: 256, h: 128 }), 1.1 - 0.057 * Math.sin(0.12), 0.862, -56.3 + 0.057 * Math.cos(0.12), 0.13, 0.065, -0.12);
+  for (let k = 0; k < 5; k++) { box(0.47, 0.775 + k * 0.018, -56.22, 0.14, 0.017, 0.19, [0x25406e, 0x8c2f39][k % 2], (k * 3 % 5 - 2) * 0.05); }
+  // over it, the welcome itself; and a string of paper lanterns
+  framed(texWelcome(), 0, 2.07, -57.85, 7.4, 2.0, 0, { frame: C.wood, t: 0.05 });
+  { const Y = u => 3.42 - 0.22 * (1 - (2 * u - 1) * (2 * u - 1)); tube(Array.from({ length: 15 }, (_, i) => [-4.2 + 8.4 * i / 14, Y(i / 14), -57.6]), 0.006, C.ink, SN); for (let i = 0; i <= 14; i++) { const u = i / 14, x = -4.2 + 8.4 * u, y = Y(u); ico(x, y - 0.1, -57.6, 0.085, 0.075, 0.085, BRIGHT[i % BRIGHT.length], { d: 2, b: SN }); for (const v of [-0.172, -0.034]) cyl(x, y + v, -57.6, 0.032, 0.012, C.ink, { seg: 10, b: SN }); } }
+  box(0, 0.002, -55.6, 5.8, 0.014, 3.2, 0x6d2028); tq(texSalonRug(), 0, 0.022, -55.6, 5.78, 3.18, 0, { rx: -HP });
+  // the reader's stand, with a true sentence waiting on it
+  { const x = 2.45, z = -55.2, ry = 0; box(x, 0.016, z, 0.46, 0.04, 0.4, C.woodD); box(x, 0.056, z, 0.3, 0.03, 0.26, C.wood); cutout([[-0.1, 0], [-0.045, 0.3], [-0.045, 0.7], [-0.13, 0.9], [0.13, 0.9], [0.045, 0.7], [0.045, 0.3], [0.1, 0]], at(x, z, 0), 0.08, 0, 0.09, C.woodD);
+    box(x, 1.0, z, 0.56, 0.03, 0.42, C.wood, [-0.35, 0, 0]); box(x, 0.9596, z - 0.198, 0.56, 0.03, 0.02, C.woodD, [-0.35, 0, 0]); }
+  { const g = canvasTex(150, 200, (g, w, h) => { g.fillStyle = '#fffdf6'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(70,120,190,.35)'; for (let q = 40; q < h; q += 20) g.fillRect(8, q, w - 16, 1); writeLines(g, DRAFTS[4][2], 14, 55, 124, 21); }, { ss: 1.6 }); box(2.45, 1.0265, -55.2097, 0.22, 0.006, 0.29, C.paper, [-0.35, 0, 0]); tq(g, 2.45, 1.0385, -55.2141, 0.215, 0.285, PI, { rx: -HP + 0.35 }); }
+  // the hosting class's table and board, and on the other side what there is to eat afterward
+  easel(4.35, -56.75, faceTo(4.35, -56.75, 3, -45.4), texHosts(), { w: 0.82, ch: 0.98, yb: 0.62, h: 1.7 });
+  { const X = 6.7, z = -57.3; table(X, z, 1.9, 0.6, { color: C.wood }); box(X, 0.74, z, 1.5, 0.006, 0.4, 0x2f6f6a);
+    for (let k = 0; k < 4; k++) { const x = X - 0.6 + k * 0.27, c = [0xc7673f, 0xe8dcc4, 0x8fa9b8, 0xd99a2b][k], L = at(x, z, -0.5 + k * 0.35), p = L(0, 0.055), t = L(0, -0.075); cyl(x, 0.746, z, 0.022, 0.05, c, { seg: 10, top: 0.01 }); ico(x, 0.83, z, 0.045, 0.042, 0.07, c, { d: 2, rot: [0, -0.5 + k * 0.35, 0] }); ico(p[0], 0.882, p[1], 0.028, 0.028, 0.028, c, { d: 2 }); const b2 = L(0, 0.092); rod([p[0], 0.88, p[1]], [b2[0], 0.876, b2[1]], 0.007, 0xf2a53d); ico(t[0], 0.845, t[1], 0.02, 0.008, 0.05, c, { d: 1, rot: [0.3, -0.5 + k * 0.35, 0] }); for (const s of [-1, 1]) { const w = L(s * 0.058, -0.01); ico(w[0], 0.86, w[1], 0.05, 0.01, 0.035, c, { d: 1, rot: [0, -0.5 + k * 0.35, s * 0.5] }); } }
+    box(X + 0.6, 0.746, z, 0.16, 0.05, 0.16, C.greenD); cyl(X + 0.6, 0.796, z, 0.045, 0.1, 0x43e08a, { seg: 14, b: G }); cyl(X + 0.6, 0.896, z, 0.075, 0.06, C.greenD, { seg: 4, top: 0.01, facet: 1 }); }
+  { const X = -6.7, z = -57.3, y = 0.752; table(X, z, 1.9, 0.6, { color: C.wood }); box(X, 0.735, z, 1.98, 0.016, 0.68, 0xfbf8f0); box(X, 0.6, z + 0.337, 1.98, 0.14, 0.008, 0xfbf8f0); box(X, 0.615, z + 0.343, 1.98, 0.022, 0.006, 0xc9952c);
+    box(X - 0.55, y, z, 0.56, 0.018, 0.4, C.woodL); for (let k = 0; k < 11; k++) { const a = X - 0.72 + (k % 4) * 0.115 + (k > 7 ? 0.06 : 0), c = z - 0.09 + (Math.floor(k / 4) % 2) * 0.16 + (k > 7 ? 0.08 : 0), v = y + 0.045 + (k > 7 ? 0.055 : 0); ico(a, v, c, 0.05, 0.032, 0.045, k % 2 ? 0xc98a43 : 0xb5762f, { d: 2 }); ico(a, v + 0.026, c, 0.026, 0.016, 0.024, 0xd9a056, { d: 1 }); }
+    cyl(X + 0.02, y, z - 0.06, 0.07, 0.17, 0x5a1f4a, { seg: 18, top: 0.05 }); cyl(X + 0.02, y + 0.17, z - 0.06, 0.05, 0.05, 0xcfe0e8, { seg: 18, top: 0.055 }); tube([[X + 0.06, y + 0.2, z - 0.06], [X + 0.13, y + 0.17, z - 0.06], [X + 0.13, y + 0.09, z - 0.06], [X + 0.065, y + 0.06, z - 0.06]], 0.008, 0xcfe0e8);
+    for (let k = 0; k < 15; k++) { const x = X + 0.24 + (k % 5) * 0.078, c = z - 0.12 + Math.floor(k / 5) * 0.085; cyl(x, y, c, 0.02, 0.048, 0xf4f1ea, { seg: 12, top: 0.027 }); cyl(x, y + 0.04, c, 0.022, 0.0095, 0x5a1f4a, { seg: 10 }); }
+    cyl(X + 0.8, y, z, 0.11, 0.012, 0xe8f0f4, { seg: 22, top: 0.13 }); for (let k = 0; k < 8; k++) { const a = k * TAU / 6; ico(k < 6 ? X + 0.8 + Math.cos(a) * 0.066 : X + 0.785 + (k - 6) * 0.04, y + (k < 6 ? 0.026 : 0.046), k < 6 ? z + Math.sin(a) * 0.066 : z, 0.028, 0.014, 0.028, k % 2 ? 0xd9a764 : 0x8a5a34, { d: 1 }); } }
+  // the youngest sit on the floor, nearest the candles
+  for (let i = 0; i < 9; i++) { const a = (-44 + 11 * i) * PI / 180; cushion(Math.sin(a) * 3.15, -56.4 + Math.cos(a) * 3.15, BRIGHT[(i * 3) % BRIGHT.length]); }
   // chairs gathered around
   const cols = [C.woodD, C.woodD, C.blue, C.woodD, C.green, C.woodD, 0xc9902a];
   [[4.2, 8], [5.5, 10], [6.8, 12]].forEach(([r, n], row) => {
-    for (let i = 0; i < n; i++) { const a = (-56 + 112 * i / (n - 1)) * PI / 180, x = Math.sin(a) * r, z = -56.4 + Math.cos(a) * r; chair(x, z, faceTo(x, z, 0, -56.4), { color: cols[(i + row * 2) % cols.length] }); }
+    for (let i = 0; i < n; i++) { const a = (-56 + 112 * i / (n - 1)) * PI / 180, x = Math.sin(a) * r, z = -56.4 + Math.cos(a) * r; chair(x, z, faceTo(x, z, 0, -56.4), { color: cols[(i + row * 2) % cols.length] }); if ((i * 2 + row) % 3) { box(x, 0.45, z, 0.14, 0.014, 0.19, (i + row) % 2 ? 0x25406e : 0x8c2f39, a + (i % 3 - 1) * 0.2); box(x, 0.4645, z, 0.07, 0.002, 0.03, 0xe0c070, a + (i % 3 - 1) * 0.2); } }   // a songbook on most of the seats
   });
-  // piano
-  box(-9.38, 0, -50.5, 0.6, 1.22, 1.5, 0x2b2420); box(-8.98, 0.68, -50.5, 0.3, 0.05, 1.4, 0x2b2420); box(-8.96, 0.73, -50.5, 0.22, 0.02, 1.3, 0xf7f3ea);
-  box(-8.2, 0, -50.5, 0.4, 0.48, 0.9, 0x3a2f28);
+  // the piano: case, keyboard, music and pedals
+  { const z = -50.5, K = 0x2b2420, K2 = 0x3a312b, g = 0x1c1816; box(-9.6, 0, z, 0.36, 1.2, 1.5, K); box(-9.59, 1.2, z, 0.42, 0.035, 1.56, K2); box(-9.24, 0.6, z, 0.4, 0.085, 1.5, K); for (const s of [-1, 1]) { box(-9.22, 0.685, z + s * 0.72, 0.4, 0.09, 0.06, K2); box(-9.1, 0.0, z + s * 0.69, 0.075, 0.6, 0.075, K2); box(-9.2, 0, z + s * 0.69, 0.4, 0.05, 0.09, K); }
+    box(-9.18, 0.685, z, 0.24, 0.022, 1.38, 0xf7f3ea); tq(texKeys(), -9.18, 0.712, z, 1.376, 0.235, HP, { rx: -HP }); box(-9.045, 0.67, z, 0.022, 0.03, 1.38, K2); box(-9.34, 0.685, z, 0.06, 0.1, 1.38, K2); box(-9.4, 0.785, z, 0.05, 0.02, 0.7, K2);
+    box(-9.415, 0.1, z, 0.012, 0.44, 1.2, K2); box(-9.415, 0.86, z, 0.012, 0.28, 1.3, K2); tq(texSong(), -9.352, 0.925, z, 0.36, 0.24, HP, { rx: -0.14 }); box(-9.372, 0.803, z, 0.006, 0.25, 0.37, C.paper, [0, 0, 0.14]);
+    for (const c of [-0.09, 0, 0.09]) { box(-9.33, 0.05, z + c, 0.16, 0.012, 0.035, C.brass); }
+    cyl(-9.6, 1.235, z - 0.5, 0.05, 0.13, 0xf4efe2, { seg: 14, top: 0.035 }); vaseWithRose(-9.6, 1.235, z + 0.52);
+    for (const [a, c] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(-8.45 + a * 0.13, 0, z + c * 0.36, 0.045, 0.42, 0.045, K2); box(-8.45, 0.42, z, 0.36, 0.05, 0.86, K); pad(-8.45, 0.468, z, 0.34, 0.07, 0.84, 0x6d2028); }
   // walls crowded with the children's work
   let k = 0;
   for (const s of [-1, 1]) for (let z = -45.6; z > -57; z -= 1.15) for (const y of [1.55, 2.6]) {
     if (s < 0 && y < 2 && z < -49.4 && z > -51.6) continue;
     const w = rr(0.6, 0.9), h = rr(0.6, 0.9);
-    framed(texKidArt(400 + k++, 128, Math.round(128 * h / w)), s * 9.85, y + rr(-0.12, 0.12), z + rr(-0.1, 0.1), w, h, -s * HP, { frame: k % 3 ? C.woodD : C.brass, t: 0.035 });
+    framed(texFridayArt((k * 7 + (s > 0 ? 3 : 0)) % 11 + 11 * k++, 128, Math.round(128 * h / w)), s * 9.85, y + rr(-0.12, 0.12), z + rr(-0.1, 0.1), w, h, -s * HP, { frame: k % 3 ? C.woodD : C.brass, t: 0.035 });
   }
   pendant(-5, -52.1, { y: 2.5, color: C.blue }); pendant(5, -52.1, { y: 2.5, color: C.blue });
 }
