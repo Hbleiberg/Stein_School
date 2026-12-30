@@ -140,6 +140,9 @@ Thirteen dedication plates, each reading "In honor of" over a name.
   `texCompass` lies with its north to the north wall. The names, the notes and the drafts are invented.
 - **The front of the school** (`frontGarden()`, and `frontTrim()`, which is built last): the step, the mezuzah on the right as you go in,
   the flowers, `bicycle`, the little library, the chalkboard (`texSandwich`) and the gate. The words on the gate's piers are from Shalom Aleichem.
+- **The quarter round the school** (`quarter()`): the four streets, `row` upon `row` of houses (`maison`; `fine` ones face the school, the rest
+  are roofs and top floors), the shops, the café and `tour`, the tower. It has its own random numbers. `roofTrim()` is what stands on the
+  school's own roofs: the kitchen garden, the sukkah and the solar panels. The houses are out of a walker's reach.
 - **Oranges**: seven to a tree, on an even spiral, each tree turned by a random angle (`03-fittings.js`).
 
 ## Build
