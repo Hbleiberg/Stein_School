@@ -29,7 +29,7 @@ function buildWorld(scene) {
   TX.chev = texChevron('#b98a55'); TX.chevD = texChevron('#a97c4b'); TX.plankL = texPlanks('#d9ba8b'); TX.plankM = texPlanks('#c09863');
   TX.gravel = texSpeckle('#d8ccb2', 2600); TX.pavers = texPavers();
   TX.iceberg = texIceberg(); TX.rose = texRose(); TX.leaf = texLeaf(); TX.book = texOpenBook(); TX.card = texLibraryCard();
-  shell(); frontGarden(); gallery(); heart(); westClass(); eastClass(); courtyard(); chavruta(); salon(); faculty(); surroundings(); playground(); playWalk(); courtyardTrim(); facultyTrim();
+  shell(); frontGarden(); gallery(); heart(); westClass(); eastClass(); courtyard(); chavruta(); salon(); faculty(); surroundings(); playground(); playWalk(); courtyardTrim(); facultyTrim(); chavrutaTrim(); hallTrim(); frontTrim();
 }
 
 function shell() {
@@ -297,9 +297,15 @@ function heart() {
   let p = LE(-0.52, 0);
   for (let i = 0; i < 47; i++) box(p[0] + rr(-0.012, 0.012), 0.74 + i * 0.011, p[1] + rr(-0.012, 0.012), 0.22, 0.011, 0.3, i % 5 === 0 ? 0xe6dcc4 : C.paper, er + rr(-0.13, 0.13));
   p = LE(0.45, 0.02);
-  box(p[0], 0.74, p[1], 0.54, 0.02, 0.34, C.white, er); box(p[0], 0.76, p[1], 0.5, 0.28, 0.3, 0xa8dcf7, er, G);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q2 = at(p[0], p[1], er)(sx * 0.25, sz * 0.15); box(q2[0], 0.76, q2[1], 0.014, 0.36, 0.014, C.white, er); }
-  ico(p[0], 0.945, p[1], 0.11, 0.185, 0.09, 0xffffff, { facet: 1, rot: [0.15, er, 0.1], b: G }); box(p[0], 1.04, p[1], 0.5, 0.004, 0.3, 0x5fb3e6, er, G);
+  // the iceberg in its tank: glass, water to the line, and one eighth of the ice above it
+  { const bx = p[0], bz = p[1], LB = at(bx, bz, er);
+    box(bx, 0.74, bz, 0.56, 0.02, 0.36, C.white, er);
+    // [out along the tank, foot, radius at the foot, height, radius at the top, turn]
+    [[0, 0.775, 0.03, 0.1, 0.105, 0.2, 0x9fcbe6], [0.005, 0.875, 0.105, 0.075, 0.132, 0.2, 0xbfe0f1], [0, 0.95, 0.132, 0.062, 0.085, 0.2, 0xdaeff8], [-0.095, 0.82, 0.02, 0.113, 0.062, 0.9, 0xafd6ec], [0.1, 0.84, 0.02, 0.102, 0.055, 0.5, 0xafd6ec], [-0.01, 1.012, 0.085, 0.03, 0.06, 0.2, 0xffffff], [-0.022, 1.042, 0.056, 0.055, 0.006, 0.6, 0xffffff], [0.04, 1.02, 0.036, 0.045, 0.005, 1.1, 0xf1faff]].forEach(([lx, y, r, h, top, t, c]) => { const q = LB(lx, 0); cyl(q[0], y, q[1], r, h, c, { top, seg: 6, facet: 1, rot: [0, er + t, 0] }); });
+    box(bx, 0.762, bz, 0.5, 0.248, 0.3, 0x1f86c4, er, GL); box(bx, 0.764, bz, 0.485, 0.242, 0.285, 0x1f86c4, er, GL); box(bx, 0.762, bz, 0.52, 0.34, 0.32, 0xdff2fa, er, GL); box(bx, 0.761, bz, 0.48, 0.004, 0.28, 0x2f6fa8, er);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q = LB(sx * 0.262, sz * 0.162); box(q[0], 0.76, q[1], 0.012, 0.35, 0.012, C.white, er); }
+    for (const e of [-1, 1]) { let q = LB(0, e * 0.162); box(q[0], 1.1, q[1], 0.536, 0.012, 0.014, C.white, er); q = LB(e * 0.262, 0); box(q[0], 1.1, q[1], 0.014, 0.012, 0.31, C.white, er); }
+    const q = LB(0, 0.168), t = LB(0, 0.1695); box(q[0], 1.006, q[1], 0.51, 0.004, 0.003, 0xffffff, er); tq(texLetters([{ t: 'ONE EIGHTH SHOWS' }], { w: 640, h: 76, bg: '#17357f', color: '#fbf8ef' }), LB(0, 0.2)[0], 0.775, LB(0, 0.2)[1], 0.42, 0.05, er); box(LB(0, 0.19)[0], 0.75, LB(0, 0.19)[1], 0.44, 0.052, 0.012, 0x17357f, er); }
   p = LE(-0.03, -0.24);
   { const fr = faceTo(p[0], p[1], 0.9, -3.5); box(p[0], 0.74, p[1], 0.27, 0.36, 0.02, C.woodD, [-0.16, fr, 0]);
     const q2 = at(p[0], p[1], fr)(0, 0.012 - 0.18 * Math.sin(0.16)); tq(canvasTex(128, 176, g => drawPage(g, 6, 6, 116, 164, 2, rng(4)), { static: true }), q2[0], 0.74 + 0.18 * Math.cos(0.16) + 0.002, q2[1], 0.22, 0.31, fr, { rx: -0.16 }); }
@@ -308,9 +314,11 @@ function heart() {
   // ----- ontology: the portrait wall, and a child's drawing of a rose
   box(3.4, 0, -4.62, 0.16, 2.4, 3.76, C.plaster); box(3.4, 2.4, -4.62, 0.24, 0.05, 3.84, C.wood);
   tq(texPortraitWall(), 3.314, 1.3, -4.62, 3.64, 1.82, -HP);
-  easel(3.2, -2.0, faceTo(3.2, -2.0, -1.3, -1.3), TX.rose);
+  easel(3.2, -2.0, faceTo(3.2, -2.0, -1.3, -1.3), texRoseStudy());
   roundTable(2.2, -3.3, 0.26, { h: 0.62, color: C.woodL }); vaseWithRose(2.2, 0.62, -3.3);
-  for (let i = 0; i < 5; i++) tq(texKidArt(300 + i, 128, 160), 3.486, 1.45 + (i % 2) * 0.14, -3.1 - i * 0.74, 0.58, 0.72, HP);
+  // the back of it, toward the atelier: one rose, looked at five times
+  for (let i = 0; i < 5; i++) { const z = -3.14 - i * 0.74; box(3.484, 1.0, z, 0.006, 0.8, 0.64, C.woodL); tq(texRoseLook(i), 3.4915, 1.4, z, 0.6, 0.76, HP); }
+  box(3.485, 1.92, -4.62, 0.01, 0.28, 2.3, 0x17357f); tq(texLetters([{ t: 'ONE ROSE, FIVE LOOKS' }], { w: 1100, h: 120, bg: '#17357f', color: '#fbf8ef' }), 3.4945, 2.06, -4.62, 2.2, 0.24, HP);
 
   // ----- the atelier (east half)
   const ST = Array.from({ length: 9 }, (_, i) => texStudio(i));
@@ -653,13 +661,12 @@ function chavruta() {
   dado('x', -44, 10, 22, 1, col); dado('z', 22, -44, -32, -1, col, 0.8); dado('z', 10, -44, -38.75, 1, col); dado('z', 10, -37.25, -32, 1, col);
   for (const [x, z] of [[14.2, -36.3], [17.9, -36.3], [14.2, -40.0], [17.9, -40.0]]) {
     table(x, z, 1.3, 0.74, { color: C.wood });
-    chair(x, z - 0.74, 0, { color: C.woodD }); chair(x, z + 0.74, PI, { color: C.woodD });
-    box(x, 0.74, z, 0.52, 0.03, 0.36, 0x6e2430, 0.06); tq(TX.book, x, 0.772, z, 0.5, 0.34, 0.06, { rx: -HP });
+    chair(x, z - 0.74, 0, { color: C.woodD }); chair(x, z + 0.74, PI, { color: C.woodD });   // what is on the tables: chavrutaTrim()
   }
   shelf(16.0, -32.33, 4.6, 2.5, PI, { uniform: true, pal: TOMES, rows: 6 });
   plaque('CHAVRUTA', 16, 3.06, -32.15, 2.0, 0.66, PI, { he: 'חַבְרוּתָא', w: 720, h: 256 });
   roundTable(20.2, -33.1, 0.36, { color: C.woodD, h: 0.7 });
-  cyl(20.2, 0.7, -33.1, 0.17, 0.06, 0xdcd0ba, { seg: 12, top: 0.25 });
+  cyl(20.2, 0.7, -33.1, 0.1, 0.05, 0xdcd0ba, { seg: 12, top: 0.17 });
   pomegranate(20.14, 0.73, -33.14); pomegranate(20.28, 0.73, -33.08); pomegranate(20.2, 0.8, -33.1, 0.9);
   plant(11.0, -32.9, 1.2);
   pendant(14.2, -38, { y: 2.4, color: C.blue }); pendant(17.9, -38, { y: 2.4, color: C.blue });
@@ -1122,4 +1129,114 @@ function facultyTrim() {
   [['LOVE', 'THIS DRAFT.', '#1c7a4f'], ['ASK FOR', 'THE NEXT ONE.', '#17357f']].forEach(([a, b, c], k) => framed(texLetters([{ t: a, size: 120 }, { t: b, size: 92 }], { w: 560, h: 420, bg: c, color: '#fdf9ee' }), -10.15, 1.98, -35.35 + k * 1.3, 1.08, 0.81, -HP, { frame: C.woodL, t: 0.03 }));
   // herbs on the windowsills
   for (const [z, s] of [[-34.6, 1], [-38.45, 0.85], [-40.6, 1.1]]) { cyl(-21.72, 0.875, z, 0.05 * s, 0.1 * s, C.terra, { seg: 20, top: 0.066 * s }); foliage(-21.72, 0.875 + 0.17 * s, z, 0.085 * s, 0.1 * s, 0.085 * s, 0x5f9a55, 0.05, 90); }
+}
+// the chavruta room's tables and walls; built last, like the faculty salon's
+function chavrutaTrim() {
+  { const rail = (ax, c, a, b, sd, y) => alongWall(ax, c)((a + b) / 2, y, b - a, 0.035, sd * (T / 2 + 0.021), 0.042, C.woodL); rail('x', -44, 10.2, 21.8, 1, 1.15); rail('z', 10, -43.8, -38.8, 1, 1.15); rail('z', 10, -37.2, -32.2, 1, 1.15); }
+  const TINT = [0x2f6fa8, 0xc2452f, 0xc9902a, 0x2f8f57], RUG = [0x3b6390, 0xa5493c, 0xb08838, 0x417a5a], SPOT = [[14.2, -40.0], [17.9, -40.0], [14.2, -36.3], [17.9, -36.3]];
+  SPOT.forEach(([x, z], i) => {
+    const c = TINT[i], dark = new THREE.Color(RUG[i]).multiplyScalar(0.62).getHex(), top = 0.74;
+    box(x, 0.002, z, 2.1, 0.008, 2.5, dark); box(x, 0.002, z, 1.96, 0.012, 2.36, 0xe3c48f); box(x, 0.002, z, 1.88, 0.016, 2.28, RUG[i]);
+    for (const s of [-1, 1]) { pad(x, 0.452, z + s * 0.74, 0.35, 0.045, 0.35, c);   // a cushion on each chair, a notebook and a pencil for each partner
+      const nx = x + 0.1, nz = z + s * 0.23; box(nx, top, nz, 0.16, 0.014, 0.21, s > 0 ? c : 0x17357f, s * 0.08); box(nx, top + 0.014, nz, 0.148, 0.004, 0.198, 0xfbf7ea, s * 0.08); for (let k = 0; k < 5; k++) box(nx, top + 0.018, nz - 0.07 + k * 0.032, 0.11 - (k % 3) * 0.02, 0.0022, 0.002, 0x8f9ab5, s * 0.08); rod([nx + 0.03, top + 0.023, nz - 0.05], [nx + 0.09, top + 0.023, nz + 0.07], 0.004, 0xe0a52c); }
+    const t = texAsk(i); box(x + 0.43, top, z, 0.35, 0.15, 0.022, 0xfdf9ee); tq(t, x + 0.43, top + 0.075, z + 0.0165, 0.34, 0.14, 0); tq(t, x + 0.43, top + 0.075, z - 0.0165, 0.34, 0.14, PI);
+    framed(texPair(i), 21.85, 1.86, [-42.75, -39.5, -36.5, -33.35][i], 0.86, 1.12, -HP, { frame: c, t: 0.03 });
+  });
+  const spread = (tex, x, z, w, d, ry, c) => { box(x, 0.74, z, w + 0.03, 0.012, d + 0.03, c, ry); box(x, 0.752, z, w, 0.018, d, 0xf0e6cd, ry); tq(tex, x, 0.774, z, w, d, ry, { rx: -HP }); };
+  spread(texWrestle(), 13.85, -40.0, 0.52, 0.36, PI + 0.05, 0x243a6e);
+  spread(texGiant(), 17.55, -40.0, 0.52, 0.33, PI - 0.06, 0x8c2f39);
+  // history: two columns on one page, and the books it came from
+  box(13.86, 0.74, -36.3, 0.46, 0.004, 0.34, 0xfdf9ee, PI + 0.05); tq(texColumns(), 13.86, 0.7485, -36.3, 0.45, 0.33, PI + 0.05, { rx: -HP });
+  [[0x35468a, 0.1], [0x8c2f3b, -0.12], [0x2f5a40, 0.3]].forEach(([c, a], k) => { box(13.86, 0.74 + k * 0.03, -36.02, 0.2, 0.028, 0.13, c, a); box(13.86, 0.744 + k * 0.03, -36.02, 0.192, 0.02, 0.134, 0xf0e6cd, a); });
+  // science: ice in a bowl of water, and a magnifying glass
+  { const x = 17.52, z = -36.3, y = 0.74; box(x, y, z, 0.5, 0.012, 0.36, 0xdfe6ea); cyl(x - 0.06, y + 0.012, z, 0.08, 0.13, 0xcfe4ee, { seg: 32, top: 0.13, b: GL }); cyl(x - 0.06, y + 0.018, z, 0.076, 0.085, 0x7fb9da, { seg: 32, top: 0.112, b: GL });
+    [[-0.045, 0.02, 0.3], [0.03, -0.045, 0.9], [0.045, 0.04, 0.1]].forEach(([a, b, q]) => box(x - 0.06 + a, y + 0.078, z + b, 0.045, 0.045, 0.045, 0xf4fbff, [0.12, q, 0.1]));
+    cyl(x + 0.15, y + 0.014, z - 0.05, 0.046, 0.01, 0x23232b, { seg: 28 }); cyl(x + 0.15, y + 0.0165, z - 0.05, 0.039, 0.011, 0xd6e8f0, { seg: 28 }); rod([x + 0.15, y + 0.02, z - 0.005], [x + 0.15, y + 0.02, z + 0.11], 0.009, C.wood); }
+  // what each shelf holds
+  ['מִדְרָשׁ', 'תַּלְמוּד', 'מִשְׁנָה', 'כְּתוּבִים', 'נְבִיאִים', 'תּוֹרָה'].forEach((t, k) => { const y = k * (2.44 / 6) + 0.0175 + (k ? 0 : 0.024); box(16, y - 0.04, -32.516, 0.52, 0.08, 0.012, C.brass); tq(texLetters([{ t, he: 1, weight: 700, size: 62 }], { w: 420, h: 60 * 1.05, bg: '#fdf9ee' }), 16, y, -32.5255, 0.5, 0.0715, PI); });
+  // north wall: how to disagree, and what to do with a pomegranate
+  framed(texDisagree(), 12.15, 2.02, -32.15, 1.8, 1.44, PI, { frame: C.woodL }); framed(texKeep(), 20.2, 2.02, -32.15, 1.8, 1.44, PI, { frame: C.woodL });
+  { const x = 20.0, z = -33.27, y = 0.7, h = (a, b, t) => { cyl(a, y, b, 0.036, 0.04, C.pom, { seg: 28, top: 0.064 }); cyl(a, y + 0.036, b, 0.058, 0.007, 0xf3dcae, { seg: 28 }); for (let k = 0; k < 19; k++) { const q = k * 2.4 + t, d = 0.012 * Math.sqrt(k); ico(a + Math.cos(q) * d, y + 0.044, b + Math.sin(q) * d, 0.0062, 0.005, 0.0062, k % 3 ? 0xc2334a : 0xe0526a, { d: 1 }); } }; h(20.03, -33.31, 0); h(20.37, -33.31, 1); for (let k = 0; k < 7; k++) ico(x + 0.15 + (k * 7 % 5) * 0.026, y + 0.006, z - 0.1 + (k % 3) * 0.02, 0.0065, 0.0055, 0.0065, 0xc2334a, { d: 1 }); }
+  // west wall, either side of the door: a mishna for partners, and today's pairs
+  framed(texFriend(), 10.15, 1.98, -41.35, 1.9, 1.52, HP, { frame: C.woodD }); framed(texPairs(), 10.15, 1.98, -34.75, 1.9, 1.52, HP, { frame: C.woodL });
+  // south wall: the fifth grade's heroes, both sides of each
+  tq(texLetters([{ t: 'HEROES: WHAT WE ADMIRE, AND WHAT WE REJECT' }], { w: 1900, h: 120 }), 16, 3.05, -43.844, 5.7, 0.36, 0);
+  for (let i = 0; i < 4; i++) framed(texHero(i), 12.4 + i * 2.4, 2.0, -43.85, 1.26, 1.68, 0, { frame: C.woodL, t: 0.035 });
+  bench(13.6, -43.4, 0, C.woodL); bench(18.4, -43.4, 0, C.woodL);
+  // two reading stands face to face, for partners who think better standing up
+  for (const s of [-1, 1]) { const x = 20.6 + s * 0.36, z = -42.0, ry = -s * HP, L = at(x, z, ry), q = L(0, 0), e = [-0.35, ry, 0]; box(x, 0.002, z, 0.42, 0.04, 0.42, C.woodD, ry); box(x, 0.042, z, 0.07, 0.96, 0.07, C.wood, ry); box(q[0], 1.0, q[1], 0.5, 0.028, 0.38, C.wood, [0.35, ry, 0]); const f = L(0, 0.185); box(f[0], 0.945, f[1], 0.5, 0.04, 0.02, C.woodD, [0.35, ry, 0]);
+    const b = L(0, 0.0); box(b[0], 1.0295, b[1], 0.34, 0.016, 0.24, s > 0 ? 0x35468a : 0x8c2f3b, [0.35, ry, 0]); const m = L(0, 0.0063); tq(TX.book, m[0], 1.0505, m[1], 0.32, 0.22, ry, { rx: -HP + 0.35 }); }
+}
+// the hall itself, down the middle: a compass in the floor, the drafts, and somewhere to sit; built last
+function hallTrim() {
+  tq(texCompass(), 0, 0.012, -5.9, 3.7, 3.7, 0, { rx: -HP, alpha: true });
+  // the portrait wall's joinery, and a ledge of crayons
+  for (const z of [-2.72, -6.52]) box(3.4, 0, z, 0.2, 2.395, 0.05, C.wood);
+  box(3.4, 0, -4.62, 0.19, 0.1, 3.74, 0x17357f); box(3.27, 0.3, -4.62, 0.1, 0.025, 3.5, C.wood);
+  for (let k = 0; k < 4; k++) { const z = -3.3 - k * 0.88, c = BRIGHT[(k * 3) % 8]; cyl(3.265, 0.325, z, 0.034, 0.08, c, { seg: 14, facet: 1 }); for (let q = 0; q < 5; q++) { const a = q * 1.26 + k; rod([3.265 + Math.cos(a) * 0.012, 0.335, z + Math.sin(a) * 0.012], [3.265 + Math.cos(a) * 0.026, 0.45 + (q % 2) * 0.012, z + Math.sin(a) * 0.026], 0.0065, BRIGHT[(q + k) % 8]); } }
+  // the drafting table: the first draft, the twelfth and the last, laid out in front of the pile
+  { const er = 0.22, L = at(-4.3, -5.9, er); [[-0.33, 0.3, 0], [-0.1, 0.32, 1], [0.125, 0.325, 2]].forEach(([a, b, k]) => { const q = L(a, b), ry = er + (k - 1) * -0.05; box(q[0], 0.74, q[1], 0.19, 0.003, 0.235, C.paper, ry); tq(texDraft(k), q[0], 0.7475, q[1], 0.186, 0.231, ry, { rx: -HP }); });
+    let q = L(-0.52, 0); const top = 0.74 + 47 * 0.011; tq(texDraft(2), q[0], top + 0.006, q[1], 0.2, 0.27, er, { rx: -HP });
+    q = L(-0.52, 0.02); box(q[0], top + 0.007, q[1], 0.2, 0.1, 0.012, 0x17357f, [-0.1, er, 0]); const f = L(-0.52, 0.0245); tq(texLetters([{ t: '47 DRAFTS' }], { w: 400, h: 190, bg: '#17357f', color: '#fbf8ef' }), f[0], top + 0.057, f[1], 0.19, 0.09, er, { rx: -0.1 });
+    q = L(0.36, 0.37); const e = L(0.5, 0.3); rod([q[0], 0.747, q[1]], [e[0], 0.747, e[1]], 0.005, 0xe0a52c); q = L(0.62, 0.36); pad(q[0], 0.74, q[1], 0.05, 0.02, 0.028, 0xf0a0a8, 0.5); }
+  // what the children noticed today, and a bench to notice from
+  easel(3.05, -8.15, faceTo(3.05, -8.15, -0.6, -2.6), texNoticed(), { w: 0.96, ch: 1.02, h: 1.75 });
+  bench(3.3, -11.0, -HP, C.woodL); plant(3.25, -9.75, 0.95); plant(3.25, -12.25, 0.95);
+  stool(2.35, -2.35);
+}
+// the front of the school: a doorstep, a mezuzah, flowers, and what children leave outside a door; built last
+function frontTrim() {
+  const bud = (x, y, z, r, c) => ico(x, y, z, r, r * 0.8, r, c, { facet: 1, b: SN }), Q = rng(2727), ROSES = [0xd8455a, 0xf0a0b0, 0xf6e3c8, 0xc2334a, 0xf2b8c6], GAY = [0xe2574c, 0xf2b33d, 0xf7f3ea, 0xd64f8a, 0x7a5cc0];
+  // the step, the mat, the mezuzah, and panels on the blue doors
+  box(0, -0.03, 12.47, 3.7, 0.045, 0.96, C.stone); box(0, 0.015, 12.55, 1.5, 0.012, 0.6, 0x8a6a45); tq(texLetters([{ t: 'COME IN' }], { w: 700, h: 270, bg: '#a9835a', color: '#3a2a1c' }), 0, 0.0315, 12.55, 1.42, 0.53, 0, { rx: -HP });
+  rod([1.226, 2.0, 12.235], [1.226, 2.25, 12.165], 0.017, 0xc9ced6); ico(1.226, 2.0, 12.235, 0.02, 0.02, 0.02, C.brass); ico(1.226, 2.25, 12.165, 0.02, 0.02, 0.02, C.brass);
+  for (const s of [-1, 1]) for (const [y, h] of [[0.2, 0.7], [1.3, 0.95], [2.4, 0.5]]) for (const q of [-1, 1]) { const z = 11.27 + q * 0.27; box(s * 1.1365, y, z, 0.42, h, 0.008, 0x2f55b0, HP, SN); box(s * 1.1295, y + 0.045, z, 0.33, h - 0.09, 0.008, 0x17357f, HP, SN); }
+  // slats on the shutters, a box of geraniums under every window
+  for (const s of [-1, 1]) for (const u of [3.4, 8.2, 11.6, 15.0, 18.4]) {
+    const x = s * u; for (const e of [-1, 1]) for (let k = 0; k < 13; k++) box(x + e * 0.93, 1.05 + k * 0.146, 12.211, 0.48, 0.05, 0.012, 0x7f8da0, 0, SN);
+    box(x, 0.65, 12.275, 1.34, 0.2, 0.22, 0x17357f); box(x, 0.66, 12.39, 1.38, 0.03, 0.02, C.brass, 0, SN); foliage(x, 0.93, 12.34, 0.62, 0.1, 0.1, 0x4f9150, 0.075, 150);
+    for (let k = 0; k < 18; k++) bud(x - 0.58 + k * 0.068, 0.94 + Q() * 0.13, 12.35 + Q() * 0.09, 0.036, [0xe2574c, 0xf0a0b0, 0xf7f3ea][(k + (u > 5 ? 1 : 0)) % 3]);
+  }
+  // climbing roses at the corners of the porch, and over its windows
+  for (const s of [-1, 1]) [[4.8, 0.3], [4.86, 0.85], [4.78, 1.4], [4.86, 1.95], [4.8, 2.5], [4.74, 3.0], [4.45, 3.38], [3.95, 3.44], [3.45, 3.4], [2.95, 3.44], [2.55, 3.36]].forEach(([x, y], k, A) => {
+    if (k) rod([s * A[k - 1][0], A[k - 1][1], 12.3], [s * x, y, 12.3], 0.018, 0x6b5137); foliage(s * x, y, 12.32, k > 5 ? 0.32 : 0.19, k > 5 ? 0.17 : 0.32, 0.1, 0x4f9150, 0.115, 70); for (let q = 0; q < 6; q++) bud(s * x + (k > 5 ? (q - 2.5) * 0.1 : ((q % 3) - 1) * 0.085), y + (k > 5 ? ((q % 3) - 1) * 0.07 : (q - 2.5) * 0.09) + Q() * 0.03, 12.395 + Q() * 0.02, 0.047, ROSES[(q + k) % 5]); });
+  // lavender along the wings; it is low enough to step through, so that it is the wall that stops a walker
+  for (const s of [-1, 1]) { box(s * 13.6, -0.02, 12.72, 14.6, 0.09, 0.98, 0x5a4232); box(s * 13.6, -0.02, 13.24, 14.7, 0.13, 0.08, C.stone); box(s * 6.27, -0.02, 12.74, 0.08, 0.13, 0.94, C.stone); box(s * 20.93, -0.02, 12.74, 0.08, 0.13, 0.94, C.stone);
+    for (let k = 0; k < 27; k++) { const x = s * (6.65 + k * 0.535), z = 12.68 + (k % 2) * 0.16; ico(x, 0.17, z, 0.23, 0.17, 0.2, 0x7d9c84, { facet: 1, d: 1, b: SN, rot: [0, k, 0] }); ico(x + 0.09, 0.24, z + 0.05, 0.15, 0.13, 0.14, 0x8fae95, { facet: 1, d: 1, b: SN, rot: [0, k * 2, 0] });
+      for (let q = 0; q < 8; q++) { const a = q * 0.79 + k, d = 0.06 + (q % 3) * 0.05; ico(x + Math.cos(a) * d, 0.4 + (q % 4) * 0.03, z + Math.sin(a) * d, 0.021, 0.115, 0.021, q % 2 ? 0x8a6cc9 : 0x6f55b0, { facet: 1, b: SN, rot: [Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25] }); } } }
+  // the walk: a stone edge, a ribbon of flowers under each hedge, and the hedges' ends clipped round
+  for (const s of [-1, 1]) { box(s * 1.73, -0.03, 25.2, 0.07, 0.07, 16.4, C.stone); box(s * 1.86, -0.02, 25.2, 0.17, 0.09, 16.3, 0x3f7a45, 0, SN);
+    for (let k = 0; k < 118; k++) bud(s * (1.83 + (k % 2) * 0.06), 0.1 + (k % 3) * 0.022, 17.2 + k * 0.137, 0.05, GAY[Math.floor(k / 4) % 5]);
+    for (const z of [17.32, 33.08]) foliage(s * 2.25, 0.82, z, 0.36, 0.36, 0.36, 0x4c8a4c, 0.11, 420); }
+  // two round beds of roses
+  for (const s of [-1, 1]) { const X = s * 4.5, Z = 19.0; cyl(X, -0.02, Z, 1.18, 0.15, C.stone, { seg: 48 }); cyl(X, 0.13, Z, 1.06, 0.012, 0x5a4232, { seg: 48 });
+    for (let k = 0; k < 8; k++) { const a = k / 7 * TAU, d = k === 7 ? 0 : 0.68, x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, h = k === 7 ? 0.62 : 0.42; foliage(x, h, z, 0.31, 0.27, 0.31, 0x4a8a4a, 0.11, 130); for (let q = 0; q < 9; q++) { const b = q * 2.4 + k, e = 0.31 * Math.sqrt((q + 0.5) / 9), px = x + Math.cos(b) * e, pz = z + Math.sin(b) * e, py = h + 0.27 * Math.sqrt(1 - e * e / 0.12); ico(px, py, pz, 0.058, 0.042, 0.058, ROSES[(k + (s > 0 ? 0 : 2)) % 5], { facet: 1, b: SN }); ico(px, py + 0.026, pz, 0.03, 0.028, 0.03, 0xa81f30, { facet: 1, b: SN }); } }
+    const sx = s * 3.42, sz = 20.05, ry = faceTo(sx, sz, 0.4, 24.5), L = at(sx, sz, ry); for (const e of [-1, 1]) { const p = L(e * 0.3, 0); box(p[0], 0, p[1], 0.03, 0.5, 0.03, C.greenD, ry); } plaque('ROSE IS A ROSE', L(0, 0.012)[0], 0.62, L(0, 0.012)[1], 0.86, 0.32, ry, { he: 'וֶרֶד', w: 720, h: 268 }); }
+  // bicycles at their rack
+  { const Z = 15.1; for (let k = 0; k < 4; k++) { const x = 3.72 + k * 0.6; tube([[x, 0, Z - 0.35], [x, 0.62, Z - 0.33], [x, 0.72, Z - 0.2], [x, 0.72, Z + 0.0], [x, 0.62, Z + 0.13], [x, 0, Z + 0.15]], 0.02, C.greenD); } for (const z of [Z - 0.35, Z + 0.15]) box(4.62, -0.01, z, 2.0, 0.03, 0.06, C.greenD);
+    [[4.02, 0xe2574c, 1], [4.62, 0x1f8f95, 0.86], [5.22, 0xf2b33d, 0.94]].forEach(([x, c, k], i) => bicycle(x, Z + 0.12, HP + [0.06, -0.05, 0.08][i], k, c, i)); }
+  // a small library on a post, for the street
+  { const x = -4.55, z = 15.2, ry = faceTo(x, z, 0.4, 24), L = at(x, z, ry), put = (lx, lz, y, w, h, d, c, r) => { const p = L(lx, lz); box(p[0], y, p[1], w, h, d, c, r || ry); };
+    put(0, 0, 0, 0.1, 0.92, 0.1, C.wood); put(0, 0, 0.92, 0.72, 0.035, 0.42, C.blue); put(0, -0.19, 0.955, 0.68, 0.52, 0.025, C.blue); for (const e of [-1, 1]) put(e * 0.33, 0, 0.955, 0.025, 0.52, 0.36, C.blue); put(0, 0.005, 1.2, 0.63, 0.02, 0.34, C.woodL); put(0, 0, 1.475, 0.72, 0.03, 0.42, C.blue);
+    for (let r = 0; r < 2; r++) for (let k = 0; k < 11; k++) { const h = 0.17 + (k * 7 % 4) * 0.012; put(-0.27 + k * 0.052, 0.0, r ? 1.22 : 0.955, 0.042, h, 0.2, BRIGHT[(k * 3 + r) % 8], ry); }
+    for (const e of [-1, 1]) { const p = L(0, e * 0.135); box(p[0], 1.55, p[1], 0.8, 0.025, 0.34, 0xc2452f, [e * 0.5, ry, 0]); }
+    const f = L(0, 0.215); plaque('TAKE A BOOK, LEAVE A BOOK', f[0], 0.74, f[1], 0.78, 0.2, ry, { w: 1024, h: 262 }); }
+  // the chalkboard by the path
+  { const x = 2.0, z = 14.7, ry = faceTo(x, z, 0.4, 24), L = at(x, z, ry), a = 0.2, h = 0.98, t = texSandwich(); for (const s of [1, -1]) { const p = L(0, s * 0.2); box(p[0], 0, p[1], 0.66, h, 0.024, C.wood, [-s * a, ry, 0]); const d = 0.0165, c = L(0, s * (0.2 - Math.sin(a) * h / 2 + Math.cos(a) * d)); tq(t, c[0], Math.cos(a) * h / 2 + Math.sin(a) * d, c[1], 0.58, 0.88, s > 0 ? ry : ry + PI, { rx: -a }); } }
+  // the gate, standing open to the street, and a word on each pier
+  for (const s of [-1, 1]) { const x = s * 1.96; for (const y of [0.18, 1.0, 1.72]) box(x, y, 35.15, 0.03, 0.04, 1.5, C.greenD); for (let k = 0; k < 11; k++) { const z = 34.42 + k * 0.146, top = 1.95 + 0.22 * Math.sin(k / 10 * PI); rod([x, 0.08, z], [x, top, z], 0.011, C.greenD); ico(x, top + 0.02, z, 0.017, 0.045, 0.017, C.brass, { facet: 1 }); } }
+  plaque('GO IN PEACE', 2.3, 1.55, 33.69, 0.56, 0.36, PI, { he: 'צֵאתְכֶם לְשָׁלוֹם', w: 720, h: 460 }); plaque('GO IN PEACE', -2.3, 1.55, 33.69, 0.56, 0.36, PI, { he: 'צֵאתְכֶם לְשָׁלוֹם', w: 720, h: 460 });
+  plaque('COME IN PEACE', 2.3, 1.55, 34.31, 0.56, 0.36, 0, { he: 'בּוֹאֲכֶם לְשָׁלוֹם', w: 720, h: 460 }); plaque('THE STEIN SCHOOL', -2.3, 1.55, 34.31, 0.56, 0.36, 0, { w: 720, h: 460 });
+}
+// a child's bicycle, k its size; it stands along ry's own x
+function bicycle(x, z, ry, k, c, kind) {
+  const L = at(x, z, ry), P = (u, y, d) => { const p = L(u * k, (d || 0) * k); return [p[0], y * k, p[1]]; }, R0 = 0.235;
+  for (const u of [-0.4, 0.42]) { for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, b = (i + 1.08) / 18 * TAU; rod(P(u + Math.cos(a) * R0, 0.25 + Math.sin(a) * R0), P(u + Math.cos(b) * R0, 0.25 + Math.sin(b) * R0), 0.017 * k, C.ink); } for (let i = 0; i < 4; i++) { const a = i / 4 * PI + 0.2; rod(P(u - Math.cos(a) * R0, 0.25 - Math.sin(a) * R0), P(u + Math.cos(a) * R0, 0.25 + Math.sin(a) * R0), 0.003, 0xb9c0c8); } rod(P(u, 0.25, -0.04), P(u, 0.25, 0.04), 0.014 * k, 0x8b929b); }
+  for (const [a, b] of [[[-0.05, 0.24], [-0.16, 0.6]], [[-0.05, 0.24], [0.29, 0.58]], [[-0.15, 0.55], [0.28, 0.64]], [[-0.4, 0.25], [-0.15, 0.55]], [[-0.4, 0.25], [-0.05, 0.24]], [[0.27, 0.74], [0.42, 0.25]]]) rod(P(...a), P(...b), 0.016 * k, c);
+  rod(P(-0.16, 0.6), P(-0.18, 0.68), 0.011 * k, 0x8b929b); { const p = P(-0.19, 0.67); pad(p[0], p[1], p[2], 0.2 * k, 0.045 * k, 0.11 * k, C.ink, ry); }
+  rod(P(0.26, 0.76, -0.2), P(0.26, 0.76, 0.2), 0.011 * k, 0x8b929b); for (const e of [-1, 1]) rod(P(0.26, 0.76, e * 0.13), P(0.25, 0.76, e * 0.22), 0.018 * k, C.ink);
+  rod(P(-0.05, 0.24, -0.07), P(-0.05, 0.24, 0.07), 0.012 * k, 0x8b929b); for (const e of [-1, 1]) { const q = P(-0.05 + e * 0.09, 0.2 - e * 0.05, e * 0.09); rod(P(-0.05, 0.24, e * 0.055), P(-0.05 + e * 0.09, 0.2 - e * 0.05, e * 0.055), 0.008 * k, 0x8b929b); box(q[0], q[1], q[2], 0.07 * k, 0.018, 0.06 * k, C.ink, ry); }
+  if (kind === 0) { const p = P(0.41, 0.62); box(p[0], p[1], p[2], 0.17 * k, 0.13 * k, 0.24 * k, 0xc79a5a, ry); ico(p[0], p[1] + 0.15 * k, p[2], 0.05, 0.035, 0.05, 0xe2574c, { d: 1 }); }   // a basket
+  if (kind === 1) for (const e of [-1, 1]) for (let i = 0; i < 4; i++) rod(P(0.25, 0.76, e * 0.225), P(0.24 - i * 0.02, 0.64, e * (0.225 + (i % 2) * 0.03)), 0.004, [0xe2574c, 0xf2b33d, 0xf7f3ea, 0xd64f8a][i]);   // streamers
+  if (kind === 2) for (const e of [-1, 1]) { const a = P(-0.4, 0.25, e * 0.05), b = P(-0.42, 0.07, e * 0.17); rod(a, b, 0.008, 0x8b929b); cyl(b[0], 0.0, b[2], 0.012, 0.01, C.ink); const w = [Math.sin(ry), Math.cos(ry)]; rod([b[0] - w[0] * 0.012, 0.055, b[2] - w[1] * 0.012], [b[0] + w[0] * 0.012, 0.055, b[2] + w[1] * 0.012], 0.055, C.ink); }   // training wheels
 }
