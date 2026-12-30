@@ -45,7 +45,7 @@ const STOPS = [
 
   { id: 'fruit-and-peel', sec: 1, place: 'The end of the gallery', title: 'The Fruit and the Peel',
     html: '<p>I cannot write honestly about these four as a Jewish educator without naming uncomfortable truths. Hemingway and Fitzgerald have been criticized for antisemitic stereotypes and for their treatment of women; Stein survived the Nazi occupation partly through the protection of a Vichy official.</p><p>A school that presents only spotless heroes teaches children to stop thinking the first time a hero disappoints them. This one teaches them to eat the fruit and throw away the peel.</p>',
-    pos: [-1.0, 1.45, 3.0], look: [-3.5, 0.9, 1.15], t: 0.22 },
+    pos: [-0.2, 1.5, 4.3], look: [-3.35, 1.22, 0.9], t: 0.22 },
 
   { id: 'the-school', sec: 2, place: 'The heart of the building', title: 'The Stein School',
     html: '<p>A Jewish day school serving children from age three through fifth grade, named for the woman whose salon is its model. The building is designed around a central library and studio, with classrooms opening onto it, so that a child walking to class always passes through a room full of books and work in progress.</p>',
