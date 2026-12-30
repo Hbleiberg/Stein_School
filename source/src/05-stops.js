@@ -136,7 +136,7 @@ const STOPS = [
 
   { id: 'feast', sec: 6, place: 'Above the school', title: 'A Moveable Feast',
     html: '<p>This is the school I would have wanted as a child in Alabama, and the school I want for the children I teach now: a place where a three-year-old’s drawing of a leaf is taken seriously, and a ten-year-old learns that her one true sentence matters.</p><p>It is a moveable feast. Wherever these children go, I hope it goes with them.</p>',
-    pos: [-27, 31, 27], look: [0, 0, -21], via: [[0.4, 9, -24.5], [-9, 22, -6]], t: 1.0, shift: 0.5, sh: [0, -20, 82], fly: true, live: true }
+    pos: [-27, 31, 29], look: [3, 8, -28], via: [[0.4, 9, -24.5], [-9, 22, -6]], t: 1.0, shift: 0.5, sh: [0, -20, 82], fly: true, live: true }
 ];
 
 /* ---------- the quick version: the same walk with fewer stops and shorter text (five to six minutes; test/timing.js) ----------

@@ -1180,3 +1180,12 @@ function texSandwich() {
     g.fillStyle = '#f7e27a'; g.font = 'italic 600 40px ' + FS; g.fillText('The door is open.', w / 2, 536);
   }, { ss: 1.4 });
 }
+// three posters for the column in the street
+function texColonne() {
+  return [['#1f3f95', '#f7e27a', ['SALON', 'du matin'], 'the door is open'], ['#b23e38', '#fbf8ef', ['UNE ROSE', 'est une rose'], 'est une rose'], ['#1e4f37', '#cdeccf', ['LA LUMIÈRE', 'verte'], 'reach, and reach again']].map(([bg, fg, t, sub], k) => canvasTex(280, 700, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = fg; g.lineWidth = 5; g.strokeRect(14, 14, w - 28, h - 28); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fg; g.font = '700 48px ' + FL; g.fillText(t[0], w / 2, 92); g.font = 'italic 500 42px ' + FS; g.fillText(t[1], w / 2, 146); g.font = 'italic 500 27px ' + FS; g.fillText(sub, w / 2, h - 58);
+    if (k === 0) { g.fillRect(w / 2 - 62, 260, 124, 270); g.fillStyle = '#e9a23b'; g.fillRect(w / 2 - 48, 276, 96, 254); g.fillStyle = bg; g.beginPath(); g.moveTo(w / 2 - 48, 276); g.lineTo(w / 2 - 6, 300); g.lineTo(w / 2 - 6, 540); g.lineTo(w / 2 - 48, 530); g.fill(); }
+    else if (k === 1) drawRose(g, w / 2, 380, 1.5, 4);
+    else { for (let i = 4; i; i--) { g.fillStyle = 'rgba(120,240,160,' + (0.12 + (4 - i) * 0.14) + ')'; g.beginPath(); g.arc(w / 2, 330, i * 28, 0, TAU); g.fill(); } g.fillStyle = '#eafff0'; g.beginPath(); g.arc(w / 2, 330, 18, 0, TAU); g.fill(); g.strokeStyle = fg; g.lineWidth = 4; for (let i = 0; i < 4; i++) { g.beginPath(); for (let x = 40; x <= w - 40; x += 5) g.lineTo(x, 500 + i * 26 + Math.sin(x / 16 + i) * 6); g.stroke(); } }
+  }, { ss: 1.4 }));
+}
