@@ -123,7 +123,7 @@ function cyl(x, y, z, rb, h, color, o) {
 function ico(x, y, z, rx, ry, rz, color, o) {
   o = o || {};
   if (o.facet) { tris(uIco(o.d || 0), MX(x, y, z, rx, ry, rz, o.rot), color, o.b || S); return; }
-  const r = Math.max(rx, ry, rz), d = r > 0.2 ? 5 : r > 0.07 ? 3 : r > 0.03 ? 2 : 1, u = uBall(d);
+  const r = Math.max(rx, ry, rz), d = r > 0.2 ? 5 : r > 0.1 ? 3 : r > 0.045 ? 2 : r > 0.012 ? 1 : 0, u = uBall(d);
   tris(u, MX(x, y, z, rx, ry, rz, o.rot), color, o.b || S, UNIT_N['ball' + d]);
 }
 // Foliage: a lumpy dark core in the solid batch (it blocks the way and throws the shadow) under a coat of single

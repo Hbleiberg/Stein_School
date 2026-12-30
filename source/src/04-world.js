@@ -288,7 +288,7 @@ function heart() {
   { const x = -4.85, z = -19.35, c = C.green, r = BOOKR; for (const sx of [-1, 1]) { box(x + sx * 0.4, 0.09, z, 0.03, 0.86, 0.36, c); for (const sz of [-1, 1]) cyl(x + sx * 0.36, 0.045, z + sz * 0.14 - 0.012, 0.045, 0.024, C.ink, { rot: [HP, 0, 0] }); rod([x + sx * 0.4, 0.98, z - 0.15], [x + sx * 0.4, 0.98, z + 0.15], 0.014, C.brass); }
     for (const y of [0.16, 0.52]) { box(x, y, z, 0.77, 0.025, 0.34, c); let lx = -0.36; const L = at(x, z, 0); while (lx < 0.2) { const t = 0.03 + r() * 0.035, h = 0.18 + r() * 0.09; book(x + lx + t / 2, y + 0.025, z + 0.04, t - 0.004, h, 0.18, 0, lib[(r() * lib.length) | 0], S, L, lx + t / 2, 0.13); lx += t; } } box(x, 0.9, z, 0.77, 0.025, 0.34, c); for (let i = 0; i < 3; i++) box(x - 0.15 + i * 0.012, 0.925 + i * 0.038, z, 0.25, 0.036, 0.18, lib[(i * 5 + 3) % lib.length], 0.2 - i * 0.17); }
   cyl(-5.8, 0.99, -18.9, 0.06, 0.02, C.brass, { seg: 8 }); cyl(-5.8, 1.01, -18.9, 0.012, 0.24, C.brass, { seg: 6 }); cyl(-5.8, 1.25, -18.9, 0.11, 0.13, 0xfff0c4, { seg: 8, top: 0.06, b: G });
-  tq(texLetters([{ t: 'EVERY CHILD' }, { t: 'IS AN AUTHOR' }], { w: 1024, h: 512, track: 0.1 }), -7.0, 2.3, -19.838, 4.5, 2.25, 0);
+  tq(texLetters([{ t: 'EVERY CHILD' }, { t: 'IS AN AUTHOR' }], { w: 1024, h: 512, track: 0.1 }), -7.2, 2.1, -19.838, 4.3, 2.15, 0);
   tq(texLetters([{ t: 'NOT LOST BUT SEARCHING' }], { w: 2048, h: 128, track: 0.2 }), 0, 3.25, -19.838, 5.6, 0.35, 0);   // low on the lintel, clear of the raised garage door's edge from every standpoint
 
   // ----- epistemology: the drafting table (47 drafts, two chairs, an iceberg)
@@ -1185,6 +1185,15 @@ function frontTrim() {
     box(x, 0.65, 12.275, 1.34, 0.2, 0.22, 0x17357f); box(x, 0.66, 12.39, 1.38, 0.03, 0.02, C.brass, 0, SN); foliage(x, 0.93, 12.34, 0.62, 0.1, 0.1, 0x4f9150, 0.075, 150);
     for (let k = 0; k < 18; k++) bud(x - 0.58 + k * 0.068, 0.94 + Q() * 0.13, 12.35 + Q() * 0.09, 0.036, [0xe2574c, 0xf0a0b0, 0xf7f3ea][(k + (u > 5 ? 1 : 0)) % 3]);
   }
+  // the same along the sides and the back, with a bed of low shrubs under them (light work, for a visitor who walks round)
+  const green = (P, ry, w) => { const [x, z] = P(0.275), [x2, z2] = P(0.39); box(x, 0.55, z, w, 0.2, 0.22, 0x17357f, ry, SN); box(x2, 0.56, z2, w + 0.04, 0.03, 0.02, C.brass, ry, SN); const c = Math.cos(ry), s = Math.sin(ry); for (let k = 0; k < 7; k++) { const u = (k - 3) * w / 7.4; ico(x + u * c, 0.8, z - u * s, 0.13, 0.1, 0.1, k % 2 ? 0x4f9150 : 0x5fa05a, { facet: 1, b: SN }); for (const e of [-1, 1]) bud(x + (u + e * 0.05) * c + s * 0.06, 0.88 + Q() * 0.05, z - (u + e * 0.05) * s + c * 0.06, 0.036, [0xe2574c, 0xf0a0b0, 0xf7f3ea][(k + (e > 0 ? 1 : 0)) % 3]); } };
+  const bush = (x, z, k) => { const g = [0x4f8f4c, 0x5d9b50, 0x45804a][k % 3], m = COARSE ? 26 : 56; tris(uBall(2), MX(x, 0.17, z, 0.28, 0.28, 0.25, 0), new THREE.Color(g).multiplyScalar(0.8).getHex(), SN, UNIT_N.ball2); for (let i = 0; i < m; i++) { const v = 1 - 1.35 * (i + 0.5) / m, a = i * 2.4 + k, c = Math.sqrt(1 - v * v), nx = Math.cos(a) * c, nz = Math.sin(a) * c; leafCard(x + nx * 0.29, 0.17 + v * 0.29, z + nz * 0.26, nx, v, nz, COARSE ? 0.17 : 0.13, g, 0.8 + 0.3 * Q() + 0.15 * v); } if (k % 2) for (let q = 0; q < 4; q++) bud(x + Math.cos(q * 1.6 + k) * 0.19, 0.4, z + Math.sin(q * 1.6 + k) * 0.17, 0.045, [0xf7f3ea, 0xf0a0b0, 0x8a6cc9][Math.floor(k / 2) % 3]); };
+  for (const s of [-1, 1]) {
+    for (const z of [9, 5.5, 2, -3, -8.7, -13, -17.3, -23.5, -26.5, -29.5, -35, -38, -41, -47.5, -51, -54.5]) if (s < 0 || z !== PDOOR) green(d => [s * (22 + d), z], s * HP, 1.36);
+    for (const [a, b] of s < 0 ? [[-57.6, 11.8]] : [[-57.6, -19.6], [-15.0, 11.8]]) { box(s * 22.6, -0.02, (a + b) / 2, 0.74, 0.08, b - a - 0.02, 0x5a4232, 0, SN); box(s * 23.0, -0.02, (a + b) / 2, 0.08, 0.12, b - a, C.stone, 0, SN); const n = Math.round((b - a) / 1.15); for (let k = 0; k < n; k++) bush(s * 22.6, a + (k + 0.5) * (b - a) / n, k); }
+    for (const x of [6, 13, 16.5, 20]) green(d => [s * x, -58 - d], PI, x === 6 ? 2 : 1.36);
+  }
+  box(0, -0.02, -58.6, 43.98, 0.08, 0.74, 0x5a4232, 0, SN); box(0, -0.02, -59.0, 44, 0.12, 0.08, C.stone, 0, SN); for (let k = 0; k < 38; k++) bush(-21.4 + k * 1.157, -58.6, k);
   // climbing roses at the corners of the porch, and over its windows
   for (const s of [-1, 1]) [[4.8, 0.3], [4.86, 0.85], [4.78, 1.4], [4.86, 1.95], [4.8, 2.5], [4.74, 3.0], [4.45, 3.38], [3.95, 3.44], [3.45, 3.4], [2.95, 3.44], [2.55, 3.36]].forEach(([x, y], k, A) => {
     if (k) rod([s * A[k - 1][0], A[k - 1][1], 12.3], [s * x, y, 12.3], 0.018, 0x6b5137); foliage(s * x, y, 12.32, k > 5 ? 0.32 : 0.19, k > 5 ? 0.17 : 0.32, 0.1, 0x4f9150, 0.115, 70); for (let q = 0; q < 6; q++) bud(s * x + (k > 5 ? (q - 2.5) * 0.1 : ((q % 3) - 1) * 0.085), y + (k > 5 ? ((q % 3) - 1) * 0.07 : (q - 2.5) * 0.09) + Q() * 0.03, 12.395 + Q() * 0.02, 0.047, ROSES[(q + k) % 5]); });
@@ -1254,7 +1263,7 @@ function roofTrim() {
     box(cx, y + 0.7, cz, 3.2, 0.06, 0.9, 0xf7f3ea); for (const a of [-1, 1]) { box(cx + a * 1.4, y, cz, 0.08, 0.7, 0.7, C.wood); box(cx, y + 0.42, cz + a * 0.85, 3.0, 0.05, 0.3, C.wood); for (const e of [-1, 1]) box(cx + e * 1.3, y, cz + a * 0.85, 0.06, 0.42, 0.26, C.wood); }
     for (let k = 0; k < 7; k++) ico(cx - 1.8 + k * 0.6, y + 2.12, cz + (k % 2 ? 0.5 : -0.5), 0.09, 0.09, 0.09, [0xa3242c, 0xf2b33d, 0xef8a3c][k % 3], { facet: 1, d: 1, b: SN }); }
   // the sun's work, over the east side
-  for (const Z of [-26, -51]) for (const dz of [-4.2, -2.2, 2.2, 4.2]) for (let k = 0; k < 5; k++) { const x = 11.9 + k * 2.05, z = Z + dz; box(x, y0 + 0.3, z, 1.9, 0.05, 1.15, 0x1d2f55, [0.5, 0, 0], SN); for (const e of [-1, 1]) box(x + e * 0.8, y0, z - 0.42, 0.05, 0.52, 0.05, C.zincD, 0, SN);
+  for (const Z of [-26, -51]) for (const dz of [-3.1, -1.6, 1.6, 3.1]) for (let k = 0; k < 4; k++) { const x = 14.2 + k * 2.05, z = Z + dz; box(x, y0 + 0.3, z, 1.9, 0.05, 1.15, 0x1d2f55, [0.5, 0, 0], SN); for (const e of [-1, 1]) box(x + e * 0.8, y0, z - 0.42, 0.05, 0.52, 0.05, C.zincD, 0, SN);
     for (let q = 0; q < 3; q++) box(x - 0.475 + q * 0.475, y0 + 0.306, z, 0.012, 0.05, 1.1, 0x8fa3c4, [0.5, 0, 0], SN); }
 }
 // One house of the quarter, a front w wide whose middle is (x, z), looking along ry; n floors above the street.
